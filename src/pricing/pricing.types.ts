@@ -70,6 +70,15 @@ const AZURE_EXTRA_KEYS: Record<string, string> = {
   'functions.exec': 'milhão de execuções',
   'functions.gbs': 'GB-segundo',
   ...Object.fromEntries(APP_SERVICE_PLANS.map((p) => [`appService.${p.id}`, 'hora'])),
+  // integração e mensageria
+  'queues.base': 'hora por namespace',
+  'queues.ops': 'milhão de operações',
+  'events.ops': 'milhão de operações',
+  'streaming.unit': 'TU-hora',
+  'streaming.ingress': 'milhão de eventos',
+  'api.consumption': 'milhão de chamadas',
+  'api.standardv2.unit': 'unidade-hora',
+  'api.standardv2.calls': 'milhão de chamadas',
 };
 
 /** RDS for SQL Server: instância Single-AZ e Multi-AZ por edição; DynamoDB on-demand e provisionado. */
@@ -96,6 +105,12 @@ function awsExtraKeys(): Record<string, string> {
     'functions.gbs': 'GB-segundo',
     'appRunner.vcpu': 'vCPU-hora',
     'appRunner.mem': 'GB-hora',
+    'queues.ops': 'milhão de requisições',
+    'events.ops': 'milhão de eventos',
+    'streaming.unit': 'shard-hora',
+    'streaming.ingress': 'milhão de PUT payload units',
+    'api.rest': 'milhão de chamadas',
+    'api.http': 'milhão de chamadas',
   });
   return keys;
 }

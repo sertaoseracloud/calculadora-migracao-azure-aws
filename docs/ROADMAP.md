@@ -30,6 +30,10 @@ com várias dimensões de cobrança (2+ semanas).
 | Registro de imagens | Container Registry | ECR |
 | Funções | Azure Functions (Flex Consumption) | Lambda |
 | Hospedagem de apps | App Service (Linux) | App Runner |
+| Filas | Service Bus Standard | SQS |
+| Eventos (pub/sub) | Event Grid | EventBridge |
+| Streaming | Event Hubs Standard | Kinesis Data Streams |
+| API gateway | API Management | API Gateway |
 
 ## Fase 1 — Armazenamento e rede básica ✅ entregue
 
@@ -83,7 +87,11 @@ O App Runner não está disponível em sa-east-1.
 | Funções | Azure Functions (`Functions`) | Lambda (`AWSLambda`) | Execuções + GB-s, com franquia gratuita | M |
 | Hospedagem de apps | App Service (`Azure App Service`) | App Runner (`AWSAppRunner`) / Elastic Beanstalk (preço de EC2) | Plano-hora ⇄ vCPU/GB-hora | M |
 
-## Fase 4 — Integração e mensageria
+## Fase 4 — Integração e mensageria ✅ entregue
+
+Itens do serviço "Integração e mensageria". **Fora desta entrega:** SNS (o par de pub/sub escolhido foi Event Grid ⇄
+EventBridge), MSK e Service Bus Premium ⇄ Amazon MQ — o Service Bus não fala os protocolos do RabbitMQ/ActiveMQ,
+então não há equivalência direta de capacidade.
 
 Cobrança por volume (mensagens, eventos, chamadas). Exige que o usuário informe o volume mensal esperado.
 

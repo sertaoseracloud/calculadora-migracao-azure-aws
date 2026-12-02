@@ -730,6 +730,63 @@ export class CalculatorService {
           lines.push({ component: `Instâncias — ${label}`, source: instance(from), target: instance(to) });
           break;
         }
+        case 'queues': {
+          const opsM = num('opsM');
+          const namespaces = Math.max(1, num('namespaces'));
+          const hours = CATALOG.meta.hoursPerMonth;
+          const reg = (p: Provider) => (p === from ? sReg : tReg);
+          const base = (p: Provider): LineSide =>
+            p === 'azure'
+              ? side(p, reg(p), 'queues.base', namespaces * hours, `${product(p)} · namespace`, `${fmt(namespaces)} × ${fmt(hours)} h`, '/h')
+              : { desc: `${product(p)} · sem taxa fixa`, qty: '—', unit: null, unitLabel: '', monthly: 0 };
+          lines.push({ component: `Base — ${label}`, source: base(from), target: base(to) });
+          // Service Bus Standard: os primeiros 13 milhões de operações estão incluídos na taxa base
+          const ops = (p: Provider) => side(p, reg(p), 'queues.ops', opsM, product(p), `${fmt(opsM)} milhão(ões)`, '/milhão (média)');
+          lines.push({ component: `Operações — ${label}`, source: ops(from), target: ops(to) });
+          break;
+        }
+        case 'events': {
+          const eventsM = num('eventsM');
+          const ev = (p: Provider, region: string) => side(p, region, 'events.ops', eventsM, product(p), `${fmt(eventsM)} milhão(ões)`, '/milhão');
+          lines.push({ component: `Eventos — ${label}`, source: ev(from, sReg), target: ev(to, tReg) });
+          break;
+        }
+        case 'streaming': {
+          const eventsM = num('eventsM');
+          const hours = CATALOG.meta.hoursPerMonth;
+          const reg = (p: Provider) => (p === from ? sReg : tReg);
+          const unitName = (p: Provider) => (p === 'azure' ? 'TU' : 'shard');
+          const unitPlural = (p: Provider, n: number) => (p === 'azure' || n === 1 ? unitName(p) : 'shards');
+          const capacity = (p: Provider) => {
+            const units = num(p === from ? 'units' : 'tUnits');
+            return side(p, reg(p), 'streaming.unit', units * hours, `${product(p)} · ${fmt(units)} ${unitPlural(p, units)}`, `${fmt(units)} × ${fmt(hours)} h`, `/${unitName(p)}-hora`);
+          };
+          lines.push({ component: `Capacidade — ${label}`, source: capacity(from), target: capacity(to) });
+          // Kinesis cobra por PUT payload unit de 25 KB: um evento de até 25 KB = 1 unidade
+          const ingress = (p: Provider) => side(p, reg(p), 'streaming.ingress', eventsM, product(p), `${fmt(eventsM)} milhão(ões) de eventos`, '/milhão');
+          lines.push({ component: `Ingestão — ${label}`, source: ingress(from), target: ingress(to) });
+          break;
+        }
+        case 'apiGateway': {
+          const callsM = num('callsM');
+          const units = Math.max(1, num('units'));
+          const hours = CATALOG.meta.hoursPerMonth;
+          const reg = (p: Provider) => (p === from ? sReg : tReg);
+          const tier = (p: Provider) => String(v[p === from ? 'tier' : 'tTier']);
+          const name = (p: Provider) => `${product(p)} ${opt('tier', p)?.name ?? tier(p)}`;
+          const fixed = (p: Provider): LineSide =>
+            p === 'azure' && tier(p) === 'standardv2'
+              ? side(p, reg(p), 'api.standardv2.unit', units * hours, name(p), `${fmt(units)} × ${fmt(hours)} h`, '/unidade-hora')
+              : { desc: `${name(p)} · sem taxa fixa`, qty: '—', unit: null, unitLabel: '', monthly: 0 };
+          // a taxa por unidade só existe no Standard v2; nos modos por chamada a linha ficaria zerada dos dois lados
+          if (tier(from) === 'standardv2' || tier(to) === 'standardv2') {
+            lines.push({ component: `Unidades — ${label}`, source: fixed(from), target: fixed(to) });
+          }
+          const callKey = (p: Provider) => (p === 'azure' ? (tier(p) === 'standardv2' ? 'api.standardv2.calls' : 'api.consumption') : `api.${tier(p)}`);
+          const calls = (p: Provider) => side(p, reg(p), callKey(p), callsM, name(p), `${fmt(callsM)} milhão(ões)`, '/milhão (média)');
+          lines.push({ component: `Chamadas — ${label}`, source: calls(from), target: calls(to) });
+          break;
+        }
         case 'redis': {
           const count = num('count');
           const hours = CATALOG.meta.hoursPerMonth;
