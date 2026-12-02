@@ -1,4 +1,4 @@
-import { AWS_DB_SKUS, AWS_REDIS_SKUS, AZURE_DB_SKUS, AZURE_REDIS_SKUS } from '../catalog/catalog.data.js';
+import { AWS_DB_SKUS, AWS_REDIS_SKUS, AWS_SQL_SKUS, AZURE_DB_SKUS, AZURE_REDIS_SKUS } from '../catalog/catalog.data.js';
 import type { DbSkuDef, Provider } from '../catalog/catalog.types.js';
 
 export interface DiskTierPrice {
@@ -39,6 +39,47 @@ function dbKeys(db: DbSkuDef[], redis: DbSkuDef[]): Record<string, string> {
     keys[`${engine}.backup`] = 'GB-mês';
   }
   for (const s of redis) keys[`redis.${s.id}`] = 'hora';
+  keys['sqlserver.backup'] = 'GB-mês';
+  return keys;
+}
+
+/**
+ * SQL Server e NoSQL.
+ * Azure: vCore-hora (compute e licença separados), adicional de redundância de zona por vCore, GB-mês;
+ * Cosmos DB: milhão de RU (serverless) e 100 RU/s-hora (provisionado).
+ */
+const AZURE_EXTRA_KEYS: Record<string, string> = {
+  'sqlserver.gp.vcore': 'vCore-hora',
+  'sqlserver.gp.license': 'vCore-hora',
+  'sqlserver.gp.zone': 'vCore-hora',
+  'sqlserver.gp.storage': 'GB-mês',
+  'sqlserver.gp.storageZone': 'GB-mês',
+  'sqlserver.bc.vcore': 'vCore-hora',
+  'sqlserver.bc.license': 'vCore-hora',
+  'sqlserver.bc.storage': 'GB-mês',
+  'nosql.serverless': 'milhão de RU',
+  'nosql.provisioned': '100 RU/s-hora',
+  'nosql.storage': 'GB-mês',
+};
+
+/** RDS for SQL Server: instância Single-AZ e Multi-AZ por edição; DynamoDB on-demand e provisionado. */
+function awsExtraKeys(): Record<string, string> {
+  const keys: Record<string, string> = { 'sqlserver.storage': 'GB-mês' };
+  for (const ed of ['standard', 'enterprise']) {
+    for (const s of AWS_SQL_SKUS) {
+      // a AWS não oferece SQL Server Enterprise em instâncias de 2 vCPU
+      if (ed === 'enterprise' && s.vcpu < 4) continue;
+      keys[`sqlserver.${ed}.instance.${s.id}`] = 'hora';
+      keys[`sqlserver.${ed}.multiAz.${s.id}`] = 'hora';
+    }
+  }
+  Object.assign(keys, {
+    'nosql.read': 'milhão de RRU',
+    'nosql.write': 'milhão de WRU',
+    'nosql.rcu': 'RCU-hora',
+    'nosql.wcu': 'WCU-hora',
+    'nosql.storage': 'GB-mês',
+  });
   return keys;
 }
 
@@ -63,6 +104,7 @@ export const USAGE_PRICE_KEYS: Record<Provider, Record<string, string>> = {
     'appGateway.unit': 'unidade-hora',
     egress: 'GB',
     ...dbKeys(AZURE_DB_SKUS, AZURE_REDIS_SKUS),
+    ...AZURE_EXTRA_KEYS,
   },
   aws: {
     'objects.standard.storage': 'GB-mês',
@@ -80,6 +122,7 @@ export const USAGE_PRICE_KEYS: Record<Provider, Record<string, string>> = {
     'appGateway.unit': 'unidade-hora',
     egress: 'GB',
     ...dbKeys(AWS_DB_SKUS, AWS_REDIS_SKUS),
+    ...awsExtraKeys(),
   },
 };
 

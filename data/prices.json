@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T14:47:33.742Z",
+  "generatedAt": "2026-12-02T16:48:19.602Z",
   "currency": "USD",
   "sources": {
     "azure": {
@@ -18,6 +18,7 @@
           "AmazonEFS": "20261125150151",
           "AWSDataTransfer": "20261119105841",
           "AmazonRDS": "20261202142257",
+          "AmazonDynamoDB": "20261125150209",
           "AmazonElastiCache": "20261125150226",
           "AmazonEC2": "20261201195509"
         },
@@ -29,6 +30,7 @@
           "AmazonEFS": "20261125150151",
           "AWSDataTransfer": "20261119105841",
           "AmazonRDS": "20261202142257",
+          "AmazonDynamoDB": "20261125150209",
           "AmazonElastiCache": "20261125150226",
           "AmazonEC2": "20261201195509"
         },
@@ -40,6 +42,7 @@
           "AmazonEFS": "20261125150151",
           "AWSDataTransfer": "20261119105841",
           "AmazonRDS": "20261202142257",
+          "AmazonDynamoDB": "20261125150209",
           "AmazonElastiCache": "20261125150226",
           "AmazonEC2": "20261201195509"
         },
@@ -51,6 +54,7 @@
           "AmazonEFS": "20261125150151",
           "AWSDataTransfer": "20261119105841",
           "AmazonRDS": "20261202142257",
+          "AmazonDynamoDB": "20261125150209",
           "AmazonElastiCache": "20261125150226",
           "AmazonEC2": "20261201195509"
         }
@@ -584,6 +588,78 @@
             "from": 0,
             "price": 4.44
           }
+        ],
+        "sqlserver.gp.vcore": [
+          {
+            "from": 0,
+            "price": 0.152217
+          }
+        ],
+        "sqlserver.gp.zone": [
+          {
+            "from": 0,
+            "price": 0.09133
+          }
+        ],
+        "sqlserver.bc.vcore": [
+          {
+            "from": 0,
+            "price": 0.304435
+          }
+        ],
+        "sqlserver.gp.storage": [
+          {
+            "from": 0,
+            "price": 0.115
+          }
+        ],
+        "sqlserver.gp.storageZone": [
+          {
+            "from": 0,
+            "price": 0.23
+          }
+        ],
+        "sqlserver.bc.storage": [
+          {
+            "from": 0,
+            "price": 0.25
+          }
+        ],
+        "sqlserver.backup": [
+          {
+            "from": 0,
+            "price": 0.1
+          }
+        ],
+        "sqlserver.gp.license": [
+          {
+            "from": 0,
+            "price": 0.099966
+          }
+        ],
+        "sqlserver.bc.license": [
+          {
+            "from": 0,
+            "price": 0.375
+          }
+        ],
+        "nosql.serverless": [
+          {
+            "from": 0,
+            "price": 0.25
+          }
+        ],
+        "nosql.provisioned": [
+          {
+            "from": 0,
+            "price": 0.008
+          }
+        ],
+        "nosql.storage": [
+          {
+            "from": 0,
+            "price": 0.25
+          }
         ]
       }
     },
@@ -1110,6 +1186,78 @@
             "from": 0,
             "price": 4.44
           }
+        ],
+        "sqlserver.gp.vcore": [
+          {
+            "from": 0,
+            "price": 0.152217
+          }
+        ],
+        "sqlserver.gp.zone": [
+          {
+            "from": 0,
+            "price": 0.09133
+          }
+        ],
+        "sqlserver.bc.vcore": [
+          {
+            "from": 0,
+            "price": 0.304435
+          }
+        ],
+        "sqlserver.gp.storage": [
+          {
+            "from": 0,
+            "price": 0.115
+          }
+        ],
+        "sqlserver.gp.storageZone": [
+          {
+            "from": 0,
+            "price": 0.23
+          }
+        ],
+        "sqlserver.bc.storage": [
+          {
+            "from": 0,
+            "price": 0.25
+          }
+        ],
+        "sqlserver.backup": [
+          {
+            "from": 0,
+            "price": 0.1
+          }
+        ],
+        "sqlserver.gp.license": [
+          {
+            "from": 0,
+            "price": 0.099966
+          }
+        ],
+        "sqlserver.bc.license": [
+          {
+            "from": 0,
+            "price": 0.375
+          }
+        ],
+        "nosql.serverless": [
+          {
+            "from": 0,
+            "price": 0.25
+          }
+        ],
+        "nosql.provisioned": [
+          {
+            "from": 0,
+            "price": 0.008
+          }
+        ],
+        "nosql.storage": [
+          {
+            "from": 0,
+            "price": 0.25
+          }
         ]
       }
     },
@@ -1633,6 +1781,78 @@
           {
             "from": 0,
             "price": 4.44
+          }
+        ],
+        "sqlserver.gp.vcore": [
+          {
+            "from": 0,
+            "price": 0.289212
+          }
+        ],
+        "sqlserver.gp.zone": [
+          {
+            "from": 0,
+            "price": 0.173527
+          }
+        ],
+        "sqlserver.bc.vcore": [
+          {
+            "from": 0,
+            "price": 0.578427
+          }
+        ],
+        "sqlserver.gp.storage": [
+          {
+            "from": 0,
+            "price": 0.2185
+          }
+        ],
+        "sqlserver.gp.storageZone": [
+          {
+            "from": 0,
+            "price": 0.437
+          }
+        ],
+        "sqlserver.bc.storage": [
+          {
+            "from": 0,
+            "price": 0.475
+          }
+        ],
+        "sqlserver.backup": [
+          {
+            "from": 0,
+            "price": 0.19
+          }
+        ],
+        "sqlserver.gp.license": [
+          {
+            "from": 0,
+            "price": 0.099966
+          }
+        ],
+        "sqlserver.bc.license": [
+          {
+            "from": 0,
+            "price": 0.375
+          }
+        ],
+        "nosql.serverless": [
+          {
+            "from": 0,
+            "price": 0.375
+          }
+        ],
+        "nosql.provisioned": [
+          {
+            "from": 0,
+            "price": 0.012
+          }
+        ],
+        "nosql.storage": [
+          {
+            "from": 0,
+            "price": 0.375
           }
         ]
       }
@@ -2160,6 +2380,78 @@
             "from": 0,
             "price": 4.44
           }
+        ],
+        "sqlserver.gp.vcore": [
+          {
+            "from": 0,
+            "price": 0.167439
+          }
+        ],
+        "sqlserver.gp.zone": [
+          {
+            "from": 0,
+            "price": 0.100463
+          }
+        ],
+        "sqlserver.bc.vcore": [
+          {
+            "from": 0,
+            "price": 0.334879
+          }
+        ],
+        "sqlserver.gp.storage": [
+          {
+            "from": 0,
+            "price": 0.13685
+          }
+        ],
+        "sqlserver.gp.storageZone": [
+          {
+            "from": 0,
+            "price": 0.274
+          }
+        ],
+        "sqlserver.bc.storage": [
+          {
+            "from": 0,
+            "price": 0.2975
+          }
+        ],
+        "sqlserver.backup": [
+          {
+            "from": 0,
+            "price": 0.119
+          }
+        ],
+        "sqlserver.gp.license": [
+          {
+            "from": 0,
+            "price": 0.099966
+          }
+        ],
+        "sqlserver.bc.license": [
+          {
+            "from": 0,
+            "price": 0.375
+          }
+        ],
+        "nosql.serverless": [
+          {
+            "from": 0,
+            "price": 0.305
+          }
+        ],
+        "nosql.provisioned": [
+          {
+            "from": 0,
+            "price": 0.008
+          }
+        ],
+        "nosql.storage": [
+          {
+            "from": 0,
+            "price": 0.25
+          }
         ]
       }
     }
@@ -2470,6 +2762,216 @@
           {
             "from": 0,
             "price": 0.095
+          }
+        ],
+        "sqlserver.standard.instance.db.m6i.large": [
+          {
+            "from": 0,
+            "price": 0.977
+          }
+        ],
+        "sqlserver.standard.multiAz.db.m6i.large": [
+          {
+            "from": 0,
+            "price": 1.954
+          }
+        ],
+        "sqlserver.standard.instance.db.m6i.xlarge": [
+          {
+            "from": 0,
+            "price": 1.224
+          }
+        ],
+        "sqlserver.standard.multiAz.db.m6i.xlarge": [
+          {
+            "from": 0,
+            "price": 2.448
+          }
+        ],
+        "sqlserver.standard.instance.db.m6i.2xlarge": [
+          {
+            "from": 0,
+            "price": 2.548
+          }
+        ],
+        "sqlserver.standard.multiAz.db.m6i.2xlarge": [
+          {
+            "from": 0,
+            "price": 5.096
+          }
+        ],
+        "sqlserver.standard.instance.db.m6i.4xlarge": [
+          {
+            "from": 0,
+            "price": 5.047
+          }
+        ],
+        "sqlserver.standard.multiAz.db.m6i.4xlarge": [
+          {
+            "from": 0,
+            "price": 10.094
+          }
+        ],
+        "sqlserver.standard.instance.db.r6i.large": [
+          {
+            "from": 0,
+            "price": 1.02
+          }
+        ],
+        "sqlserver.standard.multiAz.db.r6i.large": [
+          {
+            "from": 0,
+            "price": 2.04
+          }
+        ],
+        "sqlserver.standard.instance.db.r6i.xlarge": [
+          {
+            "from": 0,
+            "price": 1.52
+          }
+        ],
+        "sqlserver.standard.multiAz.db.r6i.xlarge": [
+          {
+            "from": 0,
+            "price": 3.04
+          }
+        ],
+        "sqlserver.standard.instance.db.r6i.2xlarge": [
+          {
+            "from": 0,
+            "price": 3.04
+          }
+        ],
+        "sqlserver.standard.multiAz.db.r6i.2xlarge": [
+          {
+            "from": 0,
+            "price": 6.08
+          }
+        ],
+        "sqlserver.standard.instance.db.r6i.4xlarge": [
+          {
+            "from": 0,
+            "price": 6.08
+          }
+        ],
+        "sqlserver.standard.multiAz.db.r6i.4xlarge": [
+          {
+            "from": 0,
+            "price": 12.16
+          }
+        ],
+        "sqlserver.enterprise.instance.db.m6i.xlarge": [
+          {
+            "from": 0,
+            "price": 2.336
+          }
+        ],
+        "sqlserver.enterprise.multiAz.db.m6i.xlarge": [
+          {
+            "from": 0,
+            "price": 3.328
+          }
+        ],
+        "sqlserver.enterprise.instance.db.m6i.2xlarge": [
+          {
+            "from": 0,
+            "price": 4.672
+          }
+        ],
+        "sqlserver.enterprise.multiAz.db.m6i.2xlarge": [
+          {
+            "from": 0,
+            "price": 6.657
+          }
+        ],
+        "sqlserver.enterprise.instance.db.m6i.4xlarge": [
+          {
+            "from": 0,
+            "price": 9.345
+          }
+        ],
+        "sqlserver.enterprise.multiAz.db.m6i.4xlarge": [
+          {
+            "from": 0,
+            "price": 13.314
+          }
+        ],
+        "sqlserver.enterprise.instance.db.r6i.xlarge": [
+          {
+            "from": 0,
+            "price": 2.501
+          }
+        ],
+        "sqlserver.enterprise.multiAz.db.r6i.xlarge": [
+          {
+            "from": 0,
+            "price": 3.601
+          }
+        ],
+        "sqlserver.enterprise.instance.db.r6i.2xlarge": [
+          {
+            "from": 0,
+            "price": 5.002
+          }
+        ],
+        "sqlserver.enterprise.multiAz.db.r6i.2xlarge": [
+          {
+            "from": 0,
+            "price": 7.202
+          }
+        ],
+        "sqlserver.enterprise.instance.db.r6i.4xlarge": [
+          {
+            "from": 0,
+            "price": 10.004
+          }
+        ],
+        "sqlserver.enterprise.multiAz.db.r6i.4xlarge": [
+          {
+            "from": 0,
+            "price": 14.403
+          }
+        ],
+        "sqlserver.storage": [
+          {
+            "from": 0,
+            "price": 0.115
+          }
+        ],
+        "sqlserver.backup": [
+          {
+            "from": 0,
+            "price": 0.095
+          }
+        ],
+        "nosql.read": [
+          {
+            "from": 0,
+            "price": 0.125
+          }
+        ],
+        "nosql.write": [
+          {
+            "from": 0,
+            "price": 0.625
+          }
+        ],
+        "nosql.rcu": [
+          {
+            "from": 0,
+            "price": 0.00013
+          }
+        ],
+        "nosql.wcu": [
+          {
+            "from": 0,
+            "price": 0.00065
+          }
+        ],
+        "nosql.storage": [
+          {
+            "from": 0,
+            "price": 0.25
           }
         ],
         "redis.cache.t4g.micro": [
@@ -2829,6 +3331,216 @@
             "price": 0.095
           }
         ],
+        "sqlserver.standard.instance.db.m6i.large": [
+          {
+            "from": 0,
+            "price": 0.977
+          }
+        ],
+        "sqlserver.standard.multiAz.db.m6i.large": [
+          {
+            "from": 0,
+            "price": 1.954
+          }
+        ],
+        "sqlserver.standard.instance.db.m6i.xlarge": [
+          {
+            "from": 0,
+            "price": 1.224
+          }
+        ],
+        "sqlserver.standard.multiAz.db.m6i.xlarge": [
+          {
+            "from": 0,
+            "price": 2.448
+          }
+        ],
+        "sqlserver.standard.instance.db.m6i.2xlarge": [
+          {
+            "from": 0,
+            "price": 2.548
+          }
+        ],
+        "sqlserver.standard.multiAz.db.m6i.2xlarge": [
+          {
+            "from": 0,
+            "price": 5.096
+          }
+        ],
+        "sqlserver.standard.instance.db.m6i.4xlarge": [
+          {
+            "from": 0,
+            "price": 5.047
+          }
+        ],
+        "sqlserver.standard.multiAz.db.m6i.4xlarge": [
+          {
+            "from": 0,
+            "price": 10.094
+          }
+        ],
+        "sqlserver.standard.instance.db.r6i.large": [
+          {
+            "from": 0,
+            "price": 1.02
+          }
+        ],
+        "sqlserver.standard.multiAz.db.r6i.large": [
+          {
+            "from": 0,
+            "price": 2.04
+          }
+        ],
+        "sqlserver.standard.instance.db.r6i.xlarge": [
+          {
+            "from": 0,
+            "price": 1.52
+          }
+        ],
+        "sqlserver.standard.multiAz.db.r6i.xlarge": [
+          {
+            "from": 0,
+            "price": 3.04
+          }
+        ],
+        "sqlserver.standard.instance.db.r6i.2xlarge": [
+          {
+            "from": 0,
+            "price": 3.04
+          }
+        ],
+        "sqlserver.standard.multiAz.db.r6i.2xlarge": [
+          {
+            "from": 0,
+            "price": 6.08
+          }
+        ],
+        "sqlserver.standard.instance.db.r6i.4xlarge": [
+          {
+            "from": 0,
+            "price": 6.08
+          }
+        ],
+        "sqlserver.standard.multiAz.db.r6i.4xlarge": [
+          {
+            "from": 0,
+            "price": 12.16
+          }
+        ],
+        "sqlserver.enterprise.instance.db.m6i.xlarge": [
+          {
+            "from": 0,
+            "price": 2.336
+          }
+        ],
+        "sqlserver.enterprise.multiAz.db.m6i.xlarge": [
+          {
+            "from": 0,
+            "price": 3.328
+          }
+        ],
+        "sqlserver.enterprise.instance.db.m6i.2xlarge": [
+          {
+            "from": 0,
+            "price": 4.672
+          }
+        ],
+        "sqlserver.enterprise.multiAz.db.m6i.2xlarge": [
+          {
+            "from": 0,
+            "price": 6.657
+          }
+        ],
+        "sqlserver.enterprise.instance.db.m6i.4xlarge": [
+          {
+            "from": 0,
+            "price": 9.345
+          }
+        ],
+        "sqlserver.enterprise.multiAz.db.m6i.4xlarge": [
+          {
+            "from": 0,
+            "price": 13.314
+          }
+        ],
+        "sqlserver.enterprise.instance.db.r6i.xlarge": [
+          {
+            "from": 0,
+            "price": 2.501
+          }
+        ],
+        "sqlserver.enterprise.multiAz.db.r6i.xlarge": [
+          {
+            "from": 0,
+            "price": 3.601
+          }
+        ],
+        "sqlserver.enterprise.instance.db.r6i.2xlarge": [
+          {
+            "from": 0,
+            "price": 5.002
+          }
+        ],
+        "sqlserver.enterprise.multiAz.db.r6i.2xlarge": [
+          {
+            "from": 0,
+            "price": 7.202
+          }
+        ],
+        "sqlserver.enterprise.instance.db.r6i.4xlarge": [
+          {
+            "from": 0,
+            "price": 10.004
+          }
+        ],
+        "sqlserver.enterprise.multiAz.db.r6i.4xlarge": [
+          {
+            "from": 0,
+            "price": 14.403
+          }
+        ],
+        "sqlserver.storage": [
+          {
+            "from": 0,
+            "price": 0.115
+          }
+        ],
+        "sqlserver.backup": [
+          {
+            "from": 0,
+            "price": 0.095
+          }
+        ],
+        "nosql.read": [
+          {
+            "from": 0,
+            "price": 0.125
+          }
+        ],
+        "nosql.write": [
+          {
+            "from": 0,
+            "price": 0.625
+          }
+        ],
+        "nosql.rcu": [
+          {
+            "from": 0,
+            "price": 0.00013
+          }
+        ],
+        "nosql.wcu": [
+          {
+            "from": 0,
+            "price": 0.00065
+          }
+        ],
+        "nosql.storage": [
+          {
+            "from": 0,
+            "price": 0.25
+          }
+        ],
         "redis.cache.t4g.micro": [
           {
             "from": 0,
@@ -3186,6 +3898,216 @@
             "price": 0.095
           }
         ],
+        "sqlserver.standard.instance.db.m6i.large": [
+          {
+            "from": 0,
+            "price": 1.087
+          }
+        ],
+        "sqlserver.standard.multiAz.db.m6i.large": [
+          {
+            "from": 0,
+            "price": 2.174
+          }
+        ],
+        "sqlserver.standard.instance.db.m6i.xlarge": [
+          {
+            "from": 0,
+            "price": 1.41
+          }
+        ],
+        "sqlserver.standard.multiAz.db.m6i.xlarge": [
+          {
+            "from": 0,
+            "price": 2.82
+          }
+        ],
+        "sqlserver.standard.instance.db.m6i.2xlarge": [
+          {
+            "from": 0,
+            "price": 2.819
+          }
+        ],
+        "sqlserver.standard.multiAz.db.m6i.2xlarge": [
+          {
+            "from": 0,
+            "price": 5.638
+          }
+        ],
+        "sqlserver.standard.instance.db.m6i.4xlarge": [
+          {
+            "from": 0,
+            "price": 5.638
+          }
+        ],
+        "sqlserver.standard.multiAz.db.m6i.4xlarge": [
+          {
+            "from": 0,
+            "price": 11.276
+          }
+        ],
+        "sqlserver.standard.instance.db.r6i.large": [
+          {
+            "from": 0,
+            "price": 1.11
+          }
+        ],
+        "sqlserver.standard.multiAz.db.r6i.large": [
+          {
+            "from": 0,
+            "price": 2.22
+          }
+        ],
+        "sqlserver.standard.instance.db.r6i.xlarge": [
+          {
+            "from": 0,
+            "price": 1.995
+          }
+        ],
+        "sqlserver.standard.multiAz.db.r6i.xlarge": [
+          {
+            "from": 0,
+            "price": 3.99
+          }
+        ],
+        "sqlserver.standard.instance.db.r6i.2xlarge": [
+          {
+            "from": 0,
+            "price": 3.99
+          }
+        ],
+        "sqlserver.standard.multiAz.db.r6i.2xlarge": [
+          {
+            "from": 0,
+            "price": 7.98
+          }
+        ],
+        "sqlserver.standard.instance.db.r6i.4xlarge": [
+          {
+            "from": 0,
+            "price": 7.98
+          }
+        ],
+        "sqlserver.standard.multiAz.db.r6i.4xlarge": [
+          {
+            "from": 0,
+            "price": 15.96
+          }
+        ],
+        "sqlserver.enterprise.instance.db.m6i.xlarge": [
+          {
+            "from": 0,
+            "price": 2.482
+          }
+        ],
+        "sqlserver.enterprise.multiAz.db.m6i.xlarge": [
+          {
+            "from": 0,
+            "price": 3.75
+          }
+        ],
+        "sqlserver.enterprise.instance.db.m6i.2xlarge": [
+          {
+            "from": 0,
+            "price": 4.965
+          }
+        ],
+        "sqlserver.enterprise.multiAz.db.m6i.2xlarge": [
+          {
+            "from": 0,
+            "price": 7.5
+          }
+        ],
+        "sqlserver.enterprise.instance.db.m6i.4xlarge": [
+          {
+            "from": 0,
+            "price": 9.93
+          }
+        ],
+        "sqlserver.enterprise.multiAz.db.m6i.4xlarge": [
+          {
+            "from": 0,
+            "price": 15.001
+          }
+        ],
+        "sqlserver.enterprise.instance.db.r6i.xlarge": [
+          {
+            "from": 0,
+            "price": 2.783
+          }
+        ],
+        "sqlserver.enterprise.multiAz.db.r6i.xlarge": [
+          {
+            "from": 0,
+            "price": 4.186
+          }
+        ],
+        "sqlserver.enterprise.instance.db.r6i.2xlarge": [
+          {
+            "from": 0,
+            "price": 5.566
+          }
+        ],
+        "sqlserver.enterprise.multiAz.db.r6i.2xlarge": [
+          {
+            "from": 0,
+            "price": 8.372
+          }
+        ],
+        "sqlserver.enterprise.instance.db.r6i.4xlarge": [
+          {
+            "from": 0,
+            "price": 11.132
+          }
+        ],
+        "sqlserver.enterprise.multiAz.db.r6i.4xlarge": [
+          {
+            "from": 0,
+            "price": 16.743
+          }
+        ],
+        "sqlserver.storage": [
+          {
+            "from": 0,
+            "price": 0.219
+          }
+        ],
+        "sqlserver.backup": [
+          {
+            "from": 0,
+            "price": 0.095
+          }
+        ],
+        "nosql.read": [
+          {
+            "from": 0,
+            "price": 0.1875
+          }
+        ],
+        "nosql.write": [
+          {
+            "from": 0,
+            "price": 0.9375
+          }
+        ],
+        "nosql.rcu": [
+          {
+            "from": 0,
+            "price": 0.000195
+          }
+        ],
+        "nosql.wcu": [
+          {
+            "from": 0,
+            "price": 0.000975
+          }
+        ],
+        "nosql.storage": [
+          {
+            "from": 0,
+            "price": 0.375
+          }
+        ],
         "redis.cache.t4g.micro": [
           {
             "from": 0,
@@ -3541,6 +4463,216 @@
           {
             "from": 0,
             "price": 0.095
+          }
+        ],
+        "sqlserver.standard.instance.db.m6i.large": [
+          {
+            "from": 0,
+            "price": 0.996
+          }
+        ],
+        "sqlserver.standard.multiAz.db.m6i.large": [
+          {
+            "from": 0,
+            "price": 1.992
+          }
+        ],
+        "sqlserver.standard.instance.db.m6i.xlarge": [
+          {
+            "from": 0,
+            "price": 1.26
+          }
+        ],
+        "sqlserver.standard.multiAz.db.m6i.xlarge": [
+          {
+            "from": 0,
+            "price": 2.52
+          }
+        ],
+        "sqlserver.standard.instance.db.m6i.2xlarge": [
+          {
+            "from": 0,
+            "price": 2.62
+          }
+        ],
+        "sqlserver.standard.multiAz.db.m6i.2xlarge": [
+          {
+            "from": 0,
+            "price": 5.24
+          }
+        ],
+        "sqlserver.standard.instance.db.m6i.4xlarge": [
+          {
+            "from": 0,
+            "price": 5.193
+          }
+        ],
+        "sqlserver.standard.multiAz.db.m6i.4xlarge": [
+          {
+            "from": 0,
+            "price": 10.386
+          }
+        ],
+        "sqlserver.standard.instance.db.r6i.large": [
+          {
+            "from": 0,
+            "price": 1.025
+          }
+        ],
+        "sqlserver.standard.multiAz.db.r6i.large": [
+          {
+            "from": 0,
+            "price": 2.05
+          }
+        ],
+        "sqlserver.standard.instance.db.r6i.xlarge": [
+          {
+            "from": 0,
+            "price": 1.535
+          }
+        ],
+        "sqlserver.standard.multiAz.db.r6i.xlarge": [
+          {
+            "from": 0,
+            "price": 3.07
+          }
+        ],
+        "sqlserver.standard.instance.db.r6i.2xlarge": [
+          {
+            "from": 0,
+            "price": 3.07
+          }
+        ],
+        "sqlserver.standard.multiAz.db.r6i.2xlarge": [
+          {
+            "from": 0,
+            "price": 6.14
+          }
+        ],
+        "sqlserver.standard.instance.db.r6i.4xlarge": [
+          {
+            "from": 0,
+            "price": 6.14
+          }
+        ],
+        "sqlserver.standard.multiAz.db.r6i.4xlarge": [
+          {
+            "from": 0,
+            "price": 12.28
+          }
+        ],
+        "sqlserver.enterprise.instance.db.m6i.xlarge": [
+          {
+            "from": 0,
+            "price": 2.363
+          }
+        ],
+        "sqlserver.enterprise.multiAz.db.m6i.xlarge": [
+          {
+            "from": 0,
+            "price": 3.41
+          }
+        ],
+        "sqlserver.enterprise.instance.db.m6i.2xlarge": [
+          {
+            "from": 0,
+            "price": 4.727
+          }
+        ],
+        "sqlserver.enterprise.multiAz.db.m6i.2xlarge": [
+          {
+            "from": 0,
+            "price": 6.82
+          }
+        ],
+        "sqlserver.enterprise.instance.db.m6i.4xlarge": [
+          {
+            "from": 0,
+            "price": 9.454
+          }
+        ],
+        "sqlserver.enterprise.multiAz.db.m6i.4xlarge": [
+          {
+            "from": 0,
+            "price": 13.639
+          }
+        ],
+        "sqlserver.enterprise.instance.db.r6i.xlarge": [
+          {
+            "from": 0,
+            "price": 2.548
+          }
+        ],
+        "sqlserver.enterprise.multiAz.db.r6i.xlarge": [
+          {
+            "from": 0,
+            "price": 3.718
+          }
+        ],
+        "sqlserver.enterprise.instance.db.r6i.2xlarge": [
+          {
+            "from": 0,
+            "price": 5.096
+          }
+        ],
+        "sqlserver.enterprise.multiAz.db.r6i.2xlarge": [
+          {
+            "from": 0,
+            "price": 7.436
+          }
+        ],
+        "sqlserver.enterprise.instance.db.r6i.4xlarge": [
+          {
+            "from": 0,
+            "price": 10.192
+          }
+        ],
+        "sqlserver.enterprise.multiAz.db.r6i.4xlarge": [
+          {
+            "from": 0,
+            "price": 14.871
+          }
+        ],
+        "sqlserver.storage": [
+          {
+            "from": 0,
+            "price": 0.127
+          }
+        ],
+        "sqlserver.backup": [
+          {
+            "from": 0,
+            "price": 0.095
+          }
+        ],
+        "nosql.read": [
+          {
+            "from": 0,
+            "price": 0.1415
+          }
+        ],
+        "nosql.write": [
+          {
+            "from": 0,
+            "price": 0.705
+          }
+        ],
+        "nosql.rcu": [
+          {
+            "from": 0,
+            "price": 0.000147
+          }
+        ],
+        "nosql.wcu": [
+          {
+            "from": 0,
+            "price": 0.000735
+          }
+        ],
+        "nosql.storage": [
+          {
+            "from": 0,
+            "price": 0.283
           }
         ],
         "redis.cache.t4g.micro": [

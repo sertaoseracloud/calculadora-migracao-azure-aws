@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { createInterface } from 'node:readline';
 import { Readable } from 'node:stream';
 import type { ReadableStream as NodeReadableStream } from 'node:stream/web';
-import { AWS_DB_SKUS, AWS_REDIS_SKUS, CATALOG } from '../catalog/catalog.data.js';
+import { AWS_DB_SKUS, AWS_REDIS_SKUS, AWS_SQL_SKUS, CATALOG } from '../catalog/catalog.data.js';
 import { fetchRetry } from './fetch-retry.js';
 import type { PriceTier, RegionPrices } from './pricing.types.js';
 
@@ -55,7 +55,7 @@ export class AwsPricingClient {
     const u: Record<string, PriceTier[]> = {};
     const ut = (p: AwsProduct) => p.attributes.usagetype ?? '';
     const tiers = (rows: { usd: number; from: number }[], mult = 1): PriceTier[] =>
-      [...new Map(rows.map((r) => [r.from, r.usd * mult]))].map(([from, price]) => ({ from, price })).sort((a, b) => a.from - b.from);
+      [...new Map(rows.map((r) => [r.from, Math.round(r.usd * mult * 1e9) / 1e9]))].map(([from, price]) => ({ from, price })).sort((a, b) => a.from - b.from);
     const set = (key: string, rows: { usd: number; from: number }[], mult = 1) => {
       if (rows.length) u[key] = tiers(rows, mult);
     };
@@ -134,6 +134,61 @@ export class AwsPricingClient {
         this.onDemand(rds, region, (p) => p.productFamily === 'Storage Snapshot' && of(p) && /(^|-)RDS:ChargedBackupUsage$/.test(ut(p))),
       );
     }
+
+    // RDS for SQL Server com licença incluída: Single-AZ e Multi-AZ (o Multi-AZ não é exatamente o dobro)
+    const sql = (p: AwsProduct) =>
+      p.attributes.databaseEngine === 'SQL Server' &&
+      p.attributes.licenseModel === 'License included' &&
+      (p.attributes.locationType ?? 'AWS Region') === 'AWS Region';
+    for (const [key, edition] of [['standard', 'Standard'], ['enterprise', 'Enterprise']] as const) {
+      for (const s of AWS_SQL_SKUS) {
+        const instance = (deployment: string, usage: RegExp) =>
+          this.onDemand(
+            rds,
+            region,
+            (p) =>
+              p.productFamily === 'Database Instance' &&
+              sql(p) &&
+              p.attributes.databaseEdition === edition &&
+              p.attributes.instanceType === s.id &&
+              p.attributes.deploymentOption === deployment &&
+              usage.test(ut(p)),
+          );
+        set(`sqlserver.${key}.instance.${s.id}`, instance('Single-AZ', /(^|-)InstanceUsage:/));
+        set(`sqlserver.${key}.multiAz.${s.id}`, instance('Multi-AZ', /(^|-)MirrorUsage:/));
+      }
+    }
+    set(
+      'sqlserver.storage',
+      this.onDemand(
+        rds,
+        region,
+        (p) => p.productFamily === 'Database Storage' && p.attributes.databaseEngine === 'SQL Server' && /(^|-)RDS:GP3-Storage$/.test(ut(p)),
+      ).slice(0, 1),
+    );
+    set(
+      'sqlserver.backup',
+      this.onDemand(
+        rds,
+        region,
+        (p) => p.productFamily === 'Storage Snapshot' && p.attributes.databaseEngine === 'SQL Server' && /(^|-)RDS:ChargedBackupUsage$/.test(ut(p)),
+      ).slice(0, 1),
+    );
+
+    // DynamoDB classe Standard; franquias gratuitas por conta (faixa inicial) são descartadas
+    const ddb = await this.offer('AmazonDynamoDB', region);
+    versions.AmazonDynamoDB = ddb.version;
+    const paid = (re: RegExp) => {
+      // exclui a classe Standard-IA ("IA-") e as variantes replicadas
+      const rows = this.onDemand(ddb, region, (p) => re.test(ut(p)) && !/(^|-)IA-|Repl/.test(ut(p)));
+      const last = rows.sort((a, b) => b.from - a.from)[0];
+      return last ? [{ ...last, from: 0 }] : [];
+    };
+    set('nosql.read', paid(/(^|-)ReadRequestUnits$/), 1e6);
+    set('nosql.write', paid(/(^|-)WriteRequestUnits$/), 1e6);
+    set('nosql.rcu', paid(/(^|-)ReadCapacityUnit-Hrs$/));
+    set('nosql.wcu', paid(/(^|-)WriteCapacityUnit-Hrs$/));
+    set('nosql.storage', paid(/(^|-)TimedStorage-ByteHrs$/));
 
     // ElastiCache Redis OSS por nó (exclui extended support e variantes)
     const ec = await this.offer('AmazonElastiCache', region);

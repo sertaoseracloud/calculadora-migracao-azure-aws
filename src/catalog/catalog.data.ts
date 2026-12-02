@@ -1,4 +1,4 @@
-import type { Catalog, DbSkuDef, DiskDef, InstanceDef, OptionDef, UsageFieldDef } from './catalog.types.js';
+import type { Catalog, DbSkuDef, DiskDef, InstanceDef, OptionDef, Provider, UsageFieldDef } from './catalog.types.js';
 
 /**
  * Especificações e equivalências (SEM preços — eles vêm das APIs oficiais, ver PricingModule).
@@ -116,8 +116,67 @@ export const AWS_REDIS_SKUS: DbSkuDef[] = [
   { id: 'cache.r6g.4xlarge', name: 'cache.r6g.4xlarge (105,81 GB)', vcpu: 16, mem: 105.81, map: 'C6' },
 ];
 
+// SQL Server: Azure SQL Database (vCore, Gen5, licença incluída) ⇄ RDS for SQL Server (licença incluída).
+// Equivalência por vCPU, que é o que a licença do SQL Server conta.
+export const AZURE_SQL_SKUS: DbSkuDef[] = [
+  { id: 'vc2', name: '2 vCores (Gen5)', vcpu: 2, mem: 10.2, map: 'db.m6i.large' },
+  { id: 'vc4', name: '4 vCores (Gen5)', vcpu: 4, mem: 20.4, map: 'db.m6i.xlarge' },
+  { id: 'vc8', name: '8 vCores (Gen5)', vcpu: 8, mem: 40.8, map: 'db.m6i.2xlarge' },
+  { id: 'vc16', name: '16 vCores (Gen5)', vcpu: 16, mem: 81.6, map: 'db.m6i.4xlarge' },
+];
+
+export const AWS_SQL_SKUS: DbSkuDef[] = [
+  { id: 'db.m6i.large', name: 'db.m6i.large (2 vCPU, 8 GB)', vcpu: 2, mem: 8, map: 'vc2' },
+  { id: 'db.m6i.xlarge', name: 'db.m6i.xlarge (4 vCPU, 16 GB)', vcpu: 4, mem: 16, map: 'vc4' },
+  { id: 'db.m6i.2xlarge', name: 'db.m6i.2xlarge (8 vCPU, 32 GB)', vcpu: 8, mem: 32, map: 'vc8' },
+  { id: 'db.m6i.4xlarge', name: 'db.m6i.4xlarge (16 vCPU, 64 GB)', vcpu: 16, mem: 64, map: 'vc16' },
+  { id: 'db.r6i.large', name: 'db.r6i.large (2 vCPU, 16 GB)', vcpu: 2, mem: 16, map: 'vc2' },
+  { id: 'db.r6i.xlarge', name: 'db.r6i.xlarge (4 vCPU, 32 GB)', vcpu: 4, mem: 32, map: 'vc4' },
+  { id: 'db.r6i.2xlarge', name: 'db.r6i.2xlarge (8 vCPU, 64 GB)', vcpu: 8, mem: 64, map: 'vc8' },
+  { id: 'db.r6i.4xlarge', name: 'db.r6i.4xlarge (16 vCPU, 128 GB)', vcpu: 16, mem: 128, map: 'vc16' },
+];
+
+/** Edições: General Purpose ⇄ Standard, Business Critical ⇄ Enterprise. */
+export const SQL_EDITIONS: Record<Provider, OptionDef[]> = {
+  azure: [
+    { id: 'gp', name: 'General Purpose' },
+    { id: 'bc', name: 'Business Critical' },
+  ],
+  aws: [
+    { id: 'standard', name: 'Standard Edition' },
+    { id: 'enterprise', name: 'Enterprise Edition' },
+  ],
+};
+
+/**
+ * NoSQL: Cosmos DB (API NoSQL) ⇄ DynamoDB, pelo volume de operações.
+ * Itens de até 1 KB: leitura = 1 RU (Cosmos) / 0,5 RRU ou RCU (DynamoDB, leitura eventual);
+ * escrita = 5 RU (Cosmos, indexação padrão) / 1 WRU ou WCU (DynamoDB).
+ */
+export const NOSQL_UNITS = { cosmosReadRu: 1, cosmosWriteRu: 5, dynamoRead: 0.5, dynamoWrite: 1, cosmosMinRu: 400 } as const;
+
 const skuMap = (...lists: DbSkuDef[][]) => Object.fromEntries(lists.flat().map((s) => [s.id, s.map]));
 const skuOptions = (skus: DbSkuDef[]): OptionDef[] => skus.map(({ id, name }) => ({ id, name }));
+
+/** Alta disponibilidade: HA com redundância de zona (Azure) ⇄ Multi-AZ (AWS). */
+const haField = (): UsageFieldDef => ({
+  key: 'ha',
+  label: 'Alta disponibilidade',
+  type: 'option',
+  sides: 'both',
+  default: { azure: 'none', aws: 'single' },
+  options: {
+    azure: [
+      { id: 'none', name: 'Sem HA' },
+      { id: 'zone', name: 'HA com redundância de zona' },
+    ],
+    aws: [
+      { id: 'single', name: 'Single-AZ' },
+      { id: 'multi', name: 'Multi-AZ (uma instância standby)' },
+    ],
+  },
+  map: { none: 'single', zone: 'multi', single: 'none', multi: 'zone' },
+});
 
 /** Campos de um banco relacional (iguais para PostgreSQL e MySQL). */
 const dbFields = (): UsageFieldDef[] => [
@@ -130,24 +189,7 @@ const dbFields = (): UsageFieldDef[] => [
     options: { azure: skuOptions(AZURE_DB_SKUS), aws: skuOptions(AWS_DB_SKUS) },
     map: skuMap(AZURE_DB_SKUS, AWS_DB_SKUS),
   },
-  {
-    key: 'ha',
-    label: 'Alta disponibilidade',
-    type: 'option',
-    sides: 'both',
-    default: { azure: 'none', aws: 'single' },
-    options: {
-      azure: [
-        { id: 'none', name: 'Sem HA' },
-        { id: 'zone', name: 'HA com redundância de zona' },
-      ],
-      aws: [
-        { id: 'single', name: 'Single-AZ' },
-        { id: 'multi', name: 'Multi-AZ (uma instância standby)' },
-      ],
-    },
-    map: { none: 'single', zone: 'multi', single: 'none', multi: 'zone' },
-  },
+  haField(),
   { key: 'count', label: 'Servidores', type: 'number', sides: 'shared', default: 1, max: 1000 },
   { key: 'storageGb', label: 'Armazenamento', unit: 'GB', type: 'number', sides: 'shared', default: 128, max: 65536 },
   { key: 'backupGb', label: 'Backup além da franquia', unit: 'GB', type: 'number', sides: 'shared', default: 0 },
@@ -157,7 +199,7 @@ export const CATALOG: Catalog = {
   meta: {
     hoursPerMonth: 730,
     note:
-      'Preços de lista sob demanda, obtidos das APIs oficiais da Azure e da AWS. A saída de dados só entra quando informada no serviço Rede (a franquia de 100 GB/mês da AWS é por conta e não consta da API de preços). Bancos: backup cobrado só além da franquia gratuita (do tamanho do armazenamento provisionado, nos dois provedores); HA/Multi-AZ dobra instância e armazenamento. Não incluem dados processados de load balancer, recuperação de dados de camadas frias, snapshots, impostos nem descontos negociados.',
+      'Preços de lista sob demanda, obtidos das APIs oficiais da Azure e da AWS. A saída de dados só entra quando informada no serviço Rede (a franquia de 100 GB/mês da AWS é por conta e não consta da API de preços). Bancos: backup cobrado só além da franquia gratuita (do tamanho do armazenamento provisionado, nos dois provedores); HA/Multi-AZ dobra instância e armazenamento (no SQL Server usa os preços publicados de cada modo). NoSQL: itens de até 1 KB, leitura eventual no DynamoDB; franquias gratuitas por conta não são aplicadas. Não incluem dados processados de load balancer, recuperação de dados de camadas frias, snapshots, impostos nem descontos negociados.',
   },
 
   providers: {
@@ -346,9 +388,9 @@ export const CATALOG: Catalog = {
     database: {
       id: 'database',
       kind: 'usage',
-      label: 'Bancos de dados (PostgreSQL, MySQL e Redis)',
+      label: 'Bancos de dados (PostgreSQL, MySQL, SQL Server, NoSQL e Redis)',
       azure: { name: 'Azure Database' },
-      aws: { name: 'RDS / ElastiCache' },
+      aws: { name: 'RDS / DynamoDB / ElastiCache' },
       items: [
         {
           id: 'postgresql',
@@ -361,6 +403,65 @@ export const CATALOG: Catalog = {
           label: 'MySQL',
           product: { azure: 'Azure Database for MySQL Flexible Server', aws: 'RDS for MySQL' },
           fields: dbFields(),
+        },
+        {
+          id: 'sqlserver',
+          label: 'SQL Server',
+          product: { azure: 'Azure SQL Database', aws: 'RDS for SQL Server' },
+          fields: [
+            {
+              key: 'sku',
+              label: 'Instância',
+              type: 'option',
+              sides: 'both',
+              default: { azure: 'vc4', aws: 'db.m6i.xlarge' },
+              options: { azure: skuOptions(AZURE_SQL_SKUS), aws: skuOptions(AWS_SQL_SKUS) },
+              map: skuMap(AZURE_SQL_SKUS, AWS_SQL_SKUS),
+            },
+            {
+              key: 'edition',
+              label: 'Edição (licença incluída)',
+              type: 'option',
+              sides: 'both',
+              default: { azure: 'gp', aws: 'standard' },
+              options: SQL_EDITIONS,
+              map: { gp: 'standard', bc: 'enterprise', standard: 'gp', enterprise: 'bc' },
+            },
+            haField(),
+            { key: 'count', label: 'Bancos / instâncias', type: 'number', sides: 'shared', default: 1, max: 1000 },
+            { key: 'storageGb', label: 'Armazenamento', unit: 'GB', type: 'number', sides: 'shared', default: 128, max: 65536 },
+            { key: 'backupGb', label: 'Backup além da franquia', unit: 'GB', type: 'number', sides: 'shared', default: 0 },
+          ],
+        },
+        {
+          id: 'nosql',
+          label: 'NoSQL',
+          product: { azure: 'Azure Cosmos DB (API NoSQL)', aws: 'DynamoDB' },
+          fields: [
+            {
+              key: 'mode',
+              label: 'Modo de capacidade',
+              type: 'option',
+              sides: 'both',
+              default: { azure: 'serverless', aws: 'ondemand' },
+              options: {
+                azure: [
+                  { id: 'serverless', name: 'Serverless (por RU consumida)' },
+                  { id: 'provisioned', name: 'Provisionado (RU/s)' },
+                ],
+                aws: [
+                  { id: 'ondemand', name: 'On-demand (por requisição)' },
+                  { id: 'provisioned', name: 'Provisionado (RCU/WCU)' },
+                ],
+              },
+              map: { serverless: 'ondemand', ondemand: 'serverless', provisioned: 'provisioned' },
+            },
+            { key: 'readsM', label: 'Leituras', unit: 'milhões/mês', type: 'number', sides: 'shared', default: 100 },
+            { key: 'writesM', label: 'Escritas', unit: 'milhões/mês', type: 'number', sides: 'shared', default: 20 },
+            { key: 'gb', label: 'Armazenado', unit: 'GB', type: 'number', sides: 'shared', default: 50 },
+            // provisionado: capacidade = média por segundo × pico
+            { key: 'peak', label: 'Pico ÷ média (provisionado)', type: 'number', sides: 'shared', default: 2, max: 100 },
+          ],
         },
         {
           id: 'redis',
