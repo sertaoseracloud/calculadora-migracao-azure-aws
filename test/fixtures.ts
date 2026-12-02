@@ -56,6 +56,21 @@ export const PRICES_FIXTURE: PriceData = {
         'functions.exec': [{ from: 0, price: 0.4 }],
         'functions.gbs': [{ from: 0, price: 0.000026 }],
         'appService.P1v3': [{ from: 0, price: 0.155 }],
+        'queues.base': [{ from: 0, price: 0.013441 }],
+        'queues.ops': [
+          { from: 0, price: 0 },
+          { from: 13, price: 0.8 },
+          { from: 100, price: 0.5 },
+        ],
+        'events.ops': [{ from: 0, price: 0.6 }],
+        'streaming.unit': [{ from: 0, price: 0.03 }],
+        'streaming.ingress': [{ from: 0, price: 0.028 }],
+        'api.consumption': [{ from: 0, price: 3.5 }],
+        'api.standardv2.unit': [{ from: 0, price: 0.9589 }],
+        'api.standardv2.calls': [
+          { from: 0, price: 0 },
+          { from: 50, price: 2.5 },
+        ],
       },
     },
   },
@@ -94,6 +109,21 @@ export const PRICES_FIXTURE: PriceData = {
         'functions.gbs': [{ from: 0, price: 0.0000166667 }],
         'appRunner.vcpu': [{ from: 0, price: 0.064 }],
         'appRunner.mem': [{ from: 0, price: 0.007 }],
+        'queues.ops': [
+          { from: 0, price: 0.4 },
+          { from: 100000, price: 0.3 },
+        ],
+        'events.ops': [{ from: 0, price: 1 }],
+        'streaming.unit': [{ from: 0, price: 0.015 }],
+        'streaming.ingress': [{ from: 0, price: 0.014 }],
+        'api.rest': [
+          { from: 0, price: 3.5 },
+          { from: 333, price: 2.8 },
+        ],
+        'api.http': [
+          { from: 0, price: 1 },
+          { from: 300, price: 0.9 },
+        ],
       },
     },
   },
@@ -236,6 +266,23 @@ export function sampleContainersResource() {
       { kind: 'registry', name: 'imagens', values: { tier: 'standard', tTier: 'private', gb: 150 } as Values },
       { kind: 'functions', name: 'jobs', values: { invocationsM: 10, durationMs: 200, memoryMb: 2048 } as Values },
       { kind: 'appService', name: 'site', values: { plan: 'P1v3', tPlan: '2vcpu-6gb', count: 2, hours: 730 } as Values },
+    ],
+  };
+}
+
+export function sampleIntegrationResource() {
+  return {
+    name: 'Integração',
+    service: 'integration' as const,
+    from: 'azure' as const,
+    to: 'aws' as const,
+    source: { region: 'eastus' },
+    target: { region: 'us-east-1' },
+    items: [
+      { kind: 'queues', name: 'pedidos', values: { opsM: 50, namespaces: 1 } as Values },
+      { kind: 'events', name: 'notificacoes', values: { eventsM: 20 } as Values },
+      { kind: 'streaming', name: 'telemetria', values: { units: 2, tUnits: 2, eventsM: 500 } as Values },
+      { kind: 'apiGateway', name: 'api', values: { tier: 'consumption', tTier: 'rest', callsM: 30, units: 1 } as Values },
     ],
   };
 }

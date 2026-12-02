@@ -4,7 +4,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import request from 'supertest';
-import { PRICES_FIXTURE, sampleDatabaseResource, sampleContainersResource, sampleNetworkResource, sampleSqlNoSqlResource, sampleResource, sampleUsageResource, sampleVmResource } from './fixtures.js';
+import { PRICES_FIXTURE, sampleDatabaseResource, sampleContainersResource, sampleIntegrationResource, sampleNetworkResource, sampleSqlNoSqlResource, sampleResource, sampleUsageResource, sampleVmResource } from './fixtures.js';
 
 describe('API (e2e)', () => {
   let app: INestApplication;
@@ -202,5 +202,14 @@ describe('API (e2e)', () => {
     await request(http).post('/api/calculator/calculate').send(wrongPlan).expect(400);
     const d = await request(http).get('/api/calculator/default?from=aws&service=containers').expect(200);
     expect(d.body.items[0].kind).toBe('containerApps');
+  });
+
+  it('calcula integração e mensageria e valida a camada por provedor', async () => {
+    const http = app.getHttpServer();
+    const res = await request(http).post('/api/calculator/calculate').send(sampleIntegrationResource()).expect(200);
+    expect(res.body.targetTotal).toBe(173.9); // 0 + 20 + 20 + 21.9 + 7 + 0 + 105
+    const wrong = sampleIntegrationResource();
+    wrong.items[3].values.tier = 'rest'; // tipo AWS na origem Azure
+    await request(http).post('/api/calculator/calculate').send(wrong).expect(400);
   });
 });

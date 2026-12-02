@@ -1,6 +1,6 @@
 export type Provider = 'azure' | 'aws';
 export type ComputeServiceId = 'kubernetes' | 'vm';
-export const USAGE_SERVICES = ['disk', 'storage', 'network', 'database', 'containers'] as const;
+export const USAGE_SERVICES = ['disk', 'storage', 'network', 'database', 'containers', 'integration'] as const;
 export type UsageServiceId = (typeof USAGE_SERVICES)[number];
 export type ServiceId = ComputeServiceId | UsageServiceId;
 export type OperatingSystem = 'linux' | 'windows';

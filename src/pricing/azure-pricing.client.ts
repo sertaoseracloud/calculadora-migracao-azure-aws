@@ -151,7 +151,43 @@ export class AzurePricingClient {
     set('nosql.storage', cm('Azure Cosmos DB', 'RUs', 'Data Stored'));
 
     await this.appPlatform(region, u);
+    await this.integration(region, u);
     return u;
+  }
+
+  /**
+   * Service Bus Standard, Event Grid, Event Hubs Standard e API Management.
+   * Medidores por 10K/100K são convertidos para milhão; a faixa gratuita da assinatura (Event Grid, APIM Consumption)
+   * é descartada, mas o volume incluído no preço base (Service Bus, APIM Standard v2) é mantido.
+   */
+  private async integration(region: string, u: Record<string, PriceTier[]>) {
+    const q = (service: string) => this.query(`serviceName eq '${service}' and armRegionName eq '${region}' and priceType eq 'Consumption'`);
+    const rows = (list: AzureItem[], sku: string, meter: string) => list.filter((i) => i.skuName === sku && i.meterName === meter);
+    /** faixas em milhões; `unit` = tamanho do medidor (ex.: 10_000 chamadas) */
+    const perMillion = (list: AzureItem[], unit: number, dropFree = false): PriceTier[] => {
+      const tiers = toTiers(list).map((t) => ({ from: (t.from * unit) / 1e6, price: Math.round(t.price * (1e6 / unit) * 1e12) / 1e12 }));
+      const paid = dropFree ? tiers.filter((t) => t.price > 0) : tiers;
+      return dropFree && paid.length ? [{ ...paid[0], from: 0 }, ...paid.slice(1)] : paid;
+    };
+    const set = (key: string, tiers: PriceTier[]) => {
+      if (tiers.length) u[key] = tiers;
+    };
+
+    const sb = await q('Service Bus');
+    set('queues.base', toTiers(rows(sb, 'Standard', 'Standard Base Unit').filter((i) => i.unitOfMeasure === '1/Hour')));
+    set('queues.ops', perMillion(rows(sb, 'Standard', 'Standard Messaging Operations'), 1e6));
+
+    const eg = await q('Event Grid');
+    set('events.ops', perMillion(rows(eg, 'Standard', 'Standard Operations'), 1e5, true));
+
+    const eh = await q('Event Hubs');
+    set('streaming.unit', toTiers(rows(eh, 'Standard', 'Standard Throughput Unit')));
+    set('streaming.ingress', perMillion(rows(eh, 'Standard', 'Standard Ingress Events'), 1e6));
+
+    const apim = await q('API Management');
+    set('api.consumption', perMillion(rows(apim, 'Consumption', 'Consumption Calls'), 1e4, true));
+    set('api.standardv2.unit', toTiers(rows(apim, 'Standard v2', 'Standard v2 Unit')));
+    set('api.standardv2.calls', perMillion(rows(apim, 'Standard v2', 'Standard v2 Calls'), 1e4));
   }
 
   /** Container Apps, Container Registry, Functions Flex Consumption e App Service (Linux). */

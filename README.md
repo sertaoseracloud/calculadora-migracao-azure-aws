@@ -5,7 +5,8 @@ Serviços: **Kubernetes (AKS ⇄ EKS)**, **máquinas virtuais (Azure VM ⇄ EC2)
 **armazenamento (Blob ⇄ S3, Files ⇄ EFS)**, **rede (Application Gateway ⇄ ALB, saída de dados)** e
 **bancos de dados (PostgreSQL/MySQL Flexible Server ⇄ RDS, Azure SQL Database ⇄ RDS for SQL Server,
 Cosmos DB ⇄ DynamoDB, Azure Cache for Redis ⇄ ElastiCache)** e **containers e serverless (Container Apps ⇄ Fargate,
-Container Registry ⇄ ECR, Functions ⇄ Lambda, App Service ⇄ App Runner)**. Backend em **NestJS 12**; o frontend é estático e servido pelo próprio Nest.
+Container Registry ⇄ ECR, Functions ⇄ Lambda, App Service ⇄ App Runner)** e **integração e mensageria (Service Bus ⇄
+SQS, Event Grid ⇄ EventBridge, Event Hubs ⇄ Kinesis, API Management ⇄ API Gateway)**. Backend em **NestJS 12**; o frontend é estático e servido pelo próprio Nest.
 
 ## Como rodar
 
@@ -37,6 +38,8 @@ Abra http://localhost:3000. Durante o desenvolvimento use `npm run start:dev` (c
   leituras/escritas (serverless/on-demand ou provisionado); cache Redis pelo tamanho de memória.
 - Containers e serverless: réplicas com vCPU e memória, registro de imagens, funções (execuções, duração e memória)
   e planos de App Service com a configuração equivalente do App Runner.
+- Integração e mensageria: volume mensal de operações, eventos e chamadas, com a capacidade (throughput units /
+  shards, unidades do API Management) quando o serviço cobra por ela.
 - Discos, armazenamento e rede: itens de uso (tipo de disco, camada de armazenamento, GB, milhões de operações,
   unidades de capacidade, GB de saída) com a opção equivalente sugerida no destino e cálculo por faixa de volume.
 - Desconto de compute (%) por lado para simular Reserved Instances / Savings Plans.
@@ -101,6 +104,16 @@ O que é coletado:
   - App Service Linux (Basic, Standard e Premium v3, por instância) ⇄ App Runner (vCPU-hora + GB-hora, com a
     instância ativa o tempo todo). O App Runner não existe em sa-east-1: a linha aparece como indisponível.
   - As franquias gratuitas mensais por assinatura/conta (Container Apps, Functions, Lambda) não são aplicadas.
+- **Integração e mensageria**:
+  - Service Bus Standard (taxa base por namespace-hora; operações por faixa, com 13 milhões incluídos) ⇄ SQS Standard
+    (requisições por faixa).
+  - Event Grid (operações de tópicos) ⇄ EventBridge (eventos personalizados de até 64 KB).
+  - Event Hubs Standard (throughput unit-hora + eventos ingeridos) ⇄ Kinesis Data Streams provisionado (shard-hora +
+    PUT payload units de 25 KB; um evento de até 25 KB = 1 unidade). 1 TU e 1 shard aceitam a mesma entrada.
+  - API Management Consumption (por chamada) ou Standard v2 (unidade-hora, 50 milhões de chamadas incluídos) ⇄
+    API Gateway REST ou HTTP API (por faixa de volume).
+  - As faixas gratuitas da assinatura (Event Grid, APIM Consumption) e da conta (SQS) não são aplicadas; o volume
+    incluído na taxa base (Service Bus, APIM Standard v2) é.
 
 Não incluídos: dados processados do LB do Kubernetes, recuperação de dados de camadas frias, snapshots, impostos e
 descontos negociados. A franquia de 100 GB/mês de saída da AWS é por conta e não aparece na API de preços, então
@@ -126,7 +139,7 @@ não é aplicada.
 | GET | `/api/prices/status` | Data da coleta, avisos, próxima execução do cron |
 | POST | `/api/prices/refresh` | Dispara a coleta (202) |
 | POST | `/api/calculator/calculate` | Comparativo mensal de um recurso |
-| GET | `/api/calculator/default?from=azure&service=vm` | Configuração inicial (`kubernetes`, `vm`, `disk`, `storage`, `network`, `database`, `containers`) |
+| GET | `/api/calculator/default?from=azure&service=vm` | Configuração inicial (`kubernetes`, `vm`, `disk`, `storage`, `network`, `database`, `containers`, `integration`) |
 | POST | `/api/calculator/swap` | Inverte origem ⇄ destino |
 | GET | `/api/calculator/suggest?service=&from=&instance=&targetRegion=&os=` | Instância equivalente |
 | GET | `/api/calculator/item?service=storage&kind=files&from=azure` | Item de uso com valores padrão |

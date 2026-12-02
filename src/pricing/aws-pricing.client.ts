@@ -54,8 +54,11 @@ export class AwsPricingClient {
   private async usage(region: string, elb: AwsOffer, versions: Record<string, string>): Promise<Record<string, PriceTier[]>> {
     const u: Record<string, PriceTier[]> = {};
     const ut = (p: AwsProduct) => p.attributes.usagetype ?? '';
+    // `mult` muda a unidade (ex.: por requisição → por milhão): o início da faixa vai para a mesma unidade
     const tiers = (rows: { usd: number; from: number }[], mult = 1): PriceTier[] =>
-      [...new Map(rows.map((r) => [r.from, Math.round(r.usd * mult * 1e12) / 1e12]))].map(([from, price]) => ({ from, price })).sort((a, b) => a.from - b.from);
+      [...new Map(rows.map((r) => [r.from / mult, Math.round(r.usd * mult * 1e12) / 1e12]))]
+        .map(([from, price]) => ({ from, price }))
+        .sort((a, b) => a.from - b.from);
     const set = (key: string, rows: { usd: number; from: number }[], mult = 1) => {
       if (rows.length) u[key] = tiers(rows, mult);
     };
@@ -214,6 +217,23 @@ export class AwsPricingClient {
       set('appRunner.vcpu', this.onDemand(ar, region, (p) => /(^|-)AppRunner-vCPU-hours$/.test(ut(p))));
       set('appRunner.mem', this.onDemand(ar, region, (p) => /(^|-)AppRunner-GB-hours$/.test(ut(p))));
     }
+
+    // Integração: SQS Standard, EventBridge (eventos personalizados), Kinesis provisionado e API Gateway
+    const sqs = await this.offer('AWSQueueService', region);
+    versions.AWSQueueService = sqs.version;
+    // o tipo de uso varia por região: "Requests-RBP" (us-east-1) ou "USE2-Requests-Tier1"
+    set('queues.ops', this.onDemand(sqs, region, (p) => /(^|-)Requests-(RBP|Tier1)$/.test(ut(p)) && p.attributes.queueType === 'Standard'), 1e6);
+    const evb = await this.offer('AWSEvents', region);
+    versions.AWSEvents = evb.version;
+    set('events.ops', this.onDemand(evb, region, (p) => /(^|-)Event-64K-Chunks$/.test(ut(p)) && p.attributes.eventType === 'Custom Event'), 1e6);
+    const kin = await this.offer('AmazonKinesis', region);
+    versions.AmazonKinesis = kin.version;
+    set('streaming.unit', this.onDemand(kin, region, (p) => /(^|-)Storage-ShardHour$/.test(ut(p))));
+    set('streaming.ingress', this.onDemand(kin, region, (p) => /(^|-)PutRequestPayloadUnits$/.test(ut(p))), 1e6);
+    const apigw = await this.offer('AmazonApiGateway', region);
+    versions.AmazonApiGateway = apigw.version;
+    set('api.rest', this.onDemand(apigw, region, (p) => /(^|-)ApiGatewayRequest$/.test(ut(p))), 1e6);
+    set('api.http', this.onDemand(apigw, region, (p) => /(^|-)ApiGatewayHttpRequest$/.test(ut(p))), 1e6);
 
     // ElastiCache Redis OSS por nó (exclui extended support e variantes)
     const ec = await this.offer('AmazonElastiCache', region);

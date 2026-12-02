@@ -229,7 +229,7 @@ export const CATALOG: Catalog = {
   meta: {
     hoursPerMonth: 730,
     note:
-      'Preços de lista sob demanda, obtidos das APIs oficiais da Azure e da AWS. A saída de dados só entra quando informada no serviço Rede (a franquia de 100 GB/mês da AWS é por conta e não consta da API de preços). Bancos: backup cobrado só além da franquia gratuita (do tamanho do armazenamento provisionado, nos dois provedores); HA/Multi-AZ dobra instância e armazenamento (no SQL Server usa os preços publicados de cada modo). NoSQL: itens de até 1 KB, leitura eventual no DynamoDB. Containers e serverless: réplicas ativas o tempo todo, sem requisições do Container Apps nem armazenamento temporário. Franquias gratuitas mensais por conta/assinatura não são aplicadas. Não incluem dados processados de load balancer, recuperação de dados de camadas frias, snapshots, impostos nem descontos negociados.',
+      'Preços de lista sob demanda, obtidos das APIs oficiais da Azure e da AWS. A saída de dados só entra quando informada no serviço Rede (a franquia de 100 GB/mês da AWS é por conta e não consta da API de preços). Bancos: backup cobrado só além da franquia gratuita (do tamanho do armazenamento provisionado, nos dois provedores); HA/Multi-AZ dobra instância e armazenamento (no SQL Server usa os preços publicados de cada modo). NoSQL: itens de até 1 KB, leitura eventual no DynamoDB. Containers e serverless: réplicas ativas o tempo todo, sem requisições do Container Apps nem armazenamento temporário. Integração: eventos de até 64 KB (EventBridge) e 25 KB (Kinesis). Franquias gratuitas mensais por conta/assinatura não são aplicadas. Não incluem dados processados de load balancer, recuperação de dados de camadas frias, snapshots, impostos nem descontos negociados.',
   },
 
   providers: {
@@ -582,6 +582,68 @@ export const CATALOG: Catalog = {
             },
             { key: 'count', label: 'Instâncias', type: 'number', sides: 'shared', default: 2, max: 1000 },
             { key: 'hours', label: 'Horas/mês', type: 'number', sides: 'shared', default: 730, max: 730 },
+          ],
+        },
+      ],
+    },
+
+    integration: {
+      id: 'integration',
+      kind: 'usage',
+      label: 'Integração e mensageria (Service Bus, Event Grid, Event Hubs, API Management ⇄ SQS, EventBridge, Kinesis, API Gateway)',
+      azure: { name: 'Azure Integration' },
+      aws: { name: 'AWS Application Integration' },
+      items: [
+        {
+          id: 'queues',
+          label: 'Filas',
+          product: { azure: 'Service Bus Standard', aws: 'Amazon SQS Standard' },
+          fields: [
+            { key: 'opsM', label: 'Operações', unit: 'milhões/mês', type: 'number', sides: 'shared', default: 50 },
+            { key: 'namespaces', label: 'Namespaces (Azure)', type: 'number', sides: 'shared', default: 1, max: 1000 },
+          ],
+        },
+        {
+          id: 'events',
+          label: 'Eventos (pub/sub)',
+          product: { azure: 'Event Grid (tópicos)', aws: 'Amazon EventBridge (eventos personalizados)' },
+          fields: [{ key: 'eventsM', label: 'Eventos publicados', unit: 'milhões/mês', type: 'number', sides: 'shared', default: 20 }],
+        },
+        {
+          id: 'streaming',
+          label: 'Streaming',
+          product: { azure: 'Event Hubs Standard', aws: 'Kinesis Data Streams (provisionado)' },
+          fields: [
+            // 1 throughput unit e 1 shard aceitam a mesma entrada (1 MB/s ou 1.000 eventos/s)
+            { key: 'units', label: 'Throughput units / shards', type: 'number', sides: 'both', default: 2, max: 10000 },
+            { key: 'eventsM', label: 'Eventos ingeridos', unit: 'milhões/mês', type: 'number', sides: 'shared', default: 500 },
+          ],
+        },
+        {
+          id: 'apiGateway',
+          label: 'API gateway',
+          product: { azure: 'API Management', aws: 'Amazon API Gateway' },
+          fields: [
+            {
+              key: 'tier',
+              label: 'Camada / tipo',
+              type: 'option',
+              sides: 'both',
+              default: { azure: 'consumption', aws: 'rest' },
+              options: {
+                azure: [
+                  { id: 'consumption', name: 'Consumption (por chamada)' },
+                  { id: 'standardv2', name: 'Standard v2 (por unidade)' },
+                ],
+                aws: [
+                  { id: 'rest', name: 'REST API' },
+                  { id: 'http', name: 'HTTP API' },
+                ],
+              },
+              map: { consumption: 'rest', standardv2: 'rest', rest: 'consumption', http: 'consumption' },
+            },
+            { key: 'callsM', label: 'Chamadas', unit: 'milhões/mês', type: 'number', sides: 'shared', default: 30 },
+            { key: 'units', label: 'Unidades (Standard v2)', type: 'number', sides: 'shared', default: 1, max: 100 },
           ],
         },
       ],

@@ -1,4 +1,4 @@
-import { PRICES_FIXTURE, sampleDatabaseResource, sampleContainersResource, sampleNetworkResource, sampleSqlNoSqlResource, sampleResource, sampleUsageResource, sampleVmResource } from '../../test/fixtures.js';
+import { PRICES_FIXTURE, sampleDatabaseResource, sampleContainersResource, sampleIntegrationResource, sampleNetworkResource, sampleSqlNoSqlResource, sampleResource, sampleUsageResource, sampleVmResource } from '../../test/fixtures.js';
 import { PriceStore } from '../pricing/price-store.service.js';
 import { CalculatorService } from './calculator.service.js';
 import type { K8sResource, UsageResource, VmResource } from './resource.schema.js';
@@ -303,6 +303,45 @@ describe('CalculatorService', () => {
     it('cria itens com o equivalente', () => {
       expect(calc.defaultUsageItem('containers', 'appService', 'aws').values).toMatchObject({ plan: '2vcpu-6gb', tPlan: 'P1v3' });
       expect(calc.defaultUsageItem('containers', 'registry', 'aws').values).toMatchObject({ tier: 'private', tTier: 'standard' });
+    });
+  });
+
+  describe('integração e mensageria', () => {
+    const by = (r = sampleIntegrationResource()) => Object.fromEntries(calc.calculate(r).lines.map((l) => [l.component, l]));
+
+    it('filas: taxa base do Service Bus com 13 M incluídos ⇄ SQS por requisição', () => {
+      const l = by();
+      expect(l['Base — pedidos'].source.monthly).toBe(9.81); // 0.013441 × 730
+      expect(l['Base — pedidos'].target.monthly).toBe(0);
+      expect(l['Operações — pedidos'].source.monthly).toBe(29.6); // (50 − 13) × 0.80
+      expect(l['Operações — pedidos'].target.monthly).toBe(20); // 50 × 0.40
+    });
+
+    it('eventos e streaming', () => {
+      const l = by();
+      expect(l['Eventos — notificacoes'].source.monthly).toBe(12); // 20 × 0.60
+      expect(l['Eventos — notificacoes'].target.monthly).toBe(20); // 20 × 1.00
+      expect(l['Capacidade — telemetria'].source.monthly).toBe(43.8); // 2 TU × 730 × 0.03
+      expect(l['Capacidade — telemetria'].target.monthly).toBe(21.9); // 2 shards × 730 × 0.015
+      expect(l['Ingestão — telemetria'].source.monthly).toBe(14); // 500 × 0.028
+      expect(l['Ingestão — telemetria'].target.monthly).toBe(7); // 500 × 0.014
+    });
+
+    it('API Management ⇄ API Gateway: por chamada e por unidade com chamadas incluídas', () => {
+      let l = by();
+      expect(l['Chamadas — api'].source.monthly).toBe(105); // 30 × 3.50
+      expect(l['Chamadas — api'].target.monthly).toBe(105);
+      const r = sampleIntegrationResource();
+      Object.assign(r.items[3].values, { tier: 'standardv2', tTier: 'http' });
+      l = by(r);
+      expect(l['Unidades — api'].source.monthly).toBe(700); // 0.9589 × 730
+      expect(l['Chamadas — api'].source.monthly).toBe(0); // dentro dos 50 M incluídos
+      expect(l['Chamadas — api'].target.monthly).toBe(30); // HTTP API 30 × 1.00
+    });
+
+    it('cria itens com o equivalente', () => {
+      expect(calc.defaultUsageItem('integration', 'apiGateway', 'aws').values).toMatchObject({ tier: 'rest', tTier: 'consumption' });
+      expect(calc.defaultResource('aws', 'integration').service).toBe('integration');
     });
   });
 });
