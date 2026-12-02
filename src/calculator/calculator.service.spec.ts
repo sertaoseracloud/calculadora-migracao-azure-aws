@@ -1,6 +1,7 @@
 import { PRICES_FIXTURE, sampleAnalyticsResource, sampleDatabaseResource, sampleContainersResource, sampleIntegrationResource, sampleNetworkResource, sampleOperationsResource, sampleSqlNoSqlResource, sampleResource, sampleUsageResource, sampleVmResource } from '../../test/fixtures.js';
 import { PriceStore } from '../pricing/price-store.service.js';
 import { CalculatorService } from './calculator.service.js';
+import { CATALOG } from '../catalog/catalog.data.js';
 import { TEMPLATES } from '../catalog/templates.data.js';
 import { resourceSchema, type K8sResource, type UsageResource, type VmResource } from './resource.schema.js';
 
@@ -484,5 +485,18 @@ describe('CalculatorService', () => {
       expect((calc.buildTemplate('microservices', 'azure')![0] as K8sResource).nodePools[0].count).toBe(4);
       expect(calc.buildTemplate('nao-existe', 'azure')).toBeNull();
     });
+  });
+
+  it('pares de regiões são simétricos e o destino padrão segue o par', () => {
+    for (const [from, to] of [['azure', 'aws'], ['aws', 'azure']] as const) {
+      for (const r of CATALOG.regions[from]) {
+        const back = CATALOG.regions[to].find((x) => x.id === r.pair);
+        expect(back?.pair, `${from} ${r.id}`).toBe(r.id);
+        expect(calc.pairRegion(from, r.id)).toBe(r.pair);
+      }
+    }
+    expect(CATALOG.regions.azure).toHaveLength(CATALOG.regions.aws.length);
+    const t = calc.buildTemplate('serverless', 'aws', 'ap-northeast-1')!;
+    expect(t.every((r) => r.source.region === 'ap-northeast-1' && r.target.region === 'japaneast')).toBe(true);
   });
 });

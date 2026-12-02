@@ -86,7 +86,7 @@ DynamoDB e cache Redis, como itens do serviço "Bancos de dados" (mesmo modelo d
 
 Itens do serviço "Containers e serverless". Container Instances e Elastic Beanstalk ficaram de fora: o par
 Container Apps ⇄ Fargate cobre containers sem cluster, e App Service ⇄ App Runner cobre hospedagem de apps.
-O App Runner não está disponível em sa-east-1.
+O App Runner não está disponível em sa-east-1 nem em ca-central-1.
 
 | Serviço | Azure | AWS | Como é cobrado | Esforço |
 |---|---|---|---|---|
@@ -157,7 +157,7 @@ Valem para todos os serviços e podem ser intercaladas com as fases acima.
 | Melhoria | Por quê | Esforço |
 |---|---|---|
 | Preços reservados reais (1 e 3 anos) ✅ | Entregue para VMs e nós de Kubernetes (Azure Reservations ⇄ EC2 Reserved Instances Standard, sem pagamento antecipado); o % digitado virou desconto adicional. Bancos de dados e Savings Plans ficam para depois | M |
-| Mais regiões | Hoje são 4 pares; cada região a mais só exige incluir o par no catálogo (a coleta AWS cresce ~1 min por região) | P |
+| Mais regiões ✅ | Entregue: 12 pares (América do Norte, Brasil, Europa, Índia, Sudeste Asiático, Japão e Austrália), todos com preços reais. Outros pares só exigem incluí-los no catálogo (a coleta cresce ~1 min por região) | P |
 | Importar o ambiente atual | Ler a exportação de custos da Azure (Cost Management) ou da AWS (CUR) e montar o relatório automaticamente | G |
 | Modelos de arquitetura ✅ | Entregue: 5 modelos (app web com banco e cache, microsserviços em Kubernetes, serverless, plataforma de dados, lift-and-shift Windows com SQL Server) adicionados ao relatório num clique, nas duas direções | P |
 | Histórico de preços | Guardar cada coleta diária e mostrar variação ao longo do tempo | M |

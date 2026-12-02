@@ -30,6 +30,10 @@ Abra http://localhost:3000. Durante o desenvolvimento use `npm run start:dev` (c
 ## Funcionalidades
 
 - Direção da migração: Azure → AWS ou AWS → Azure (o botão inverte e espelha a configuração).
+- **12 pares de regiões**: East US ⇄ us-east-1, East US 2 ⇄ us-east-2, West US 2 ⇄ us-west-2, Canada Central ⇄
+  ca-central-1, Brazil South ⇄ sa-east-1, West Europe ⇄ eu-west-1, UK South ⇄ eu-west-2, Germany West Central ⇄
+  eu-central-1, Central India ⇄ ap-south-1, Southeast Asia ⇄ ap-southeast-1, Japan East ⇄ ap-northeast-1 e
+  Australia East ⇄ ap-southeast-2. Para incluir outro par, basta adicioná-lo em `regions` no catálogo.
 - **Recurso equivalente**: região par, camada do control plane e instância de cada node pool são sugeridas
   (mesma arquitetura, ≥ vCPU, ≥ memória, mesma família; desempate pelo menor preço) e podem ser trocadas manualmente.
 - Kubernetes: control plane, nós (por node pool), disco de SO e load balancer.
@@ -77,7 +81,8 @@ Os preços ficam em `data/prices.json`. A atualização acontece de três formas
 3. **GitHub Actions** (`.github/workflows/update-prices.yml`): diariamente, com commit de `data/prices.json`.
 
 Manual: `npm run update-prices` (após o build) ou o botão **Atualizar agora** na página.
-A coleta leva cerca de 4 minutos (o EC2 da AWS vem em CSV de ~200–300 MB por região, processado em streaming).
+A coleta leva cerca de 16 minutos para as 24 regiões (o EC2 da AWS vem em CSV de ~200–300 MB por região, processado
+em streaming).
 
 O que é coletado:
 
@@ -114,7 +119,7 @@ O que é coletado:
   - Functions Flex Consumption (execuções e GB-s sob demanda; a memória é arredondada para 512/2048/4096 MB) ⇄
     Lambda x86 (requisições e GB-s com faixas de volume).
   - App Service Linux (Basic, Standard e Premium v3, por instância) ⇄ App Runner (vCPU-hora + GB-hora, com a
-    instância ativa o tempo todo). O App Runner não existe em sa-east-1: a linha aparece como indisponível.
+    instância ativa o tempo todo). O App Runner não existe em sa-east-1 nem em ca-central-1: a linha aparece como indisponível.
   - As franquias gratuitas mensais por assinatura/conta (Container Apps, Functions, Lambda) não são aplicadas.
 - **Integração e mensageria**:
   - Service Bus Standard (taxa base por namespace-hora; operações por faixa, com 13 milhões incluídos) ⇄ SQS Standard
