@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T13:23:17.891Z",
+  "generatedAt": "2026-12-02T14:47:33.742Z",
   "currency": "USD",
   "sources": {
     "azure": {
@@ -17,6 +17,8 @@
           "AmazonS3GlacierDeepArchive": "20261120174133",
           "AmazonEFS": "20261125150151",
           "AWSDataTransfer": "20261119105841",
+          "AmazonRDS": "20261202142257",
+          "AmazonElastiCache": "20261125150226",
           "AmazonEC2": "20261201195509"
         },
         "us-east-2": {
@@ -26,6 +28,8 @@
           "AmazonS3GlacierDeepArchive": "20261120174133",
           "AmazonEFS": "20261125150151",
           "AWSDataTransfer": "20261119105841",
+          "AmazonRDS": "20261202142257",
+          "AmazonElastiCache": "20261125150226",
           "AmazonEC2": "20261201195509"
         },
         "sa-east-1": {
@@ -35,6 +39,8 @@
           "AmazonS3GlacierDeepArchive": "20261120174133",
           "AmazonEFS": "20261125150151",
           "AWSDataTransfer": "20261119105841",
+          "AmazonRDS": "20261202142257",
+          "AmazonElastiCache": "20261125150226",
           "AmazonEC2": "20261201195509"
         },
         "eu-west-1": {
@@ -44,6 +50,8 @@
           "AmazonS3GlacierDeepArchive": "20261120174133",
           "AmazonEFS": "20261125150151",
           "AWSDataTransfer": "20261119105841",
+          "AmazonRDS": "20261202142257",
+          "AmazonElastiCache": "20261125150226",
           "AmazonEC2": "20261201195509"
         }
       }
@@ -354,6 +362,228 @@
             "from": 512095,
             "price": 0.05
           }
+        ],
+        "postgresql.instance.B1ms": [
+          {
+            "from": 0,
+            "price": 0.017
+          }
+        ],
+        "postgresql.instance.B2s": [
+          {
+            "from": 0,
+            "price": 0.068
+          }
+        ],
+        "postgresql.instance.B2ms": [
+          {
+            "from": 0,
+            "price": 0.136
+          }
+        ],
+        "postgresql.instance.D2ds_v5": [
+          {
+            "from": 0,
+            "price": 0.178
+          }
+        ],
+        "postgresql.instance.D4ds_v5": [
+          {
+            "from": 0,
+            "price": 0.356
+          }
+        ],
+        "postgresql.instance.D8ds_v5": [
+          {
+            "from": 0,
+            "price": 0.712
+          }
+        ],
+        "postgresql.instance.D16ds_v5": [
+          {
+            "from": 0,
+            "price": 1.424
+          }
+        ],
+        "postgresql.instance.E2ds_v5": [
+          {
+            "from": 0,
+            "price": 0.25
+          }
+        ],
+        "postgresql.instance.E4ds_v5": [
+          {
+            "from": 0,
+            "price": 0.5
+          }
+        ],
+        "postgresql.instance.E8ds_v5": [
+          {
+            "from": 0,
+            "price": 1
+          }
+        ],
+        "postgresql.instance.E16ds_v5": [
+          {
+            "from": 0,
+            "price": 2
+          }
+        ],
+        "postgresql.storage": [
+          {
+            "from": 0,
+            "price": 0.115
+          }
+        ],
+        "postgresql.backup": [
+          {
+            "from": 0,
+            "price": 0.095
+          }
+        ],
+        "mysql.instance.B1ms": [
+          {
+            "from": 0,
+            "price": 0.017
+          }
+        ],
+        "mysql.instance.B2s": [
+          {
+            "from": 0,
+            "price": 0.068
+          }
+        ],
+        "mysql.instance.B2ms": [
+          {
+            "from": 0,
+            "price": 0.136
+          }
+        ],
+        "mysql.instance.D2ds_v5": [
+          {
+            "from": 0,
+            "price": 0.171
+          }
+        ],
+        "mysql.instance.D4ds_v5": [
+          {
+            "from": 0,
+            "price": 0.342
+          }
+        ],
+        "mysql.instance.D8ds_v5": [
+          {
+            "from": 0,
+            "price": 0.684
+          }
+        ],
+        "mysql.instance.D16ds_v5": [
+          {
+            "from": 0,
+            "price": 1.368
+          }
+        ],
+        "mysql.instance.E2ds_v5": [
+          {
+            "from": 0,
+            "price": 0.236
+          }
+        ],
+        "mysql.instance.E4ds_v5": [
+          {
+            "from": 0,
+            "price": 0.472
+          }
+        ],
+        "mysql.instance.E8ds_v5": [
+          {
+            "from": 0,
+            "price": 0.945
+          }
+        ],
+        "mysql.instance.E16ds_v5": [
+          {
+            "from": 0,
+            "price": 1.89
+          }
+        ],
+        "mysql.storage": [
+          {
+            "from": 0,
+            "price": 0.115
+          }
+        ],
+        "mysql.backup": [
+          {
+            "from": 0,
+            "price": 0.095
+          }
+        ],
+        "redis.C0": [
+          {
+            "from": 0,
+            "price": 0.055
+          }
+        ],
+        "redis.C1": [
+          {
+            "from": 0,
+            "price": 0.138
+          }
+        ],
+        "redis.C2": [
+          {
+            "from": 0,
+            "price": 0.225
+          }
+        ],
+        "redis.C3": [
+          {
+            "from": 0,
+            "price": 0.45
+          }
+        ],
+        "redis.C4": [
+          {
+            "from": 0,
+            "price": 0.525
+          }
+        ],
+        "redis.C5": [
+          {
+            "from": 0,
+            "price": 1.05
+          }
+        ],
+        "redis.C6": [
+          {
+            "from": 0,
+            "price": 2.1
+          }
+        ],
+        "redis.P1": [
+          {
+            "from": 0,
+            "price": 0.555
+          }
+        ],
+        "redis.P2": [
+          {
+            "from": 0,
+            "price": 1.11
+          }
+        ],
+        "redis.P3": [
+          {
+            "from": 0,
+            "price": 2.219
+          }
+        ],
+        "redis.P4": [
+          {
+            "from": 0,
+            "price": 4.44
+          }
         ]
       }
     },
@@ -658,6 +888,228 @@
             "from": 512095,
             "price": 0.05
           }
+        ],
+        "postgresql.instance.B1ms": [
+          {
+            "from": 0,
+            "price": 0.017
+          }
+        ],
+        "postgresql.instance.B2s": [
+          {
+            "from": 0,
+            "price": 0.068
+          }
+        ],
+        "postgresql.instance.B2ms": [
+          {
+            "from": 0,
+            "price": 0.136
+          }
+        ],
+        "postgresql.instance.D2ds_v5": [
+          {
+            "from": 0,
+            "price": 0.178
+          }
+        ],
+        "postgresql.instance.D4ds_v5": [
+          {
+            "from": 0,
+            "price": 0.356
+          }
+        ],
+        "postgresql.instance.D8ds_v5": [
+          {
+            "from": 0,
+            "price": 0.712
+          }
+        ],
+        "postgresql.instance.D16ds_v5": [
+          {
+            "from": 0,
+            "price": 1.424
+          }
+        ],
+        "postgresql.instance.E2ds_v5": [
+          {
+            "from": 0,
+            "price": 0.25
+          }
+        ],
+        "postgresql.instance.E4ds_v5": [
+          {
+            "from": 0,
+            "price": 0.5
+          }
+        ],
+        "postgresql.instance.E8ds_v5": [
+          {
+            "from": 0,
+            "price": 1
+          }
+        ],
+        "postgresql.instance.E16ds_v5": [
+          {
+            "from": 0,
+            "price": 2
+          }
+        ],
+        "postgresql.storage": [
+          {
+            "from": 0,
+            "price": 0.115
+          }
+        ],
+        "postgresql.backup": [
+          {
+            "from": 0,
+            "price": 0.095
+          }
+        ],
+        "mysql.instance.B1ms": [
+          {
+            "from": 0,
+            "price": 0.017
+          }
+        ],
+        "mysql.instance.B2s": [
+          {
+            "from": 0,
+            "price": 0.068
+          }
+        ],
+        "mysql.instance.B2ms": [
+          {
+            "from": 0,
+            "price": 0.136
+          }
+        ],
+        "mysql.instance.D2ds_v5": [
+          {
+            "from": 0,
+            "price": 0.171
+          }
+        ],
+        "mysql.instance.D4ds_v5": [
+          {
+            "from": 0,
+            "price": 0.342
+          }
+        ],
+        "mysql.instance.D8ds_v5": [
+          {
+            "from": 0,
+            "price": 0.684
+          }
+        ],
+        "mysql.instance.D16ds_v5": [
+          {
+            "from": 0,
+            "price": 1.368
+          }
+        ],
+        "mysql.instance.E2ds_v5": [
+          {
+            "from": 0,
+            "price": 0.236
+          }
+        ],
+        "mysql.instance.E4ds_v5": [
+          {
+            "from": 0,
+            "price": 0.472
+          }
+        ],
+        "mysql.instance.E8ds_v5": [
+          {
+            "from": 0,
+            "price": 0.945
+          }
+        ],
+        "mysql.instance.E16ds_v5": [
+          {
+            "from": 0,
+            "price": 1.89
+          }
+        ],
+        "mysql.storage": [
+          {
+            "from": 0,
+            "price": 0.115
+          }
+        ],
+        "mysql.backup": [
+          {
+            "from": 0,
+            "price": 0.095
+          }
+        ],
+        "redis.C0": [
+          {
+            "from": 0,
+            "price": 0.055
+          }
+        ],
+        "redis.C1": [
+          {
+            "from": 0,
+            "price": 0.138
+          }
+        ],
+        "redis.C2": [
+          {
+            "from": 0,
+            "price": 0.225
+          }
+        ],
+        "redis.C3": [
+          {
+            "from": 0,
+            "price": 0.45
+          }
+        ],
+        "redis.C4": [
+          {
+            "from": 0,
+            "price": 0.525
+          }
+        ],
+        "redis.C5": [
+          {
+            "from": 0,
+            "price": 1.05
+          }
+        ],
+        "redis.C6": [
+          {
+            "from": 0,
+            "price": 2.1
+          }
+        ],
+        "redis.P1": [
+          {
+            "from": 0,
+            "price": 0.555
+          }
+        ],
+        "redis.P2": [
+          {
+            "from": 0,
+            "price": 1.11
+          }
+        ],
+        "redis.P3": [
+          {
+            "from": 0,
+            "price": 2.219
+          }
+        ],
+        "redis.P4": [
+          {
+            "from": 0,
+            "price": 4.44
+          }
         ]
       }
     },
@@ -959,6 +1411,228 @@
           {
             "from": 512095,
             "price": 0.16
+          }
+        ],
+        "postgresql.instance.B1ms": [
+          {
+            "from": 0,
+            "price": 0.035
+          }
+        ],
+        "postgresql.instance.B2s": [
+          {
+            "from": 0,
+            "price": 0.14
+          }
+        ],
+        "postgresql.instance.B2ms": [
+          {
+            "from": 0,
+            "price": 0.28
+          }
+        ],
+        "postgresql.instance.D2ds_v5": [
+          {
+            "from": 0,
+            "price": 0.24
+          }
+        ],
+        "postgresql.instance.D4ds_v5": [
+          {
+            "from": 0,
+            "price": 0.48
+          }
+        ],
+        "postgresql.instance.D8ds_v5": [
+          {
+            "from": 0,
+            "price": 0.96
+          }
+        ],
+        "postgresql.instance.D16ds_v5": [
+          {
+            "from": 0,
+            "price": 1.92
+          }
+        ],
+        "postgresql.instance.E2ds_v5": [
+          {
+            "from": 0,
+            "price": 0.525
+          }
+        ],
+        "postgresql.instance.E4ds_v5": [
+          {
+            "from": 0,
+            "price": 1.05
+          }
+        ],
+        "postgresql.instance.E8ds_v5": [
+          {
+            "from": 0,
+            "price": 2.1
+          }
+        ],
+        "postgresql.instance.E16ds_v5": [
+          {
+            "from": 0,
+            "price": 4.2
+          }
+        ],
+        "postgresql.storage": [
+          {
+            "from": 0,
+            "price": 0.2185
+          }
+        ],
+        "postgresql.backup": [
+          {
+            "from": 0,
+            "price": 0.095
+          }
+        ],
+        "mysql.instance.B1ms": [
+          {
+            "from": 0,
+            "price": 0.035
+          }
+        ],
+        "mysql.instance.B2s": [
+          {
+            "from": 0,
+            "price": 0.14
+          }
+        ],
+        "mysql.instance.B2ms": [
+          {
+            "from": 0,
+            "price": 0.28
+          }
+        ],
+        "mysql.instance.D2ds_v5": [
+          {
+            "from": 0,
+            "price": 0.231
+          }
+        ],
+        "mysql.instance.D4ds_v5": [
+          {
+            "from": 0,
+            "price": 0.462
+          }
+        ],
+        "mysql.instance.D8ds_v5": [
+          {
+            "from": 0,
+            "price": 0.924
+          }
+        ],
+        "mysql.instance.D16ds_v5": [
+          {
+            "from": 0,
+            "price": 1.848
+          }
+        ],
+        "mysql.instance.E2ds_v5": [
+          {
+            "from": 0,
+            "price": 0.496
+          }
+        ],
+        "mysql.instance.E4ds_v5": [
+          {
+            "from": 0,
+            "price": 0.992
+          }
+        ],
+        "mysql.instance.E8ds_v5": [
+          {
+            "from": 0,
+            "price": 1.985
+          }
+        ],
+        "mysql.instance.E16ds_v5": [
+          {
+            "from": 0,
+            "price": 3.97
+          }
+        ],
+        "mysql.storage": [
+          {
+            "from": 0,
+            "price": 0.2185
+          }
+        ],
+        "mysql.backup": [
+          {
+            "from": 0,
+            "price": 0.095
+          }
+        ],
+        "redis.C0": [
+          {
+            "from": 0,
+            "price": 0.055
+          }
+        ],
+        "redis.C1": [
+          {
+            "from": 0,
+            "price": 0.138
+          }
+        ],
+        "redis.C2": [
+          {
+            "from": 0,
+            "price": 0.225
+          }
+        ],
+        "redis.C3": [
+          {
+            "from": 0,
+            "price": 0.45
+          }
+        ],
+        "redis.C4": [
+          {
+            "from": 0,
+            "price": 0.525
+          }
+        ],
+        "redis.C5": [
+          {
+            "from": 0,
+            "price": 1.05
+          }
+        ],
+        "redis.C6": [
+          {
+            "from": 0,
+            "price": 2.1
+          }
+        ],
+        "redis.P1": [
+          {
+            "from": 0,
+            "price": 0.555
+          }
+        ],
+        "redis.P2": [
+          {
+            "from": 0,
+            "price": 1.11
+          }
+        ],
+        "redis.P3": [
+          {
+            "from": 0,
+            "price": 2.219
+          }
+        ],
+        "redis.P4": [
+          {
+            "from": 0,
+            "price": 4.44
           }
         ]
       }
@@ -1264,6 +1938,228 @@
             "from": 512095,
             "price": 0.05
           }
+        ],
+        "postgresql.instance.B1ms": [
+          {
+            "from": 0,
+            "price": 0.0199
+          }
+        ],
+        "postgresql.instance.B2s": [
+          {
+            "from": 0,
+            "price": 0.0796
+          }
+        ],
+        "postgresql.instance.B2ms": [
+          {
+            "from": 0,
+            "price": 0.1592
+          }
+        ],
+        "postgresql.instance.D2ds_v5": [
+          {
+            "from": 0,
+            "price": 0.212
+          }
+        ],
+        "postgresql.instance.D4ds_v5": [
+          {
+            "from": 0,
+            "price": 0.424
+          }
+        ],
+        "postgresql.instance.D8ds_v5": [
+          {
+            "from": 0,
+            "price": 0.848
+          }
+        ],
+        "postgresql.instance.D16ds_v5": [
+          {
+            "from": 0,
+            "price": 1.696
+          }
+        ],
+        "postgresql.instance.E2ds_v5": [
+          {
+            "from": 0,
+            "price": 0.302
+          }
+        ],
+        "postgresql.instance.E4ds_v5": [
+          {
+            "from": 0,
+            "price": 0.604
+          }
+        ],
+        "postgresql.instance.E8ds_v5": [
+          {
+            "from": 0,
+            "price": 1.208
+          }
+        ],
+        "postgresql.instance.E16ds_v5": [
+          {
+            "from": 0,
+            "price": 2.416
+          }
+        ],
+        "postgresql.storage": [
+          {
+            "from": 0,
+            "price": 0.1369
+          }
+        ],
+        "postgresql.backup": [
+          {
+            "from": 0,
+            "price": 0.103
+          }
+        ],
+        "mysql.instance.B1ms": [
+          {
+            "from": 0,
+            "price": 0.0199
+          }
+        ],
+        "mysql.instance.B2s": [
+          {
+            "from": 0,
+            "price": 0.0796
+          }
+        ],
+        "mysql.instance.B2ms": [
+          {
+            "from": 0,
+            "price": 0.1592
+          }
+        ],
+        "mysql.instance.D2ds_v5": [
+          {
+            "from": 0,
+            "price": 0.203
+          }
+        ],
+        "mysql.instance.D4ds_v5": [
+          {
+            "from": 0,
+            "price": 0.406
+          }
+        ],
+        "mysql.instance.D8ds_v5": [
+          {
+            "from": 0,
+            "price": 0.812
+          }
+        ],
+        "mysql.instance.D16ds_v5": [
+          {
+            "from": 0,
+            "price": 1.624
+          }
+        ],
+        "mysql.instance.E2ds_v5": [
+          {
+            "from": 0,
+            "price": 0.286
+          }
+        ],
+        "mysql.instance.E4ds_v5": [
+          {
+            "from": 0,
+            "price": 0.572
+          }
+        ],
+        "mysql.instance.E8ds_v5": [
+          {
+            "from": 0,
+            "price": 1.143
+          }
+        ],
+        "mysql.instance.E16ds_v5": [
+          {
+            "from": 0,
+            "price": 2.286
+          }
+        ],
+        "mysql.storage": [
+          {
+            "from": 0,
+            "price": 0.1369
+          }
+        ],
+        "mysql.backup": [
+          {
+            "from": 0,
+            "price": 0.103
+          }
+        ],
+        "redis.C0": [
+          {
+            "from": 0,
+            "price": 0.055
+          }
+        ],
+        "redis.C1": [
+          {
+            "from": 0,
+            "price": 0.138
+          }
+        ],
+        "redis.C2": [
+          {
+            "from": 0,
+            "price": 0.225
+          }
+        ],
+        "redis.C3": [
+          {
+            "from": 0,
+            "price": 0.45
+          }
+        ],
+        "redis.C4": [
+          {
+            "from": 0,
+            "price": 0.525
+          }
+        ],
+        "redis.C5": [
+          {
+            "from": 0,
+            "price": 1.05
+          }
+        ],
+        "redis.C6": [
+          {
+            "from": 0,
+            "price": 2.1
+          }
+        ],
+        "redis.P1": [
+          {
+            "from": 0,
+            "price": 0.555
+          }
+        ],
+        "redis.P2": [
+          {
+            "from": 0,
+            "price": 1.11
+          }
+        ],
+        "redis.P3": [
+          {
+            "from": 0,
+            "price": 2.219
+          }
+        ],
+        "redis.P4": [
+          {
+            "from": 0,
+            "price": 4.44
+          }
         ]
       }
     }
@@ -1419,6 +2315,210 @@
             "from": 153600,
             "price": 0.05
           }
+        ],
+        "postgresql.instance.db.t3.small": [
+          {
+            "from": 0,
+            "price": 0.036
+          }
+        ],
+        "postgresql.instance.db.t3.medium": [
+          {
+            "from": 0,
+            "price": 0.072
+          }
+        ],
+        "postgresql.instance.db.t3.large": [
+          {
+            "from": 0,
+            "price": 0.145
+          }
+        ],
+        "postgresql.instance.db.m6i.large": [
+          {
+            "from": 0,
+            "price": 0.178
+          }
+        ],
+        "postgresql.instance.db.m6i.xlarge": [
+          {
+            "from": 0,
+            "price": 0.356
+          }
+        ],
+        "postgresql.instance.db.m6i.2xlarge": [
+          {
+            "from": 0,
+            "price": 0.712
+          }
+        ],
+        "postgresql.instance.db.m6i.4xlarge": [
+          {
+            "from": 0,
+            "price": 1.424
+          }
+        ],
+        "postgresql.instance.db.r6i.large": [
+          {
+            "from": 0,
+            "price": 0.25
+          }
+        ],
+        "postgresql.instance.db.r6i.xlarge": [
+          {
+            "from": 0,
+            "price": 0.5
+          }
+        ],
+        "postgresql.instance.db.r6i.2xlarge": [
+          {
+            "from": 0,
+            "price": 1
+          }
+        ],
+        "postgresql.instance.db.r6i.4xlarge": [
+          {
+            "from": 0,
+            "price": 2
+          }
+        ],
+        "postgresql.storage": [
+          {
+            "from": 0,
+            "price": 0.115
+          }
+        ],
+        "postgresql.backup": [
+          {
+            "from": 0,
+            "price": 0.095
+          }
+        ],
+        "mysql.instance.db.t3.small": [
+          {
+            "from": 0,
+            "price": 0.034
+          }
+        ],
+        "mysql.instance.db.t3.medium": [
+          {
+            "from": 0,
+            "price": 0.068
+          }
+        ],
+        "mysql.instance.db.t3.large": [
+          {
+            "from": 0,
+            "price": 0.136
+          }
+        ],
+        "mysql.instance.db.m6i.large": [
+          {
+            "from": 0,
+            "price": 0.171
+          }
+        ],
+        "mysql.instance.db.m6i.xlarge": [
+          {
+            "from": 0,
+            "price": 0.342
+          }
+        ],
+        "mysql.instance.db.m6i.2xlarge": [
+          {
+            "from": 0,
+            "price": 0.684
+          }
+        ],
+        "mysql.instance.db.m6i.4xlarge": [
+          {
+            "from": 0,
+            "price": 1.368
+          }
+        ],
+        "mysql.instance.db.r6i.large": [
+          {
+            "from": 0,
+            "price": 0.24
+          }
+        ],
+        "mysql.instance.db.r6i.xlarge": [
+          {
+            "from": 0,
+            "price": 0.48
+          }
+        ],
+        "mysql.instance.db.r6i.2xlarge": [
+          {
+            "from": 0,
+            "price": 0.96
+          }
+        ],
+        "mysql.instance.db.r6i.4xlarge": [
+          {
+            "from": 0,
+            "price": 1.92
+          }
+        ],
+        "mysql.storage": [
+          {
+            "from": 0,
+            "price": 0.115
+          }
+        ],
+        "mysql.backup": [
+          {
+            "from": 0,
+            "price": 0.095
+          }
+        ],
+        "redis.cache.t4g.micro": [
+          {
+            "from": 0,
+            "price": 0.016
+          }
+        ],
+        "redis.cache.t4g.small": [
+          {
+            "from": 0,
+            "price": 0.032
+          }
+        ],
+        "redis.cache.t4g.medium": [
+          {
+            "from": 0,
+            "price": 0.065
+          }
+        ],
+        "redis.cache.m6g.large": [
+          {
+            "from": 0,
+            "price": 0.149
+          }
+        ],
+        "redis.cache.r6g.large": [
+          {
+            "from": 0,
+            "price": 0.206
+          }
+        ],
+        "redis.cache.r6g.xlarge": [
+          {
+            "from": 0,
+            "price": 0.411
+          }
+        ],
+        "redis.cache.r6g.2xlarge": [
+          {
+            "from": 0,
+            "price": 0.821
+          }
+        ],
+        "redis.cache.r6g.4xlarge": [
+          {
+            "from": 0,
+            "price": 1.642
+          }
         ]
       }
     },
@@ -1571,6 +2671,210 @@
           {
             "from": 153600,
             "price": 0.05
+          }
+        ],
+        "postgresql.instance.db.t3.small": [
+          {
+            "from": 0,
+            "price": 0.036
+          }
+        ],
+        "postgresql.instance.db.t3.medium": [
+          {
+            "from": 0,
+            "price": 0.072
+          }
+        ],
+        "postgresql.instance.db.t3.large": [
+          {
+            "from": 0,
+            "price": 0.145
+          }
+        ],
+        "postgresql.instance.db.m6i.large": [
+          {
+            "from": 0,
+            "price": 0.178
+          }
+        ],
+        "postgresql.instance.db.m6i.xlarge": [
+          {
+            "from": 0,
+            "price": 0.356
+          }
+        ],
+        "postgresql.instance.db.m6i.2xlarge": [
+          {
+            "from": 0,
+            "price": 0.712
+          }
+        ],
+        "postgresql.instance.db.m6i.4xlarge": [
+          {
+            "from": 0,
+            "price": 1.424
+          }
+        ],
+        "postgresql.instance.db.r6i.large": [
+          {
+            "from": 0,
+            "price": 0.25
+          }
+        ],
+        "postgresql.instance.db.r6i.xlarge": [
+          {
+            "from": 0,
+            "price": 0.5
+          }
+        ],
+        "postgresql.instance.db.r6i.2xlarge": [
+          {
+            "from": 0,
+            "price": 1
+          }
+        ],
+        "postgresql.instance.db.r6i.4xlarge": [
+          {
+            "from": 0,
+            "price": 2
+          }
+        ],
+        "postgresql.storage": [
+          {
+            "from": 0,
+            "price": 0.115
+          }
+        ],
+        "postgresql.backup": [
+          {
+            "from": 0,
+            "price": 0.095
+          }
+        ],
+        "mysql.instance.db.t3.small": [
+          {
+            "from": 0,
+            "price": 0.034
+          }
+        ],
+        "mysql.instance.db.t3.medium": [
+          {
+            "from": 0,
+            "price": 0.068
+          }
+        ],
+        "mysql.instance.db.t3.large": [
+          {
+            "from": 0,
+            "price": 0.136
+          }
+        ],
+        "mysql.instance.db.m6i.large": [
+          {
+            "from": 0,
+            "price": 0.171
+          }
+        ],
+        "mysql.instance.db.m6i.xlarge": [
+          {
+            "from": 0,
+            "price": 0.342
+          }
+        ],
+        "mysql.instance.db.m6i.2xlarge": [
+          {
+            "from": 0,
+            "price": 0.684
+          }
+        ],
+        "mysql.instance.db.m6i.4xlarge": [
+          {
+            "from": 0,
+            "price": 1.368
+          }
+        ],
+        "mysql.instance.db.r6i.large": [
+          {
+            "from": 0,
+            "price": 0.24
+          }
+        ],
+        "mysql.instance.db.r6i.xlarge": [
+          {
+            "from": 0,
+            "price": 0.48
+          }
+        ],
+        "mysql.instance.db.r6i.2xlarge": [
+          {
+            "from": 0,
+            "price": 0.96
+          }
+        ],
+        "mysql.instance.db.r6i.4xlarge": [
+          {
+            "from": 0,
+            "price": 1.92
+          }
+        ],
+        "mysql.storage": [
+          {
+            "from": 0,
+            "price": 0.115
+          }
+        ],
+        "mysql.backup": [
+          {
+            "from": 0,
+            "price": 0.095
+          }
+        ],
+        "redis.cache.t4g.micro": [
+          {
+            "from": 0,
+            "price": 0.016
+          }
+        ],
+        "redis.cache.t4g.small": [
+          {
+            "from": 0,
+            "price": 0.032
+          }
+        ],
+        "redis.cache.t4g.medium": [
+          {
+            "from": 0,
+            "price": 0.065
+          }
+        ],
+        "redis.cache.m6g.large": [
+          {
+            "from": 0,
+            "price": 0.149
+          }
+        ],
+        "redis.cache.r6g.large": [
+          {
+            "from": 0,
+            "price": 0.206
+          }
+        ],
+        "redis.cache.r6g.xlarge": [
+          {
+            "from": 0,
+            "price": 0.411
+          }
+        ],
+        "redis.cache.r6g.2xlarge": [
+          {
+            "from": 0,
+            "price": 0.821
+          }
+        ],
+        "redis.cache.r6g.4xlarge": [
+          {
+            "from": 0,
+            "price": 1.642
           }
         ]
       }
@@ -1725,6 +3029,210 @@
             "from": 153600,
             "price": 0.114
           }
+        ],
+        "postgresql.instance.db.t3.small": [
+          {
+            "from": 0,
+            "price": 0.076
+          }
+        ],
+        "postgresql.instance.db.t3.medium": [
+          {
+            "from": 0,
+            "price": 0.151
+          }
+        ],
+        "postgresql.instance.db.t3.large": [
+          {
+            "from": 0,
+            "price": 0.302
+          }
+        ],
+        "postgresql.instance.db.m6i.large": [
+          {
+            "from": 0,
+            "price": 0.233
+          }
+        ],
+        "postgresql.instance.db.m6i.xlarge": [
+          {
+            "from": 0,
+            "price": 0.466
+          }
+        ],
+        "postgresql.instance.db.m6i.2xlarge": [
+          {
+            "from": 0,
+            "price": 0.932
+          }
+        ],
+        "postgresql.instance.db.m6i.4xlarge": [
+          {
+            "from": 0,
+            "price": 1.864
+          }
+        ],
+        "postgresql.instance.db.r6i.large": [
+          {
+            "from": 0,
+            "price": 0.524
+          }
+        ],
+        "postgresql.instance.db.r6i.xlarge": [
+          {
+            "from": 0,
+            "price": 1.048
+          }
+        ],
+        "postgresql.instance.db.r6i.2xlarge": [
+          {
+            "from": 0,
+            "price": 2.096
+          }
+        ],
+        "postgresql.instance.db.r6i.4xlarge": [
+          {
+            "from": 0,
+            "price": 4.192
+          }
+        ],
+        "postgresql.storage": [
+          {
+            "from": 0,
+            "price": 0.219
+          }
+        ],
+        "postgresql.backup": [
+          {
+            "from": 0,
+            "price": 0.095
+          }
+        ],
+        "mysql.instance.db.t3.small": [
+          {
+            "from": 0,
+            "price": 0.07
+          }
+        ],
+        "mysql.instance.db.t3.medium": [
+          {
+            "from": 0,
+            "price": 0.14
+          }
+        ],
+        "mysql.instance.db.t3.large": [
+          {
+            "from": 0,
+            "price": 0.28
+          }
+        ],
+        "mysql.instance.db.m6i.large": [
+          {
+            "from": 0,
+            "price": 0.231
+          }
+        ],
+        "mysql.instance.db.m6i.xlarge": [
+          {
+            "from": 0,
+            "price": 0.462
+          }
+        ],
+        "mysql.instance.db.m6i.2xlarge": [
+          {
+            "from": 0,
+            "price": 0.924
+          }
+        ],
+        "mysql.instance.db.m6i.4xlarge": [
+          {
+            "from": 0,
+            "price": 1.848
+          }
+        ],
+        "mysql.instance.db.r6i.large": [
+          {
+            "from": 0,
+            "price": 0.5
+          }
+        ],
+        "mysql.instance.db.r6i.xlarge": [
+          {
+            "from": 0,
+            "price": 1
+          }
+        ],
+        "mysql.instance.db.r6i.2xlarge": [
+          {
+            "from": 0,
+            "price": 2
+          }
+        ],
+        "mysql.instance.db.r6i.4xlarge": [
+          {
+            "from": 0,
+            "price": 4
+          }
+        ],
+        "mysql.storage": [
+          {
+            "from": 0,
+            "price": 0.219
+          }
+        ],
+        "mysql.backup": [
+          {
+            "from": 0,
+            "price": 0.095
+          }
+        ],
+        "redis.cache.t4g.micro": [
+          {
+            "from": 0,
+            "price": 0.03
+          }
+        ],
+        "redis.cache.t4g.small": [
+          {
+            "from": 0,
+            "price": 0.061
+          }
+        ],
+        "redis.cache.t4g.medium": [
+          {
+            "from": 0,
+            "price": 0.122
+          }
+        ],
+        "redis.cache.m6g.large": [
+          {
+            "from": 0,
+            "price": 0.212
+          }
+        ],
+        "redis.cache.r6g.large": [
+          {
+            "from": 0,
+            "price": 0.41
+          }
+        ],
+        "redis.cache.r6g.xlarge": [
+          {
+            "from": 0,
+            "price": 0.821
+          }
+        ],
+        "redis.cache.r6g.2xlarge": [
+          {
+            "from": 0,
+            "price": 1.642
+          }
+        ],
+        "redis.cache.r6g.4xlarge": [
+          {
+            "from": 0,
+            "price": 3.283
+          }
         ]
       }
     },
@@ -1877,6 +3385,210 @@
           {
             "from": 153600,
             "price": 0.05
+          }
+        ],
+        "postgresql.instance.db.t3.small": [
+          {
+            "from": 0,
+            "price": 0.039
+          }
+        ],
+        "postgresql.instance.db.t3.medium": [
+          {
+            "from": 0,
+            "price": 0.078
+          }
+        ],
+        "postgresql.instance.db.t3.large": [
+          {
+            "from": 0,
+            "price": 0.156
+          }
+        ],
+        "postgresql.instance.db.m6i.large": [
+          {
+            "from": 0,
+            "price": 0.197
+          }
+        ],
+        "postgresql.instance.db.m6i.xlarge": [
+          {
+            "from": 0,
+            "price": 0.394
+          }
+        ],
+        "postgresql.instance.db.m6i.2xlarge": [
+          {
+            "from": 0,
+            "price": 0.788
+          }
+        ],
+        "postgresql.instance.db.m6i.4xlarge": [
+          {
+            "from": 0,
+            "price": 1.576
+          }
+        ],
+        "postgresql.instance.db.r6i.large": [
+          {
+            "from": 0,
+            "price": 0.28
+          }
+        ],
+        "postgresql.instance.db.r6i.xlarge": [
+          {
+            "from": 0,
+            "price": 0.56
+          }
+        ],
+        "postgresql.instance.db.r6i.2xlarge": [
+          {
+            "from": 0,
+            "price": 1.12
+          }
+        ],
+        "postgresql.instance.db.r6i.4xlarge": [
+          {
+            "from": 0,
+            "price": 2.24
+          }
+        ],
+        "postgresql.storage": [
+          {
+            "from": 0,
+            "price": 0.127
+          }
+        ],
+        "postgresql.backup": [
+          {
+            "from": 0,
+            "price": 0.095
+          }
+        ],
+        "mysql.instance.db.t3.small": [
+          {
+            "from": 0,
+            "price": 0.036
+          }
+        ],
+        "mysql.instance.db.t3.medium": [
+          {
+            "from": 0,
+            "price": 0.072
+          }
+        ],
+        "mysql.instance.db.t3.large": [
+          {
+            "from": 0,
+            "price": 0.144
+          }
+        ],
+        "mysql.instance.db.m6i.large": [
+          {
+            "from": 0,
+            "price": 0.189
+          }
+        ],
+        "mysql.instance.db.m6i.xlarge": [
+          {
+            "from": 0,
+            "price": 0.378
+          }
+        ],
+        "mysql.instance.db.m6i.2xlarge": [
+          {
+            "from": 0,
+            "price": 0.756
+          }
+        ],
+        "mysql.instance.db.m6i.4xlarge": [
+          {
+            "from": 0,
+            "price": 1.512
+          }
+        ],
+        "mysql.instance.db.r6i.large": [
+          {
+            "from": 0,
+            "price": 0.265
+          }
+        ],
+        "mysql.instance.db.r6i.xlarge": [
+          {
+            "from": 0,
+            "price": 0.53
+          }
+        ],
+        "mysql.instance.db.r6i.2xlarge": [
+          {
+            "from": 0,
+            "price": 1.06
+          }
+        ],
+        "mysql.instance.db.r6i.4xlarge": [
+          {
+            "from": 0,
+            "price": 2.12
+          }
+        ],
+        "mysql.storage": [
+          {
+            "from": 0,
+            "price": 0.127
+          }
+        ],
+        "mysql.backup": [
+          {
+            "from": 0,
+            "price": 0.095
+          }
+        ],
+        "redis.cache.t4g.micro": [
+          {
+            "from": 0,
+            "price": 0.017
+          }
+        ],
+        "redis.cache.t4g.small": [
+          {
+            "from": 0,
+            "price": 0.034
+          }
+        ],
+        "redis.cache.t4g.medium": [
+          {
+            "from": 0,
+            "price": 0.068
+          }
+        ],
+        "redis.cache.m6g.large": [
+          {
+            "from": 0,
+            "price": 0.164
+          }
+        ],
+        "redis.cache.r6g.large": [
+          {
+            "from": 0,
+            "price": 0.229
+          }
+        ],
+        "redis.cache.r6g.xlarge": [
+          {
+            "from": 0,
+            "price": 0.458
+          }
+        ],
+        "redis.cache.r6g.2xlarge": [
+          {
+            "from": 0,
+            "price": 0.916
+          }
+        ],
+        "redis.cache.r6g.4xlarge": [
+          {
+            "from": 0,
+            "price": 1.832
           }
         ]
       }

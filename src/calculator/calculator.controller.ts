@@ -1,10 +1,11 @@
 import { Body, Controller, Get, HttpCode, Post, Query } from '@nestjs/common';
 import { z } from 'zod';
+import { USAGE_SERVICES } from '../catalog/catalog.types.js';
 import { CalculatorService } from './calculator.service.js';
 import { resourceSchema, type Resource } from './resource.schema.js';
 
 const providerSchema = z.enum(['azure', 'aws']);
-const serviceSchema = z.enum(['kubernetes', 'vm', 'disk', 'storage', 'network']);
+const serviceSchema = z.enum(['kubernetes', 'vm', ...USAGE_SERVICES]);
 const computeServiceSchema = z.enum(['kubernetes', 'vm']);
 const suggestQuery = z.object({
   service: computeServiceSchema.default('kubernetes'),
@@ -15,7 +16,7 @@ const suggestQuery = z.object({
 });
 
 const defaultQuery = z.object({ from: providerSchema.default('azure'), service: serviceSchema.default('kubernetes') });
-const itemQuery = z.object({ from: providerSchema, service: z.enum(['disk', 'storage', 'network']), kind: z.string().min(1) });
+const itemQuery = z.object({ from: providerSchema, service: z.enum(USAGE_SERVICES), kind: z.string().min(1) });
 
 @Controller('api/calculator')
 export class CalculatorController {

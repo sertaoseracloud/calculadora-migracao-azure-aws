@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { createInterface } from 'node:readline';
 import { Readable } from 'node:stream';
 import type { ReadableStream as NodeReadableStream } from 'node:stream/web';
-import { CATALOG } from '../catalog/catalog.data.js';
+import { AWS_DB_SKUS, AWS_REDIS_SKUS, CATALOG } from '../catalog/catalog.data.js';
 import { fetchRetry } from './fetch-retry.js';
 import type { PriceTier, RegionPrices } from './pricing.types.js';
 
@@ -103,6 +103,57 @@ export class AwsPricingClient {
         (p) => p.attributes.fromRegionCode === region && p.attributes.toLocation === 'External' && p.attributes.transferType === 'AWS Outbound',
       ),
     );
+
+    // RDS: instância Single-AZ (Multi-AZ custa o dobro, aplicado no cálculo), gp3 e backup além da franquia
+    const rds = await this.offer('AmazonRDS', region);
+    versions.AmazonRDS = rds.version;
+    for (const [key, engine] of [['postgresql', 'PostgreSQL'], ['mysql', 'MySQL']] as const) {
+      // o arquivo regional também traz Local Zones e Outposts
+      const of = (p: AwsProduct) => p.attributes.databaseEngine === engine && (p.attributes.locationType ?? 'AWS Region') === 'AWS Region';
+      for (const s of AWS_DB_SKUS) {
+        set(
+          `${key}.instance.${s.id}`,
+          this.onDemand(
+            rds,
+            region,
+            (p) =>
+              p.productFamily === 'Database Instance' &&
+              of(p) &&
+              p.attributes.instanceType === s.id &&
+              p.attributes.deploymentOption === 'Single-AZ' &&
+              /(^|-)InstanceUsage:/.test(ut(p)),
+          ),
+        );
+      }
+      set(
+        `${key}.storage`,
+        this.onDemand(rds, region, (p) => p.productFamily === 'Database Storage' && of(p) && /(^|-)RDS:GP3-Storage$/.test(ut(p))),
+      );
+      set(
+        `${key}.backup`,
+        this.onDemand(rds, region, (p) => p.productFamily === 'Storage Snapshot' && of(p) && /(^|-)RDS:ChargedBackupUsage$/.test(ut(p))),
+      );
+    }
+
+    // ElastiCache Redis OSS por nó (exclui extended support e variantes)
+    const ec = await this.offer('AmazonElastiCache', region);
+    versions.AmazonElastiCache = ec.version;
+    for (const s of AWS_REDIS_SKUS) {
+      set(
+        `redis.${s.id}`,
+        this.onDemand(
+          ec,
+          region,
+          (p) =>
+            p.productFamily === 'Cache Instance' &&
+            p.attributes.cacheEngine === 'Redis' &&
+            (p.attributes.locationType ?? 'AWS Region') === 'AWS Region' &&
+            p.attributes.instanceType === s.id &&
+            /(^|-)NodeUsage:/.test(ut(p)) &&
+            !/ExtendedSupport|SyncDurability/.test(ut(p)),
+        ),
+      );
+    }
     return u;
   }
 

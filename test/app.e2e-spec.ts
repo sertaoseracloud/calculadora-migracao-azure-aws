@@ -4,7 +4,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import request from 'supertest';
-import { PRICES_FIXTURE, sampleNetworkResource, sampleResource, sampleUsageResource, sampleVmResource } from './fixtures.js';
+import { PRICES_FIXTURE, sampleDatabaseResource, sampleNetworkResource, sampleResource, sampleUsageResource, sampleVmResource } from './fixtures.js';
 
 describe('API (e2e)', () => {
   let app: INestApplication;
@@ -165,5 +165,19 @@ describe('API (e2e)', () => {
     const csv = await request(http).get('/api/reports/export.csv').expect(200);
     expect(csv.text).toContain('Armazenamento — blobs');
     await request(http).delete('/api/reports/resources').expect(204);
+  });
+
+  it('calcula bancos de dados e valida SKU e HA por provedor', async () => {
+    const http = app.getHttpServer();
+    const res = await request(http).post('/api/calculator/calculate').send(sampleDatabaseResource()).expect(200);
+    expect(res.body.targetTotal).toBe(765.05);
+    const wrongSku = sampleDatabaseResource();
+    wrongSku.items[0].values.tSku = 'D4ds_v5'; // SKU Azure no destino AWS
+    await request(http).post('/api/calculator/calculate').send(wrongSku).expect(400);
+    const wrongHa = sampleDatabaseResource();
+    wrongHa.items[0].values.ha = 'multi'; // opção AWS na origem Azure
+    await request(http).post('/api/calculator/calculate').send(wrongHa).expect(400);
+    const d = await request(http).get('/api/calculator/default?from=aws&service=database').expect(200);
+    expect(d.body.items[0]).toMatchObject({ kind: 'postgresql', values: { sku: 'db.m6i.xlarge', tSku: 'D4ds_v5' } });
   });
 });

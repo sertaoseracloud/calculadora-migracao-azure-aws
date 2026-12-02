@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { CATALOG } from '../catalog/catalog.data.js';
+import { AZURE_DB_SKUS, AZURE_REDIS_SKUS, CATALOG } from '../catalog/catalog.data.js';
 import { fetchRetry } from './fetch-retry.js';
 import type { DiskTierPrice, PriceTier, RegionPrices } from './pricing.types.js';
 
@@ -129,6 +129,44 @@ export class AzurePricingClient {
       `serviceName eq 'Bandwidth' and armRegionName eq '${region}' and productName eq 'Rtn Preference: MGN' and meterName eq 'Standard Data Transfer Out'`,
     );
     set('egress', egress);
+
+    for (const engine of ['PostgreSQL', 'MySQL'] as const) await this.database(region, engine, u);
+
+    // Azure Cache for Redis Standard/Premium: meter "{SKU} Cache" = cache inteiro (primário + réplica)
+    const redis = await this.query(
+      `serviceName eq 'Redis Cache' and armRegionName eq '${region}' and priceType eq 'Consumption' and (productName eq 'Azure Redis Cache Standard' or productName eq 'Azure Redis Cache Premium')`,
+    );
+    for (const s of AZURE_REDIS_SKUS) set(`redis.${s.id}`, redis.filter((i) => i.skuName === s.id && i.meterName === `${s.id} Cache`));
     return u;
+  }
+
+  /** Flexible Server: instância (B* por instância; D/E por vCore), armazenamento e backup além da franquia. */
+  private async database(region: string, engine: 'PostgreSQL' | 'MySQL', u: Record<string, PriceTier[]>) {
+    const key = engine.toLowerCase();
+    const rows = await this.query(
+      `armRegionName eq '${region}' and priceType eq 'Consumption' and contains(productName, 'Database for ${engine} Flex')`,
+    );
+    const product = (suffix: string) => rows.filter((i) => i.productName === `Azure Database for ${engine} Flexible Server ${suffix}`);
+    const series = { B: product('Burstable BS Series Compute'), D: product('General Purpose Ddsv5 Series Compute'), E: product('Memory Optimized Edsv5 Series Compute') };
+    for (const s of AZURE_DB_SKUS) {
+      const list = series[s.family!];
+      let hourly: number | undefined;
+      if (s.family === 'B') {
+        hourly = list.find((i) => new RegExp(`^${s.id}( vCore)?$`, 'i').test(i.meterName))?.retailPrice;
+      } else {
+        // preço da instância inteira ("4 vCore") ou, na falta, o preço por vCore × vCores
+        const whole = list.find((i) => i.skuName === `${s.vcpu} vCore` || i.meterName === `${s.vcpu} vCore`);
+        const perVcore = list.find((i) => ['vCore', '1 vCore'].includes(i.skuName) && ['vCore', '1 vCore'].includes(i.meterName));
+        hourly = whole?.retailPrice ?? (perVcore ? Math.round(perVcore.retailPrice * s.vcpu * 1e6) / 1e6 : undefined);
+      }
+      if (hourly != null) u[`${key}.instance.${s.id}`] = [{ from: 0, price: hourly }];
+    }
+    // o produto de armazenamento do PostgreSQL usa o nome abreviado "Flex Server"
+    const storage = rows.find(
+      (i) => /Flex(ible)? Server Storage$/.test(i.productName) && i.skuName === 'Storage' && i.meterName === 'Storage Data Stored',
+    );
+    if (storage) u[`${key}.storage`] = [{ from: 0, price: storage.retailPrice }];
+    const backup = product('Backup Storage').find((i) => i.meterName === 'Backup Storage LRS Data Stored');
+    if (backup) u[`${key}.backup`] = [{ from: 0, price: backup.retailPrice }];
   }
 }

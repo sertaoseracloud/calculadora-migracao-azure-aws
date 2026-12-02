@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { CATALOG } from '../catalog/catalog.data.js';
-import { targetKey, type Provider, type UsageItemDef } from '../catalog/catalog.types.js';
+import { targetKey, USAGE_SERVICES, type Provider, type UsageItemDef } from '../catalog/catalog.types.js';
 
 const num = (min = 0, max = Number.MAX_SAFE_INTEGER) => z.coerce.number().min(min).max(max);
 const providerSchema = z.enum(['azure', 'aws']);
@@ -57,7 +57,7 @@ const usageItemSchema = z.object({
 
 const usageResourceSchema = z.object({
   ...common,
-  service: z.enum(['disk', 'storage', 'network']),
+  service: z.enum(USAGE_SERVICES),
   source: z.object({ region: z.string().min(1) }),
   target: z.object({ region: z.string().min(1) }),
   items: z.array(usageItemSchema).min(1).max(100),
@@ -130,7 +130,7 @@ export type UsageResource = z.infer<typeof usageResourceSchema>;
 export type ComputeResource = K8sResource | VmResource;
 export type Resource = z.infer<typeof resourceSchema>;
 
-export const isUsage = (r: Resource): r is UsageResource => r.service === 'disk' || r.service === 'storage' || r.service === 'network';
+export const isUsage = (r: Resource): r is UsageResource => (USAGE_SERVICES as readonly string[]).includes(r.service);
 
 /** Grupos de compute do recurso (node pools ou grupos de VMs). */
 export function groupsOf(r: ComputeResource): Group[] {
