@@ -1,4 +1,4 @@
-import { APP_SERVICE_PLANS, AWS_DB_SKUS, AWS_REDIS_SKUS, AWS_SQL_SKUS, AZURE_DB_SKUS, AZURE_REDIS_SKUS } from '../catalog/catalog.data.js';
+import { APP_SERVICE_PLANS, AWS_DB_SKUS, REDSHIFT_NODES, SYNAPSE_DWU, AWS_REDIS_SKUS, AWS_SQL_SKUS, AZURE_DB_SKUS, AZURE_REDIS_SKUS } from '../catalog/catalog.data.js';
 import type { DbSkuDef, Provider } from '../catalog/catalog.types.js';
 
 export interface DiskTierPrice {
@@ -93,6 +93,12 @@ const AZURE_EXTRA_KEYS: Record<string, string> = {
   'secrets.ops': 'milhão de operações',
   'logs.ingest': 'GB',
   'logs.retention': 'GB-mês',
+  // dados e analytics
+  ...Object.fromEntries(SYNAPSE_DWU.map((d) => [`warehouse.${d.id}`, 'hora'])),
+  'warehouse.storage': 'GB-mês',
+  'etl.copy': 'DIU-hora',
+  'etl.dataflow': 'vCore-hora',
+  'etl.orchestration': 'mil execuções de atividade',
 };
 
 /** RDS for SQL Server: instância Single-AZ e Multi-AZ por edição; DynamoDB on-demand e provisionado. */
@@ -136,6 +142,10 @@ function awsExtraKeys(): Record<string, string> {
     'secrets.ops': 'milhão de requisições',
     'logs.ingest': 'GB',
     'logs.retention': 'GB-mês',
+    ...Object.fromEntries(REDSHIFT_NODES.map((n) => [`warehouse.node.${n}`, 'nó-hora'])),
+    'warehouse.storage': 'GB-mês',
+    'etl.glue': 'DPU-hora',
+    'etl.flex': 'DPU-hora',
   });
   return keys;
 }

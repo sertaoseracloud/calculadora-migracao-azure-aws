@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { createInterface } from 'node:readline';
 import { Readable } from 'node:stream';
 import type { ReadableStream as NodeReadableStream } from 'node:stream/web';
-import { AWS_DB_SKUS, AWS_REDIS_SKUS, AWS_SQL_SKUS, CATALOG } from '../catalog/catalog.data.js';
+import { AWS_DB_SKUS, AWS_REDIS_SKUS, AWS_SQL_SKUS, CATALOG, REDSHIFT_NODES } from '../catalog/catalog.data.js';
 import { fetchRetry } from './fetch-retry.js';
 import type { PriceTier, RegionPrices } from './pricing.types.js';
 
@@ -259,6 +259,18 @@ export class AwsPricingClient {
       'logs.retention',
       this.onDemand(cw, region, (p) => p.productFamily === 'Storage Snapshot' && /^([A-Z0-9]+-)?TimedStorage-ByteHrs$/.test(ut(p)) && !/^Global-/.test(ut(p))).slice(0, 1),
     );
+
+    // Dados e analytics: Redshift RA3 provisionado (nó-hora + managed storage) e Glue
+    const rs = await this.offer('AmazonRedshift', region);
+    versions.AmazonRedshift = rs.version;
+    for (const node of REDSHIFT_NODES) {
+      set(`warehouse.node.${node}`, this.onDemand(rs, region, (p) => p.productFamily === 'Compute Instance' && ut(p).endsWith(`Node:${node}`)));
+    }
+    set('warehouse.storage', this.onDemand(rs, region, (p) => /(^|-)RMS:ra3\./.test(ut(p))).slice(0, 1));
+    const glue = await this.offer('AWSGlue', region);
+    versions.AWSGlue = glue.version;
+    set('etl.glue', this.onDemand(glue, region, (p) => /(^|-)ETL-DPU-Hour$/.test(ut(p))));
+    set('etl.flex', this.onDemand(glue, region, (p) => /(^|-)ETL-Flex-DPU-Hour$/.test(ut(p))));
 
     // ElastiCache Redis OSS por nó (exclui extended support e variantes)
     const ec = await this.offer('AmazonElastiCache', region);

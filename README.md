@@ -7,7 +7,7 @@ Serviços: **Kubernetes (AKS ⇄ EKS)**, **máquinas virtuais (Azure VM ⇄ EC2)
 Cosmos DB ⇄ DynamoDB, Azure Cache for Redis ⇄ ElastiCache)** e **containers e serverless (Container Apps ⇄ Fargate,
 Container Registry ⇄ ECR, Functions ⇄ Lambda, App Service ⇄ App Runner)** e **integração e mensageria (Service Bus ⇄
 SQS, Event Grid ⇄ EventBridge, Event Hubs ⇄ Kinesis, API Management ⇄ API Gateway)** e **rede, segurança e operação (NAT, VPN, firewall, DNS,
-segredos e logs)**. Backend em **NestJS 12**; o frontend é estático e servido pelo próprio Nest.
+segredos e logs)** e **dados e analytics (Synapse ⇄ Redshift, Data Factory ⇄ Glue)**. Backend em **NestJS 12**; o frontend é estático e servido pelo próprio Nest.
 
 ## Como rodar
 
@@ -42,6 +42,8 @@ Abra http://localhost:3000. Durante o desenvolvimento use `npm run start:dev` (c
 - Integração e mensageria: volume mensal de operações, eventos e chamadas, com a capacidade (throughput units /
   shards, unidades do API Management) quando o serviço cobra por ela.
 - Rede, segurança e operação: NAT gateway, VPN site-to-site, firewall gerenciado, DNS público, segredos e logs.
+- Dados e analytics: data warehouse (capacidade, horas ligado e GB armazenados) e ETL (execuções, duração e
+  capacidade por execução em cada provedor).
 - Discos, armazenamento e rede: itens de uso (tipo de disco, camada de armazenamento, GB, milhões de operações,
   unidades de capacidade, GB de saída) com a opção equivalente sugerida no destino e cálculo por faixa de volume.
 - Desconto de compute (%) por lado para simular Reserved Instances / Savings Plans.
@@ -127,6 +129,14 @@ O que é coletado:
   - Log Analytics (ingestão; retenção além dos 31 dias incluídos) ⇄ CloudWatch Logs Standard (ingestão; todo o volume
     guardado). O volume guardado é a ingestão mensal × os meses de retenção. Os 5 GB gratuitos do Log Analytics não
     são aplicados.
+- **Dados e analytics**:
+  - Synapse dedicated SQL pool (preço por hora de cada nível DW100c–DW2000c; armazenamento por TB, convertido para
+    GB) ⇄ Redshift RA3 provisionado (nó-hora × nós; Redshift Managed Storage por GB). Não há equivalência oficial entre
+    DWU e nós: o par sugerido é o cluster com memória total ≥ à do nível de DWU. Os dois podem ser pausados, então
+    só as horas ligadas entram.
+  - Data Factory (atividade de cópia por DIU-hora ou data flow General Purpose por vCore-hora, + orquestração por mil
+    execuções de atividade) ⇄ Glue ETL ou Flex (DPU-hora; gatilhos e workflows não são cobrados). A capacidade por
+    execução é informada por lado (1 DPU = 4 vCPU: 8 vCores ⇄ 2 DPUs).
 
 Não incluídos: dados processados do LB do Kubernetes, recuperação de dados de camadas frias, snapshots, impostos e
 descontos negociados. A franquia de 100 GB/mês de saída da AWS é por conta e não aparece na API de preços, então
@@ -152,7 +162,7 @@ não é aplicada.
 | GET | `/api/prices/status` | Data da coleta, avisos, próxima execução do cron |
 | POST | `/api/prices/refresh` | Dispara a coleta (202) |
 | POST | `/api/calculator/calculate` | Comparativo mensal de um recurso |
-| GET | `/api/calculator/default?from=azure&service=vm` | Configuração inicial (`kubernetes`, `vm`, `disk`, `storage`, `network`, `database`, `containers`, `integration`, `operations`) |
+| GET | `/api/calculator/default?from=azure&service=vm` | Configuração inicial (`kubernetes`, `vm`, `disk`, `storage`, `network`, `database`, `containers`, `integration`, `operations`, `analytics`) |
 | POST | `/api/calculator/swap` | Inverte origem ⇄ destino |
 | GET | `/api/calculator/suggest?service=&from=&instance=&targetRegion=&os=` | Instância equivalente |
 | GET | `/api/calculator/item?service=storage&kind=files&from=azure` | Item de uso com valores padrão |

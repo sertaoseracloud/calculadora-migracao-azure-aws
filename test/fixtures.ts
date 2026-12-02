@@ -88,6 +88,11 @@ export const PRICES_FIXTURE: PriceData = {
         'secrets.ops': [{ from: 0, price: 3 }],
         'logs.ingest': [{ from: 0, price: 2.3 }],
         'logs.retention': [{ from: 0, price: 0.1 }],
+        'warehouse.DW500c': [{ from: 0, price: 7.55 }],
+        'warehouse.storage': [{ from: 0, price: 0.0224609375 }],
+        'etl.copy': [{ from: 0, price: 0.25 }],
+        'etl.dataflow': [{ from: 0, price: 0.27325 }],
+        'etl.orchestration': [{ from: 0, price: 1 }],
       },
     },
   },
@@ -158,6 +163,10 @@ export const PRICES_FIXTURE: PriceData = {
         'secrets.ops': [{ from: 0, price: 5 }],
         'logs.ingest': [{ from: 0, price: 0.5 }],
         'logs.retention': [{ from: 0, price: 0.03 }],
+        'warehouse.node.ra3.4xlarge': [{ from: 0, price: 3.26 }],
+        'warehouse.storage': [{ from: 0, price: 0.024 }],
+        'etl.glue': [{ from: 0, price: 0.44 }],
+        'etl.flex': [{ from: 0, price: 0.29 }],
       },
     },
   },
@@ -336,6 +345,21 @@ export function sampleOperationsResource() {
       { kind: 'dns', name: 'dominios', values: { zones: 30, queriesM: 100 } as Values },
       { kind: 'secrets', name: 'cofre', values: { secrets: 50, opsM: 1 } as Values },
       { kind: 'logs', name: 'apps', values: { gb: 200, retentionMonths: 3 } as Values },
+    ],
+  };
+}
+
+export function sampleAnalyticsResource() {
+  return {
+    name: 'Analytics',
+    service: 'analytics' as const,
+    from: 'azure' as const,
+    to: 'aws' as const,
+    source: { region: 'eastus' },
+    target: { region: 'us-east-1' },
+    items: [
+      { kind: 'warehouse', name: 'dw', values: { sku: 'DW500c', tSku: 'ra3.4xlarge-4', hours: 730, storageGb: 2048 } as Values },
+      { kind: 'etl', name: 'cargas', values: { mode: 'dataflow', tMode: 'glue', runs: 300, minutes: 15, units: 8, tUnits: 2, activities: 3 } as Values },
     ],
   };
 }

@@ -4,7 +4,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import request from 'supertest';
-import { PRICES_FIXTURE, sampleDatabaseResource, sampleContainersResource, sampleIntegrationResource, sampleNetworkResource, sampleOperationsResource, sampleSqlNoSqlResource, sampleResource, sampleUsageResource, sampleVmResource } from './fixtures.js';
+import { PRICES_FIXTURE, sampleAnalyticsResource, sampleDatabaseResource, sampleContainersResource, sampleIntegrationResource, sampleNetworkResource, sampleOperationsResource, sampleSqlNoSqlResource, sampleResource, sampleUsageResource, sampleVmResource } from './fixtures.js';
 
 describe('API (e2e)', () => {
   let app: INestApplication;
@@ -219,6 +219,15 @@ describe('API (e2e)', () => {
     expect(res.body.missing).toEqual([]);
     const wrong = sampleOperationsResource();
     wrong.items[1].values.tSku = 'VpnGw2'; // gateway Azure no destino AWS
+    await request(http).post('/api/calculator/calculate').send(wrong).expect(400);
+  });
+
+  it('calcula dados e analytics e valida a capacidade por provedor', async () => {
+    const http = app.getHttpServer();
+    const res = await request(http).post('/api/calculator/calculate').send(sampleAnalyticsResource()).expect(200);
+    expect(res.body.missing).toEqual([]);
+    const wrong = sampleAnalyticsResource();
+    wrong.items[0].values.tSku = 'DW500c'; // nível Azure no destino AWS
     await request(http).post('/api/calculator/calculate').send(wrong).expect(400);
   });
 });

@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { APP_SERVICE_PLANS, AZURE_DB_SKUS, AZURE_REDIS_SKUS, CATALOG } from '../catalog/catalog.data.js';
+import { APP_SERVICE_PLANS, AZURE_DB_SKUS, SYNAPSE_DWU, AZURE_REDIS_SKUS, CATALOG } from '../catalog/catalog.data.js';
 import { fetchRetry } from './fetch-retry.js';
 import type { DiskTierPrice, PriceTier, RegionPrices } from './pricing.types.js';
 
@@ -154,7 +154,27 @@ export class AzurePricingClient {
     await this.appPlatform(region, u);
     await this.integration(region, u);
     await this.operations(region, u);
+    await this.analytics(region, u);
     return u;
+  }
+
+  /** Synapse dedicated SQL pool (DWU-hora + armazenamento) e Data Factory (cópia, data flow e orquestração). */
+  private async analytics(region: string, u: Record<string, PriceTier[]>) {
+    const flat = (key: string, price: number | undefined, mult = 1) => {
+      if (price != null) u[key] = [{ from: 0, price: Math.round(price * mult * 1e12) / 1e12 }];
+    };
+    const find = (rows: AzureItem[], product: string, sku: string, meter: string) =>
+      rows.find((i) => i.productName === product && i.skuName === sku && i.meterName === meter)?.retailPrice;
+
+    const syn = await this.query(`serviceName eq 'Azure Synapse Analytics' and armRegionName eq '${region}' and priceType eq 'Consumption'`);
+    // "100 DWUs" com skuName = nível (DW500c): preço por hora do pool inteiro
+    for (const d of SYNAPSE_DWU) flat(`warehouse.${d.id}`, find(syn, 'Azure Synapse Analytics Dedicated SQL Pool', d.id, '100 DWUs'));
+    flat('warehouse.storage', find(syn, 'Azure Synapse Analytics SQL Provisioned Storage', 'Standard', 'Standard Data Stored'), 1 / 1024); // TB -> GB
+
+    const adf = await this.query(`serviceName eq 'Azure Data Factory v2' and armRegionName eq '${region}' and priceType eq 'Consumption'`);
+    flat('etl.copy', find(adf, 'Azure Data Factory v2', 'Cloud', 'Cloud Data Movement'));
+    flat('etl.orchestration', find(adf, 'Azure Data Factory v2', 'Cloud', 'Cloud Orchestration Activity Run'));
+    flat('etl.dataflow', find(adf, 'Azure Data Factory v2 Data Flow - General Purpose', 'vCore', 'vCore'));
   }
 
   /** NAT Gateway, VPN Gateway, Azure Firewall, Azure DNS, Key Vault e Log Analytics. */

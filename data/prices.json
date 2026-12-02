@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T17:27:23.538Z",
+  "generatedAt": "2026-12-02T17:45:51.245Z",
   "currency": "USD",
   "sources": {
     "azure": {
@@ -32,6 +32,8 @@
           "AmazonRoute53": "20261118191548",
           "AWSSecretsManager": "20261125150145",
           "AmazonCloudWatch": "20261125150240",
+          "AmazonRedshift": "20261125150152",
+          "AWSGlue": "20261201094712",
           "AmazonElastiCache": "20261125150226",
           "AmazonEC2": "20261201195509"
         },
@@ -57,6 +59,8 @@
           "AmazonRoute53": "20261118191548",
           "AWSSecretsManager": "20261125150145",
           "AmazonCloudWatch": "20261125150240",
+          "AmazonRedshift": "20261125150152",
+          "AWSGlue": "20261201094712",
           "AmazonElastiCache": "20261125150226",
           "AmazonEC2": "20261201195509"
         },
@@ -81,6 +85,8 @@
           "AmazonRoute53": "20261118191548",
           "AWSSecretsManager": "20261125150145",
           "AmazonCloudWatch": "20261125150240",
+          "AmazonRedshift": "20261125150152",
+          "AWSGlue": "20261201094712",
           "AmazonElastiCache": "20261125150226",
           "AmazonEC2": "20261201195509"
         },
@@ -106,6 +112,8 @@
           "AmazonRoute53": "20261118191548",
           "AWSSecretsManager": "20261125150145",
           "AmazonCloudWatch": "20261125150240",
+          "AmazonRedshift": "20261125150152",
+          "AWSGlue": "20261201094712",
           "AmazonElastiCache": "20261125150226",
           "AmazonEC2": "20261201195509"
         }
@@ -963,6 +971,78 @@
             "from": 0,
             "price": 0.1
           }
+        ],
+        "warehouse.DW100c": [
+          {
+            "from": 0,
+            "price": 1.51
+          }
+        ],
+        "warehouse.DW200c": [
+          {
+            "from": 0,
+            "price": 3.02
+          }
+        ],
+        "warehouse.DW300c": [
+          {
+            "from": 0,
+            "price": 4.53
+          }
+        ],
+        "warehouse.DW400c": [
+          {
+            "from": 0,
+            "price": 6.04
+          }
+        ],
+        "warehouse.DW500c": [
+          {
+            "from": 0,
+            "price": 7.55
+          }
+        ],
+        "warehouse.DW1000c": [
+          {
+            "from": 0,
+            "price": 15.1
+          }
+        ],
+        "warehouse.DW1500c": [
+          {
+            "from": 0,
+            "price": 22.65
+          }
+        ],
+        "warehouse.DW2000c": [
+          {
+            "from": 0,
+            "price": 30.2
+          }
+        ],
+        "warehouse.storage": [
+          {
+            "from": 0,
+            "price": 0.0224609375
+          }
+        ],
+        "etl.copy": [
+          {
+            "from": 0,
+            "price": 0.25
+          }
+        ],
+        "etl.orchestration": [
+          {
+            "from": 0,
+            "price": 1
+          }
+        ],
+        "etl.dataflow": [
+          {
+            "from": 0,
+            "price": 0.27325
+          }
         ]
       }
     },
@@ -1813,6 +1893,78 @@
             "from": 0,
             "price": 0.12
           }
+        ],
+        "warehouse.DW100c": [
+          {
+            "from": 0,
+            "price": 1.2
+          }
+        ],
+        "warehouse.DW200c": [
+          {
+            "from": 0,
+            "price": 2.4
+          }
+        ],
+        "warehouse.DW300c": [
+          {
+            "from": 0,
+            "price": 3.6
+          }
+        ],
+        "warehouse.DW400c": [
+          {
+            "from": 0,
+            "price": 4.8
+          }
+        ],
+        "warehouse.DW500c": [
+          {
+            "from": 0,
+            "price": 6
+          }
+        ],
+        "warehouse.DW1000c": [
+          {
+            "from": 0,
+            "price": 12
+          }
+        ],
+        "warehouse.DW1500c": [
+          {
+            "from": 0,
+            "price": 18
+          }
+        ],
+        "warehouse.DW2000c": [
+          {
+            "from": 0,
+            "price": 24
+          }
+        ],
+        "warehouse.storage": [
+          {
+            "from": 0,
+            "price": 0.0224609375
+          }
+        ],
+        "etl.copy": [
+          {
+            "from": 0,
+            "price": 0.25
+          }
+        ],
+        "etl.orchestration": [
+          {
+            "from": 0,
+            "price": 1
+          }
+        ],
+        "etl.dataflow": [
+          {
+            "from": 0,
+            "price": 0.25725
+          }
         ]
       }
     },
@@ -2660,6 +2812,78 @@
           {
             "from": 0,
             "price": 0.2
+          }
+        ],
+        "warehouse.DW100c": [
+          {
+            "from": 0,
+            "price": 2.4194
+          }
+        ],
+        "warehouse.DW200c": [
+          {
+            "from": 0,
+            "price": 4.8388
+          }
+        ],
+        "warehouse.DW300c": [
+          {
+            "from": 0,
+            "price": 7.2582
+          }
+        ],
+        "warehouse.DW400c": [
+          {
+            "from": 0,
+            "price": 9.6776
+          }
+        ],
+        "warehouse.DW500c": [
+          {
+            "from": 0,
+            "price": 12.097
+          }
+        ],
+        "warehouse.DW1000c": [
+          {
+            "from": 0,
+            "price": 24.194
+          }
+        ],
+        "warehouse.DW1500c": [
+          {
+            "from": 0,
+            "price": 36.291
+          }
+        ],
+        "warehouse.DW2000c": [
+          {
+            "from": 0,
+            "price": 48.388
+          }
+        ],
+        "warehouse.storage": [
+          {
+            "from": 0,
+            "price": 0.043001953125
+          }
+        ],
+        "etl.copy": [
+          {
+            "from": 0,
+            "price": 0.25
+          }
+        ],
+        "etl.orchestration": [
+          {
+            "from": 0,
+            "price": 1
+          }
+        ],
+        "etl.dataflow": [
+          {
+            "from": 0,
+            "price": 0.28575
           }
         ]
       }
@@ -3511,6 +3735,78 @@
             "from": 0,
             "price": 0.13
           }
+        ],
+        "warehouse.DW100c": [
+          {
+            "from": 0,
+            "price": 1.51
+          }
+        ],
+        "warehouse.DW200c": [
+          {
+            "from": 0,
+            "price": 3.02
+          }
+        ],
+        "warehouse.DW300c": [
+          {
+            "from": 0,
+            "price": 4.53
+          }
+        ],
+        "warehouse.DW400c": [
+          {
+            "from": 0,
+            "price": 6.04
+          }
+        ],
+        "warehouse.DW500c": [
+          {
+            "from": 0,
+            "price": 7.55
+          }
+        ],
+        "warehouse.DW1000c": [
+          {
+            "from": 0,
+            "price": 15.1
+          }
+        ],
+        "warehouse.DW1500c": [
+          {
+            "from": 0,
+            "price": 22.65
+          }
+        ],
+        "warehouse.DW2000c": [
+          {
+            "from": 0,
+            "price": 30.2
+          }
+        ],
+        "warehouse.storage": [
+          {
+            "from": 0,
+            "price": 0.0224609375
+          }
+        ],
+        "etl.copy": [
+          {
+            "from": 0,
+            "price": 0.25
+          }
+        ],
+        "etl.orchestration": [
+          {
+            "from": 0,
+            "price": 1
+          }
+        ],
+        "etl.dataflow": [
+          {
+            "from": 0,
+            "price": 0.268
+          }
         ]
       }
     }
@@ -4203,6 +4499,48 @@
           {
             "from": 0,
             "price": 0.03
+          }
+        ],
+        "warehouse.node.ra3.large": [
+          {
+            "from": 0,
+            "price": 0.543
+          }
+        ],
+        "warehouse.node.ra3.xlplus": [
+          {
+            "from": 0,
+            "price": 1.086
+          }
+        ],
+        "warehouse.node.ra3.4xlarge": [
+          {
+            "from": 0,
+            "price": 3.26
+          }
+        ],
+        "warehouse.node.ra3.16xlarge": [
+          {
+            "from": 0,
+            "price": 13.04
+          }
+        ],
+        "warehouse.storage": [
+          {
+            "from": 0,
+            "price": 0.024
+          }
+        ],
+        "etl.glue": [
+          {
+            "from": 0,
+            "price": 0.44
+          }
+        ],
+        "etl.flex": [
+          {
+            "from": 0,
+            "price": 0.29
           }
         ],
         "redis.cache.t4g.micro": [
@@ -4956,6 +5294,48 @@
             "price": 0.03
           }
         ],
+        "warehouse.node.ra3.large": [
+          {
+            "from": 0,
+            "price": 0.543
+          }
+        ],
+        "warehouse.node.ra3.xlplus": [
+          {
+            "from": 0,
+            "price": 1.086
+          }
+        ],
+        "warehouse.node.ra3.4xlarge": [
+          {
+            "from": 0,
+            "price": 3.26
+          }
+        ],
+        "warehouse.node.ra3.16xlarge": [
+          {
+            "from": 0,
+            "price": 13.04
+          }
+        ],
+        "warehouse.storage": [
+          {
+            "from": 0,
+            "price": 0.024
+          }
+        ],
+        "etl.glue": [
+          {
+            "from": 0,
+            "price": 0.44
+          }
+        ],
+        "etl.flex": [
+          {
+            "from": 0,
+            "price": 0.29
+          }
+        ],
         "redis.cache.t4g.micro": [
           {
             "from": 0,
@@ -5691,6 +6071,48 @@
             "price": 0.0408
           }
         ],
+        "warehouse.node.ra3.large": [
+          {
+            "from": 0,
+            "price": 0.866
+          }
+        ],
+        "warehouse.node.ra3.xlplus": [
+          {
+            "from": 0,
+            "price": 1.731
+          }
+        ],
+        "warehouse.node.ra3.4xlarge": [
+          {
+            "from": 0,
+            "price": 5.195
+          }
+        ],
+        "warehouse.node.ra3.16xlarge": [
+          {
+            "from": 0,
+            "price": 20.78
+          }
+        ],
+        "warehouse.storage": [
+          {
+            "from": 0,
+            "price": 0.043
+          }
+        ],
+        "etl.glue": [
+          {
+            "from": 0,
+            "price": 0.69
+          }
+        ],
+        "etl.flex": [
+          {
+            "from": 0,
+            "price": 0.45
+          }
+        ],
         "redis.cache.t4g.micro": [
           {
             "from": 0,
@@ -6424,6 +6846,12 @@
             "price": 0.4
           }
         ],
+        "secrets.ops": [
+          {
+            "from": 0,
+            "price": 5
+          }
+        ],
         "logs.ingest": [
           {
             "from": 0,
@@ -6434,6 +6862,48 @@
           {
             "from": 0,
             "price": 0.03
+          }
+        ],
+        "warehouse.node.ra3.large": [
+          {
+            "from": 0,
+            "price": 0.601
+          }
+        ],
+        "warehouse.node.ra3.xlplus": [
+          {
+            "from": 0,
+            "price": 1.202
+          }
+        ],
+        "warehouse.node.ra3.4xlarge": [
+          {
+            "from": 0,
+            "price": 3.606
+          }
+        ],
+        "warehouse.node.ra3.16xlarge": [
+          {
+            "from": 0,
+            "price": 14.424
+          }
+        ],
+        "warehouse.storage": [
+          {
+            "from": 0,
+            "price": 0.024
+          }
+        ],
+        "etl.glue": [
+          {
+            "from": 0,
+            "price": 0.44
+          }
+        ],
+        "etl.flex": [
+          {
+            "from": 0,
+            "price": 0.29
           }
         ],
         "redis.cache.t4g.micro": [
@@ -6494,12 +6964,6 @@
           {
             "from": 0,
             "price": 0.048
-          }
-        ],
-        "secrets.ops": [
-          {
-            "from": 0,
-            "price": 5
           }
         ]
       }
