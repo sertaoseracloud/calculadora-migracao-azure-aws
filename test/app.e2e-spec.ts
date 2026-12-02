@@ -240,4 +240,21 @@ describe('API (e2e)', () => {
     expect(cat.body.pricingModels.map((m: { id: string }) => m.id)).toEqual(['ondemand', '1yr', '3yr']);
     await request(http).post('/api/calculator/calculate').send({ ...r, target: { ...r.target, pricing: '5yr' } }).expect(400);
   });
+
+  it('lista modelos de arquitetura e adiciona um ao relatório', async () => {
+    const http = app.getHttpServer();
+    const list = await request(http).get('/api/calculator/templates').expect(200);
+    expect(list.body.map((t: { id: string }) => t.id)).toContain('web-app');
+    expect(list.body.find((t: { id: string }) => t.id === 'web-app').services).toContain('Bancos de dados');
+
+    const r = await request(http).post('/api/reports/templates/web-app').send({ from: 'aws', region: 'us-east-2' }).expect(201);
+    expect(r.body.imported).toBe(5);
+    const sum = await request(http).get('/api/reports/summary').expect(200);
+    expect(sum.body.items).toHaveLength(5);
+    expect(sum.body.items.every((i: { resource: { target: { region: string } } }) => i.resource.target.region === 'eastus2')).toBe(true);
+
+    await request(http).post('/api/reports/templates/nao-existe').send({ from: 'azure' }).expect(404);
+    await request(http).post('/api/reports/templates/web-app').send({ from: 'gcp' }).expect(400);
+    await request(http).delete('/api/reports/resources').expect(204);
+  });
 });

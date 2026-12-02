@@ -12,6 +12,8 @@ const currencyQuery = z.object({
 });
 type CurrencyQuery = z.infer<typeof currencyQuery>;
 
+const templateBody = z.object({ from: z.enum(['azure', 'aws']).default('azure'), region: z.string().min(1).optional() });
+
 const importSchema = z.union([resourceListSchema, z.object({ resources: resourceListSchema })]);
 
 const stamp = () => new Date().toISOString().slice(0, 10);
@@ -59,6 +61,12 @@ export class ReportsController {
   @Post('import')
   import(@Body({ schema: importSchema }) body: z.infer<typeof importSchema>) {
     return this.reports.import(Array.isArray(body) ? body : body.resources);
+  }
+
+  /** Monta um modelo de arquitetura para a direção/região informadas e adiciona os recursos ao relatório. */
+  @Post('templates/:id')
+  applyTemplate(@Param('id') id: string, @Body({ schema: templateBody }) body: z.infer<typeof templateBody>) {
+    return this.reports.applyTemplate(id, body.from, body.region);
   }
 
   @Get('summary')

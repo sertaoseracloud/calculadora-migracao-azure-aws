@@ -1,7 +1,8 @@
 import { PRICES_FIXTURE, sampleAnalyticsResource, sampleDatabaseResource, sampleContainersResource, sampleIntegrationResource, sampleNetworkResource, sampleOperationsResource, sampleSqlNoSqlResource, sampleResource, sampleUsageResource, sampleVmResource } from '../../test/fixtures.js';
 import { PriceStore } from '../pricing/price-store.service.js';
 import { CalculatorService } from './calculator.service.js';
-import type { K8sResource, UsageResource, VmResource } from './resource.schema.js';
+import { TEMPLATES } from '../catalog/templates.data.js';
+import { resourceSchema, type K8sResource, type UsageResource, type VmResource } from './resource.schema.js';
 
 describe('CalculatorService', () => {
   let calc: CalculatorService;
@@ -449,6 +450,39 @@ describe('CalculatorService', () => {
       const swapped = calc.swapDirection(r) as VmResource;
       expect(swapped.source.pricing).toBe('1yr');
       expect(swapped.target.pricing).toBeUndefined();
+    });
+  });
+
+  describe('modelos de arquitetura', () => {
+    it.each(TEMPLATES.map((t) => t.id))('%s monta recursos válidos nas duas direções', (id) => {
+      for (const from of ['azure', 'aws'] as const) {
+        const resources = calc.buildTemplate(id, from)!;
+        expect(resources.length).toBe(TEMPLATES.find((t) => t.id === id)!.resources.length);
+        for (const r of resources) {
+          const parsed = resourceSchema.safeParse(r);
+          expect(parsed.success, `${id} ${from} ${r.name}: ${parsed.error?.message}`).toBe(true);
+          expect(r.from).toBe(from);
+          expect(() => calc.calculate(r)).not.toThrow();
+        }
+      }
+    });
+
+    it('aplica ajustes por provedor, opção equivalente no destino e a região escolhida', () => {
+      const az = calc.buildTemplate('web-app', 'azure', 'brazilsouth')!;
+      const db = az.find((r) => r.service === 'database') as UsageResource;
+      expect(db.items[0].values).toMatchObject({ ha: 'zone', tHa: 'multi', storageGb: 256 });
+      expect(db.source.region).toBe('brazilsouth');
+      expect(db.target.region).toBe('sa-east-1');
+      const vm = az.find((r) => r.service === 'vm') as VmResource;
+      expect(vm.vms[0]).toMatchObject({ count: 2, tCount: 2 });
+
+      const aws = calc.buildTemplate('web-app', 'aws')!;
+      expect((aws.find((r) => r.service === 'database') as UsageResource).items[0].values).toMatchObject({ ha: 'multi', tHa: 'zone' });
+
+      const win = calc.buildTemplate('windows-sql', 'azure')!;
+      expect((win[0] as VmResource).vms[0]).toMatchObject({ os: 'windows', count: 4 });
+      expect((calc.buildTemplate('microservices', 'azure')![0] as K8sResource).nodePools[0].count).toBe(4);
+      expect(calc.buildTemplate('nao-existe', 'azure')).toBeNull();
     });
   });
 });

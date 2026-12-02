@@ -27,6 +27,7 @@
   }
 
   const state = {
+    templates: [],
     catalog: null,
     prices: null,
     status: null,
@@ -211,6 +212,7 @@
     }
     renderPools();
     renderEditState();
+    describeTemplate();
   }
 
   function suggestHtml(i) {
@@ -657,6 +659,31 @@
       toast('Não foi possível importar: ' + err.message, true);
     }
   });
+  // Modelos de arquitetura: montados na direção e na região de origem do formulário
+  function describeTemplate() {
+    if (!state.templates.length) return;
+    const t = state.templates.find((x) => x.id === $('templateSel').value);
+    const d = state.draft;
+    $('templateDesc').textContent = t
+      ? `${t.description} Serviços: ${t.services.join(', ')}. Será montado como ${dirLabel(d)}, a partir de ${d.source.region}.`
+      : '';
+  }
+  $('templateSel').addEventListener('change', describeTemplate);
+  $('applyTemplate').addEventListener('click', async () => {
+    const id = $('templateSel').value;
+    if (!id) return;
+    try {
+      const r = await api(`/api/reports/templates/${encodeURIComponent(id)}`, {
+        method: 'POST',
+        body: { from: state.draft.from, region: state.draft.source.region },
+      });
+      await loadSummary();
+      toast(`${r.imported} recurso(s) do modelo adicionados ao relatório.`);
+    } catch (err) {
+      toast('Não foi possível adicionar o modelo: ' + err.message, true);
+    }
+  });
+
   $('clearReport').addEventListener('click', async () => {
     if (!confirm('Remover todos os recursos do relatório?')) return;
     await api('/api/reports/resources', { method: 'DELETE' });
@@ -682,12 +709,13 @@
   });
 
   try {
-    [state.catalog] = await Promise.all([api('/api/catalog'), loadPrices()]);
+    [state.catalog, state.templates] = await Promise.all([api('/api/catalog'), api('/api/calculator/templates'), loadPrices()]);
   } catch (e) {
     document.querySelector('main').innerHTML = `<p class="card">Não foi possível conectar à API: ${esc(e.message)}</p>`;
     return;
   }
   $('service').innerHTML = options(Object.values(state.catalog.services), null, (s) => s.label);
+  $('templateSel').innerHTML = options(state.templates, state.templates[0]?.id, (t) => `${t.name} (${t.resources} recursos)`);
   $('disclaimer').textContent =
     state.catalog.meta.note + ' Confira valores finais nas calculadoras oficiais (azure.microsoft.com/pricing/calculator e calculator.aws).';
 
