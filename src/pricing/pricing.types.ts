@@ -79,6 +79,20 @@ const AZURE_EXTRA_KEYS: Record<string, string> = {
   'api.consumption': 'milhão de chamadas',
   'api.standardv2.unit': 'unidade-hora',
   'api.standardv2.calls': 'milhão de chamadas',
+  // rede, segurança e operação
+  'nat.hour': 'hora',
+  'nat.gb': 'GB',
+  'vpn.VpnGw1': 'hora',
+  'vpn.VpnGw2': 'hora',
+  'vpn.VpnGw3': 'hora',
+  'vpn.s2s': 'conexão-hora',
+  'firewall.hour': 'hora',
+  'firewall.gb': 'GB',
+  'dns.zone': 'zona-mês',
+  'dns.queries': 'milhão de consultas',
+  'secrets.ops': 'milhão de operações',
+  'logs.ingest': 'GB',
+  'logs.retention': 'GB-mês',
 };
 
 /** RDS for SQL Server: instância Single-AZ e Multi-AZ por edição; DynamoDB on-demand e provisionado. */
@@ -111,6 +125,17 @@ function awsExtraKeys(): Record<string, string> {
     'streaming.ingress': 'milhão de PUT payload units',
     'api.rest': 'milhão de chamadas',
     'api.http': 'milhão de chamadas',
+    'nat.hour': 'hora',
+    'nat.gb': 'GB',
+    'vpn.connection': 'conexão-hora',
+    'firewall.hour': 'endpoint-hora',
+    'firewall.gb': 'GB',
+    'dns.zone': 'zona-mês',
+    'dns.queries': 'milhão de consultas',
+    'secrets.secret': 'segredo-mês',
+    'secrets.ops': 'milhão de requisições',
+    'logs.ingest': 'GB',
+    'logs.retention': 'GB-mês',
   });
   return keys;
 }

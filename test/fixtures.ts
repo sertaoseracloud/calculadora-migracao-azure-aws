@@ -71,6 +71,23 @@ export const PRICES_FIXTURE: PriceData = {
           { from: 0, price: 0 },
           { from: 50, price: 2.5 },
         ],
+        'nat.hour': [{ from: 0, price: 0.045 }],
+        'nat.gb': [{ from: 0, price: 0.045 }],
+        'vpn.VpnGw1': [{ from: 0, price: 0.19 }],
+        'vpn.s2s': [{ from: 0, price: 0.015 }],
+        'firewall.hour': [{ from: 0, price: 1.25 }],
+        'firewall.gb': [{ from: 0, price: 0.016 }],
+        'dns.zone': [
+          { from: 0, price: 0.5 },
+          { from: 25, price: 0.1 },
+        ],
+        'dns.queries': [
+          { from: 0, price: 0.4 },
+          { from: 1000, price: 0.2 },
+        ],
+        'secrets.ops': [{ from: 0, price: 3 }],
+        'logs.ingest': [{ from: 0, price: 2.3 }],
+        'logs.retention': [{ from: 0, price: 0.1 }],
       },
     },
   },
@@ -124,6 +141,23 @@ export const PRICES_FIXTURE: PriceData = {
           { from: 0, price: 1 },
           { from: 300, price: 0.9 },
         ],
+        'nat.hour': [{ from: 0, price: 0.045 }],
+        'nat.gb': [{ from: 0, price: 0.045 }],
+        'vpn.connection': [{ from: 0, price: 0.05 }],
+        'firewall.hour': [{ from: 0, price: 0.395 }],
+        'firewall.gb': [{ from: 0, price: 0.065 }],
+        'dns.zone': [
+          { from: 0, price: 0.5 },
+          { from: 25, price: 0.1 },
+        ],
+        'dns.queries': [
+          { from: 0, price: 0.4 },
+          { from: 1000, price: 0.2 },
+        ],
+        'secrets.secret': [{ from: 0, price: 0.4 }],
+        'secrets.ops': [{ from: 0, price: 5 }],
+        'logs.ingest': [{ from: 0, price: 0.5 }],
+        'logs.retention': [{ from: 0, price: 0.03 }],
       },
     },
   },
@@ -283,6 +317,25 @@ export function sampleIntegrationResource() {
       { kind: 'events', name: 'notificacoes', values: { eventsM: 20 } as Values },
       { kind: 'streaming', name: 'telemetria', values: { units: 2, tUnits: 2, eventsM: 500 } as Values },
       { kind: 'apiGateway', name: 'api', values: { tier: 'consumption', tTier: 'rest', callsM: 30, units: 1 } as Values },
+    ],
+  };
+}
+
+export function sampleOperationsResource() {
+  return {
+    name: 'Rede e operação',
+    service: 'operations' as const,
+    from: 'azure' as const,
+    to: 'aws' as const,
+    source: { region: 'eastus' },
+    target: { region: 'us-east-1' },
+    items: [
+      { kind: 'nat', name: 'saida', values: { count: 2, gb: 1000 } as Values },
+      { kind: 'vpn', name: 'matriz', values: { sku: 'VpnGw1', tSku: 'ipsec', connections: 2 } as Values },
+      { kind: 'firewall', name: 'borda', values: { count: 1, zones: 2, gb: 2000 } as Values },
+      { kind: 'dns', name: 'dominios', values: { zones: 30, queriesM: 100 } as Values },
+      { kind: 'secrets', name: 'cofre', values: { secrets: 50, opsM: 1 } as Values },
+      { kind: 'logs', name: 'apps', values: { gb: 200, retentionMonths: 3 } as Values },
     ],
   };
 }

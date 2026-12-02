@@ -1,4 +1,4 @@
-import { PRICES_FIXTURE, sampleDatabaseResource, sampleContainersResource, sampleIntegrationResource, sampleNetworkResource, sampleSqlNoSqlResource, sampleResource, sampleUsageResource, sampleVmResource } from '../../test/fixtures.js';
+import { PRICES_FIXTURE, sampleDatabaseResource, sampleContainersResource, sampleIntegrationResource, sampleNetworkResource, sampleOperationsResource, sampleSqlNoSqlResource, sampleResource, sampleUsageResource, sampleVmResource } from '../../test/fixtures.js';
 import { PriceStore } from '../pricing/price-store.service.js';
 import { CalculatorService } from './calculator.service.js';
 import type { K8sResource, UsageResource, VmResource } from './resource.schema.js';
@@ -342,6 +342,49 @@ describe('CalculatorService', () => {
     it('cria itens com o equivalente', () => {
       expect(calc.defaultUsageItem('integration', 'apiGateway', 'aws').values).toMatchObject({ tier: 'rest', tTier: 'consumption' });
       expect(calc.defaultResource('aws', 'integration').service).toBe('integration');
+    });
+  });
+
+  describe('rede, segurança e operação', () => {
+    const by = (r = sampleOperationsResource()) => Object.fromEntries(calc.calculate(r).lines.map((l) => [l.component, l]));
+
+    it('NAT gateway e firewall', () => {
+      const l = by();
+      expect(l['Gateways — saida'].source.monthly).toBe(65.7); // 2 × 730 × 0.045
+      expect(l['Dados processados — saida'].target.monthly).toBe(45); // 1000 GB × 0.045
+      expect(l['Implantação — borda'].source.monthly).toBe(912.5); // 730 × 1.25
+      expect(l['Implantação — borda'].target.monthly).toBe(576.7); // 2 endpoints × 730 × 0.395
+      expect(l['Dados processados — borda'].source.monthly).toBe(32); // 2000 × 0.016
+      expect(l['Dados processados — borda'].target.monthly).toBe(130); // 2000 × 0.065
+    });
+
+    it('VPN: gateway da Azure com 10 conexões incluídas ⇄ conexão-hora da AWS', () => {
+      const l = by();
+      expect(l['Gateway — matriz'].source.monthly).toBe(138.7); // 730 × 0.19
+      expect(l['Conexões — matriz'].source.monthly).toBe(0);
+      expect(l['Gateway — matriz'].target.monthly).toBe(0);
+      expect(l['Conexões — matriz'].target.monthly).toBe(73); // 2 × 730 × 0.05
+      const r = sampleOperationsResource();
+      r.items[1].values.connections = 12;
+      expect(by(r)['Conexões — matriz'].source.monthly).toBe(21.9); // 2 além das 10 × 730 × 0.015
+    });
+
+    it('DNS por faixa de zonas, segredos e logs com retenção', () => {
+      const l = by();
+      expect(l['Zonas — dominios'].source.monthly).toBe(13); // 25 × 0.50 + 5 × 0.10
+      expect(l['Consultas — dominios'].target.monthly).toBe(40); // 100 × 0.40
+      expect(l['Segredos — cofre'].source.monthly).toBe(0);
+      expect(l['Segredos — cofre'].target.monthly).toBe(20); // 50 × 0.40
+      expect(l['Operações — cofre'].source.monthly).toBe(3);
+      expect(l['Operações — cofre'].target.monthly).toBe(5);
+      expect(l['Ingestão — apps'].source.monthly).toBe(460); // 200 × 2.30
+      expect(l['Retenção — apps'].source.monthly).toBe(40); // 200 × 2 meses além dos 31 dias × 0.10
+      expect(l['Ingestão — apps'].target.monthly).toBe(100); // 200 × 0.50
+      expect(l['Retenção — apps'].target.monthly).toBe(18); // 200 × 3 × 0.03
+    });
+
+    it('cria itens com o equivalente', () => {
+      expect(calc.defaultUsageItem('operations', 'vpn', 'aws').values).toMatchObject({ sku: 'ipsec', tSku: 'VpnGw1' });
     });
   });
 });

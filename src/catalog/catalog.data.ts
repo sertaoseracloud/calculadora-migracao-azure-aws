@@ -160,6 +160,9 @@ export const NOSQL_UNITS = { cosmosReadRu: 1, cosmosWriteRu: 5, dynamoRead: 0.5,
 /** Container Registry: GB incluídos em cada camada (o excedente é cobrado por GB-mês). */
 export const ACR_INCLUDED_GB: Record<string, number> = { basic: 10, standard: 100, premium: 500 };
 
+/** VPN Gateway VpnGw1–3: conexões site-to-site incluídas no preço do gateway. */
+export const VPN_INCLUDED_S2S = 10;
+
 /** Azure Functions Flex Consumption: tamanhos de memória de instância (MB). */
 export const FLEX_MEMORY_MB = [512, 2048, 4096] as const;
 
@@ -229,7 +232,7 @@ export const CATALOG: Catalog = {
   meta: {
     hoursPerMonth: 730,
     note:
-      'Preços de lista sob demanda, obtidos das APIs oficiais da Azure e da AWS. A saída de dados só entra quando informada no serviço Rede (a franquia de 100 GB/mês da AWS é por conta e não consta da API de preços). Bancos: backup cobrado só além da franquia gratuita (do tamanho do armazenamento provisionado, nos dois provedores); HA/Multi-AZ dobra instância e armazenamento (no SQL Server usa os preços publicados de cada modo). NoSQL: itens de até 1 KB, leitura eventual no DynamoDB. Containers e serverless: réplicas ativas o tempo todo, sem requisições do Container Apps nem armazenamento temporário. Integração: eventos de até 64 KB (EventBridge) e 25 KB (Kinesis). Franquias gratuitas mensais por conta/assinatura não são aplicadas. Não incluem dados processados de load balancer, recuperação de dados de camadas frias, snapshots, impostos nem descontos negociados.',
+      'Preços de lista sob demanda, obtidos das APIs oficiais da Azure e da AWS. A saída de dados só entra quando informada no serviço Rede (a franquia de 100 GB/mês da AWS é por conta e não consta da API de preços). Bancos: backup cobrado só além da franquia gratuita (do tamanho do armazenamento provisionado, nos dois provedores); HA/Multi-AZ dobra instância e armazenamento (no SQL Server usa os preços publicados de cada modo). NoSQL: itens de até 1 KB, leitura eventual no DynamoDB. Containers e serverless: réplicas ativas o tempo todo, sem requisições do Container Apps nem armazenamento temporário. Integração: eventos de até 64 KB (EventBridge) e 25 KB (Kinesis). Logs: retenção de 31 dias incluída no Log Analytics. Franquias gratuitas mensais por conta/assinatura não são aplicadas. Não incluem dados processados de load balancer, recuperação de dados de camadas frias, snapshots, impostos nem descontos negociados.',
   },
 
   providers: {
@@ -644,6 +647,87 @@ export const CATALOG: Catalog = {
             },
             { key: 'callsM', label: 'Chamadas', unit: 'milhões/mês', type: 'number', sides: 'shared', default: 30 },
             { key: 'units', label: 'Unidades (Standard v2)', type: 'number', sides: 'shared', default: 1, max: 100 },
+          ],
+        },
+      ],
+    },
+
+    operations: {
+      id: 'operations',
+      kind: 'usage',
+      label: 'Rede, segurança e operação (NAT, VPN, firewall, DNS, segredos e logs)',
+      azure: { name: 'Azure Networking / Security / Monitor' },
+      aws: { name: 'AWS Networking / Security / CloudWatch' },
+      items: [
+        {
+          id: 'nat',
+          label: 'NAT gateway',
+          product: { azure: 'Azure NAT Gateway', aws: 'AWS NAT Gateway' },
+          fields: [
+            { key: 'count', label: 'Gateways', type: 'number', sides: 'shared', default: 2, max: 1000 },
+            { key: 'gb', label: 'Dados processados', unit: 'GB/mês', type: 'number', sides: 'shared', default: 1000 },
+          ],
+        },
+        {
+          id: 'vpn',
+          label: 'VPN site-to-site',
+          product: { azure: 'Azure VPN Gateway', aws: 'AWS Site-to-Site VPN' },
+          fields: [
+            {
+              key: 'sku',
+              label: 'Gateway',
+              type: 'option',
+              sides: 'both',
+              default: { azure: 'VpnGw1', aws: 'ipsec' },
+              options: {
+                azure: [
+                  { id: 'VpnGw1', name: 'VpnGw1 (650 Mbps)' },
+                  { id: 'VpnGw2', name: 'VpnGw2 (1 Gbps)' },
+                  { id: 'VpnGw3', name: 'VpnGw3 (1,25 Gbps)' },
+                ],
+                aws: [{ id: 'ipsec', name: 'Conexão VPN (2 túneis IPsec)' }],
+              },
+              map: { VpnGw1: 'ipsec', VpnGw2: 'ipsec', VpnGw3: 'ipsec', ipsec: 'VpnGw1' },
+            },
+            { key: 'connections', label: 'Conexões site-to-site', type: 'number', sides: 'shared', default: 2, max: 100 },
+          ],
+        },
+        {
+          id: 'firewall',
+          label: 'Firewall gerenciado',
+          product: { azure: 'Azure Firewall Standard', aws: 'AWS Network Firewall' },
+          fields: [
+            { key: 'count', label: 'Firewalls', type: 'number', sides: 'shared', default: 1, max: 100 },
+            // o Network Firewall cobra um endpoint por zona de disponibilidade; o Azure Firewall, a implantação
+            { key: 'zones', label: 'Zonas (endpoints na AWS)', type: 'number', sides: 'shared', default: 2, max: 6 },
+            { key: 'gb', label: 'Dados processados', unit: 'GB/mês', type: 'number', sides: 'shared', default: 2000 },
+          ],
+        },
+        {
+          id: 'dns',
+          label: 'DNS público',
+          product: { azure: 'Azure DNS', aws: 'Amazon Route 53' },
+          fields: [
+            { key: 'zones', label: 'Zonas hospedadas', type: 'number', sides: 'shared', default: 5, max: 100000 },
+            { key: 'queriesM', label: 'Consultas', unit: 'milhões/mês', type: 'number', sides: 'shared', default: 100 },
+          ],
+        },
+        {
+          id: 'secrets',
+          label: 'Segredos',
+          product: { azure: 'Azure Key Vault Standard', aws: 'AWS Secrets Manager' },
+          fields: [
+            { key: 'secrets', label: 'Segredos armazenados', type: 'number', sides: 'shared', default: 50, max: 1000000 },
+            { key: 'opsM', label: 'Operações', unit: 'milhões/mês', type: 'number', sides: 'shared', default: 1 },
+          ],
+        },
+        {
+          id: 'logs',
+          label: 'Logs',
+          product: { azure: 'Log Analytics (Analytics Logs)', aws: 'CloudWatch Logs (Standard)' },
+          fields: [
+            { key: 'gb', label: 'Ingestão', unit: 'GB/mês', type: 'number', sides: 'shared', default: 200 },
+            { key: 'retentionMonths', label: 'Retenção', unit: 'meses', type: 'number', sides: 'shared', default: 3, max: 144 },
           ],
         },
       ],

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import { ACR_INCLUDED_GB, APP_RUNNER_CONFIGS, AZURE_SQL_SKUS, CATALOG, FLEX_MEMORY_MB, NOSQL_UNITS } from '../catalog/catalog.data.js';
+import { ACR_INCLUDED_GB, APP_RUNNER_CONFIGS, AZURE_SQL_SKUS, CATALOG, FLEX_MEMORY_MB, NOSQL_UNITS, VPN_INCLUDED_S2S } from '../catalog/catalog.data.js';
 import {
   otherProvider,
   targetKey,
@@ -785,6 +785,93 @@ export class CalculatorService {
           const callKey = (p: Provider) => (p === 'azure' ? (tier(p) === 'standardv2' ? 'api.standardv2.calls' : 'api.consumption') : `api.${tier(p)}`);
           const calls = (p: Provider) => side(p, reg(p), callKey(p), callsM, name(p), `${fmt(callsM)} milhão(ões)`, '/milhão (média)');
           lines.push({ component: `Chamadas — ${label}`, source: calls(from), target: calls(to) });
+          break;
+        }
+        case 'nat': {
+          const count = num('count');
+          const gb = num('gb');
+          const hours = CATALOG.meta.hoursPerMonth;
+          const reg = (p: Provider) => (p === from ? sReg : tReg);
+          const gw = (p: Provider) => side(p, reg(p), 'nat.hour', count * hours, product(p), `${fmt(count)} × ${fmt(hours)} h`, '/h');
+          const data = (p: Provider) => side(p, reg(p), 'nat.gb', gb, product(p), `${fmt(gb)} GB`, '/GB processado');
+          lines.push({ component: `Gateways — ${label}`, source: gw(from), target: gw(to) });
+          lines.push({ component: `Dados processados — ${label}`, source: data(from), target: data(to) });
+          break;
+        }
+        case 'vpn': {
+          const connections = num('connections');
+          const hours = CATALOG.meta.hoursPerMonth;
+          const reg = (p: Provider) => (p === from ? sReg : tReg);
+          const sku = (p: Provider) => String(v[p === from ? 'sku' : 'tSku']);
+          const name = (p: Provider) => `${product(p)} ${opt('sku', p)?.name ?? sku(p)}`;
+          // Azure: gateway por hora + conexões além das 10 incluídas (VpnGw1–3); AWS: só conexão-hora (o VGW não é cobrado)
+          const gateway = (p: Provider): LineSide =>
+            p === 'azure'
+              ? side(p, reg(p), `vpn.${sku(p)}`, hours, name(p), `1 × ${fmt(hours)} h`, '/h')
+              : { desc: `${product(p)} · virtual private gateway sem custo`, qty: '—', unit: null, unitLabel: '', monthly: 0 };
+          lines.push({ component: `Gateway — ${label}`, source: gateway(from), target: gateway(to) });
+          const conn = (p: Provider) => {
+            if (p === 'azure') {
+              const billable = Math.max(0, connections - VPN_INCLUDED_S2S);
+              return side(p, reg(p), 'vpn.s2s', billable * hours, name(p), `${fmt(billable)} além das ${VPN_INCLUDED_S2S} incluídas × ${fmt(hours)} h`, '/conexão-hora');
+            }
+            return side(p, reg(p), 'vpn.connection', connections * hours, name(p), `${fmt(connections)} × ${fmt(hours)} h`, '/conexão-hora');
+          };
+          lines.push({ component: `Conexões — ${label}`, source: conn(from), target: conn(to) });
+          break;
+        }
+        case 'firewall': {
+          const count = num('count');
+          const zones = Math.max(1, num('zones'));
+          const gb = num('gb');
+          const hours = CATALOG.meta.hoursPerMonth;
+          const reg = (p: Provider) => (p === from ? sReg : tReg);
+          const deploy = (p: Provider) => {
+            const units = p === 'aws' ? count * zones : count;
+            const qty = p === 'aws' ? `${fmt(count)} × ${fmt(zones)} endpoints × ${fmt(hours)} h` : `${fmt(count)} × ${fmt(hours)} h`;
+            return side(p, reg(p), 'firewall.hour', units * hours, product(p), qty, p === 'aws' ? '/endpoint-hora' : '/h');
+          };
+          const data = (p: Provider) => side(p, reg(p), 'firewall.gb', gb, product(p), `${fmt(gb)} GB`, '/GB processado');
+          lines.push({ component: `Implantação — ${label}`, source: deploy(from), target: deploy(to) });
+          lines.push({ component: `Dados processados — ${label}`, source: data(from), target: data(to) });
+          break;
+        }
+        case 'dns': {
+          const zones = num('zones');
+          const queriesM = num('queriesM');
+          const reg = (p: Provider) => (p === from ? sReg : tReg);
+          const zone = (p: Provider) => side(p, reg(p), 'dns.zone', zones, product(p), `${fmt(zones)} zona(s)`, '/zona-mês (média)');
+          const queries = (p: Provider) => side(p, reg(p), 'dns.queries', queriesM, product(p), `${fmt(queriesM)} milhão(ões)`, '/milhão (média)');
+          lines.push({ component: `Zonas — ${label}`, source: zone(from), target: zone(to) });
+          lines.push({ component: `Consultas — ${label}`, source: queries(from), target: queries(to) });
+          break;
+        }
+        case 'secrets': {
+          const secrets = num('secrets');
+          const opsM = num('opsM');
+          const reg = (p: Provider) => (p === from ? sReg : tReg);
+          const stored = (p: Provider): LineSide =>
+            p === 'aws'
+              ? side(p, reg(p), 'secrets.secret', secrets, product(p), `${fmt(secrets)} segredo(s)`, '/segredo-mês')
+              : { desc: `${product(p)} · sem cobrança por segredo`, qty: `${fmt(secrets)} segredo(s)`, unit: null, unitLabel: '', monthly: 0 };
+          const ops = (p: Provider) => side(p, reg(p), 'secrets.ops', opsM, product(p), `${fmt(opsM)} milhão(ões)`, '/milhão');
+          lines.push({ component: `Segredos — ${label}`, source: stored(from), target: stored(to) });
+          lines.push({ component: `Operações — ${label}`, source: ops(from), target: ops(to) });
+          break;
+        }
+        case 'logs': {
+          const gb = num('gb');
+          const months = num('retentionMonths');
+          const reg = (p: Provider) => (p === from ? sReg : tReg);
+          const ingest = (p: Provider) => side(p, reg(p), 'logs.ingest', gb, product(p), `${fmt(gb)} GB`, '/GB ingerido');
+          // volume guardado em regime: ingestão mensal × meses de retenção; no Log Analytics o 1º mês (31 dias) é incluído
+          const storage = (p: Provider) => {
+            const billedMonths = p === 'azure' ? Math.max(0, months - 1) : months;
+            const stored = gb * billedMonths;
+            return side(p, reg(p), 'logs.retention', stored, product(p), `${fmt(gb)} GB × ${fmt(billedMonths)} mês(es)${p === 'azure' ? ' além dos 31 dias incluídos' : ''}`, '/GB-mês');
+          };
+          lines.push({ component: `Ingestão — ${label}`, source: ingest(from), target: ingest(to) });
+          lines.push({ component: `Retenção — ${label}`, source: storage(from), target: storage(to) });
           break;
         }
         case 'redis': {
