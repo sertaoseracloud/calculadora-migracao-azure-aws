@@ -1,4 +1,6 @@
 export type Provider = 'azure' | 'aws';
+export type ServiceId = 'kubernetes' | 'vm';
+export type OperatingSystem = 'linux' | 'windows';
 
 export interface RegionDef {
   id: string;
@@ -33,28 +35,31 @@ export interface DiskDef {
 export interface ProviderServiceDef {
   name: string;
   fullName: string;
-  tiers: TierDef[];
   instances: InstanceDef[];
   disks: DiskDef[];
-  /** Azure: número da faixa -> tamanho em GB */
-  diskSizes?: Record<number, number>;
-  loadBalancer: { name: string };
+  /** Somente Kubernetes: camadas do control plane e load balancer */
+  tiers?: TierDef[];
+  loadBalancer?: { name: string };
 }
 
 export interface ServiceDef {
-  id: string;
+  id: ServiceId;
   label: string;
   azure: ProviderServiceDef;
   aws: ProviderServiceDef;
-  /** Equivalência de camada do control plane (origem -> destino) */
-  tierMap: Record<string, string>;
+  /** Somente Kubernetes: equivalência de camada do control plane (origem -> destino) */
+  tierMap?: Record<string, string>;
+  /** Permite escolher Linux/Windows por grupo de VMs */
+  operatingSystems?: OperatingSystem[];
 }
 
 export interface Catalog {
   meta: { hoursPerMonth: number; note: string };
   providers: Record<Provider, { id: Provider; name: string; short: string }>;
   regions: Record<Provider, RegionDef[]>;
-  services: Record<string, ServiceDef>;
+  /** Azure: número da faixa de disco -> tamanho em GB */
+  azureDiskSizes: Record<number, number>;
+  services: Record<ServiceId, ServiceDef>;
 }
 
 export const otherProvider = (p: Provider): Provider => (p === 'azure' ? 'aws' : 'azure');

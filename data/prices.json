@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T12:33:11.927Z",
+  "generatedAt": "2026-12-02T12:37:21.898Z",
   "currency": "USD",
   "sources": {
     "azure": {
@@ -61,6 +61,23 @@
         "Standard_E16s_v5": 1.008,
         "Standard_F8s_v2": 0.338,
         "Standard_F16s_v2": 0.677
+      },
+      "instancesWindows": {
+        "Standard_D32s_v5": 3.008,
+        "Standard_B4ms": 0.182,
+        "Standard_D4s_v5": 0.376,
+        "Standard_B2s": 0.0496,
+        "Standard_D8s_v5": 0.752,
+        "Standard_D2s_v5": 0.188,
+        "Standard_D16s_v5": 1.504,
+        "Standard_E4s_v5": 0.436,
+        "Standard_F4s_v2": 0.354,
+        "Standard_E16s_v5": 1.744,
+        "Standard_F2s_v2": 0.177,
+        "Standard_E2s_v5": 0.218,
+        "Standard_E8s_v5": 0.872,
+        "Standard_F8s_v2": 0.708,
+        "Standard_F16s_v2": 1.416
       },
       "disks": {
         "premium_ssd": [
@@ -235,6 +252,23 @@
         "Standard_F8s_v2": 0.338,
         "Standard_F16s_v2": 0.677
       },
+      "instancesWindows": {
+        "Standard_D16s_v5": 1.504,
+        "Standard_D32s_v5": 3.008,
+        "Standard_D2s_v5": 0.188,
+        "Standard_D4s_v5": 0.376,
+        "Standard_D8s_v5": 0.752,
+        "Standard_B2s": 0.0496,
+        "Standard_B4ms": 0.182,
+        "Standard_F2s_v2": 0.163,
+        "Standard_F8s_v2": 0.651,
+        "Standard_E4s_v5": 0.436,
+        "Standard_E16s_v5": 1.744,
+        "Standard_F4s_v2": 0.326,
+        "Standard_E8s_v5": 0.872,
+        "Standard_E2s_v5": 0.218,
+        "Standard_F16s_v2": 1.302
+      },
       "disks": {
         "premium_ssd": [
           {
@@ -405,6 +439,23 @@
         "Standard_E8s_v5": 0.804,
         "Standard_E4s_v5": 0.402,
         "Standard_F16s_v2": 1.048
+      },
+      "instancesWindows": {
+        "Standard_D4s_v5": 0.49,
+        "Standard_B2s": 0.0752,
+        "Standard_D2s_v5": 0.245,
+        "Standard_D16s_v5": 1.96,
+        "Standard_D32s_v5": 3.92,
+        "Standard_D8s_v5": 0.98,
+        "Standard_B4ms": 0.285,
+        "Standard_F8s_v2": 0.892,
+        "Standard_E4s_v5": 0.586,
+        "Standard_E2s_v5": 0.293,
+        "Standard_F4s_v2": 0.446,
+        "Standard_E8s_v5": 1.172,
+        "Standard_E16s_v5": 2.344,
+        "Standard_F2s_v2": 0.223,
+        "Standard_F16s_v2": 1.784
       },
       "disks": {
         "premium_ssd": [
@@ -578,6 +629,23 @@
         "Standard_F4s_v2": 0.194,
         "Standard_E8s_v5": 0.608,
         "Standard_F16s_v2": 0.776
+      },
+      "instancesWindows": {
+        "Standard_D16s_v5": 1.656,
+        "Standard_D4s_v5": 0.414,
+        "Standard_D2s_v5": 0.207,
+        "Standard_B4ms": 0.208,
+        "Standard_D8s_v5": 0.828,
+        "Standard_B2s": 0.056,
+        "Standard_D32s_v5": 3.312,
+        "Standard_E16s_v5": 1.952,
+        "Standard_E4s_v5": 0.488,
+        "Standard_E2s_v5": 0.244,
+        "Standard_F2s_v2": 0.185,
+        "Standard_F4s_v2": 0.37,
+        "Standard_E8s_v5": 0.976,
+        "Standard_F8s_v2": 0.74,
+        "Standard_F16s_v2": 1.481
       },
       "disks": {
         "premium_ssd": [
@@ -753,6 +821,23 @@
         "r6i.2xlarge": 0.504,
         "m6g.xlarge": 0.154
       },
+      "instancesWindows": {
+        "c6i.4xlarge": 1.416,
+        "c6i.xlarge": 0.354,
+        "r6i.large": 0.218,
+        "r6i.xlarge": 0.436,
+        "r6i.2xlarge": 0.872,
+        "c6i.2xlarge": 0.708,
+        "t3.medium": 0.06,
+        "m6i.2xlarge": 0.752,
+        "m6i.4xlarge": 1.504,
+        "m6i.large": 0.188,
+        "r6i.4xlarge": 1.744,
+        "m6i.8xlarge": 3.008,
+        "m6i.xlarge": 0.376,
+        "c6i.large": 0.177,
+        "t3.xlarge": 0.24
+      },
       "disks": {
         "gp2": 0.1,
         "gp3": 0.08
@@ -782,6 +867,23 @@
         "m6i.2xlarge": 0.384,
         "m6g.xlarge": 0.154,
         "t3.medium": 0.0416
+      },
+      "instancesWindows": {
+        "m6i.4xlarge": 1.504,
+        "c6i.4xlarge": 1.416,
+        "m6i.xlarge": 0.376,
+        "t3.medium": 0.06,
+        "r6i.2xlarge": 0.872,
+        "r6i.large": 0.218,
+        "c6i.xlarge": 0.354,
+        "m6i.8xlarge": 3.008,
+        "c6i.2xlarge": 0.708,
+        "t3.xlarge": 0.24,
+        "m6i.2xlarge": 0.752,
+        "c6i.large": 0.177,
+        "m6i.large": 0.188,
+        "r6i.xlarge": 0.436,
+        "r6i.4xlarge": 1.744
       },
       "disks": {
         "gp3": 0.08,
@@ -813,6 +915,23 @@
         "m6i.2xlarge": 0.612,
         "c6i.2xlarge": 0.524
       },
+      "instancesWindows": {
+        "m6i.large": 0.245,
+        "c6i.2xlarge": 0.892,
+        "c6i.4xlarge": 1.784,
+        "t3.xlarge": 0.3424,
+        "m6i.4xlarge": 1.96,
+        "r6i.4xlarge": 2.344,
+        "c6i.large": 0.223,
+        "r6i.xlarge": 0.586,
+        "t3.medium": 0.0856,
+        "m6i.xlarge": 0.49,
+        "m6i.8xlarge": 3.92,
+        "c6i.xlarge": 0.446,
+        "r6i.2xlarge": 1.172,
+        "r6i.large": 0.293,
+        "m6i.2xlarge": 0.98
+      },
       "disks": {
         "gp3": 0.152,
         "gp2": 0.19
@@ -842,6 +961,23 @@
         "r6i.xlarge": 0.282,
         "m6g.xlarge": 0.172,
         "m6i.2xlarge": 0.428
+      },
+      "instancesWindows": {
+        "m6i.2xlarge": 0.796,
+        "m6i.4xlarge": 1.592,
+        "r6i.4xlarge": 1.864,
+        "m6i.large": 0.199,
+        "t3.xlarge": 0.256,
+        "r6i.large": 0.233,
+        "m6i.8xlarge": 3.184,
+        "r6i.2xlarge": 0.932,
+        "r6i.xlarge": 0.466,
+        "c6i.4xlarge": 1.4656,
+        "t3.medium": 0.064,
+        "c6i.xlarge": 0.3664,
+        "c6i.large": 0.1832,
+        "c6i.2xlarge": 0.7328,
+        "m6i.xlarge": 0.398
       },
       "disks": {
         "gp2": 0.11,

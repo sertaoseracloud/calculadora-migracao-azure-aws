@@ -1,7 +1,7 @@
 # Calculadora de Migração Azure ⇄ AWS (NestJS)
 
 Calculadora para estimar custos mensais ao migrar recursos entre **Azure** e **AWS** (nos dois sentidos).
-MVP: **Kubernetes gerenciado — AKS ⇄ EKS**. Backend em **NestJS 12**; o frontend é estático e servido pelo próprio Nest.
+Serviços: **Kubernetes gerenciado (AKS ⇄ EKS)** e **máquinas virtuais (Azure VM ⇄ Amazon EC2)**. Backend em **NestJS 12**; o frontend é estático e servido pelo próprio Nest.
 
 ## Como rodar
 
@@ -26,7 +26,8 @@ Abra http://localhost:3000. Durante o desenvolvimento use `npm run start:dev` (c
 - Direção da migração: Azure → AWS ou AWS → Azure (o botão inverte e espelha a configuração).
 - **Recurso equivalente**: região par, camada do control plane e instância de cada node pool são sugeridas
   (mesma arquitetura, ≥ vCPU, ≥ memória, mesma família; desempate pelo menor preço) e podem ser trocadas manualmente.
-- Componentes: control plane, nós (por node pool), disco de SO e load balancer.
+- Kubernetes: control plane, nós (por node pool), disco de SO e load balancer.
+- Máquinas virtuais: grupos de VMs com sistema operacional (Linux ou Windows com licença incluída) e disco de SO.
 - Desconto de compute (%) por lado para simular Reserved Instances / Savings Plans.
 - Moeda USD ou BRL (câmbio configurável).
 - **Relatório** salvo no servidor (`data/reports.json`) com totais mensais e anuais; exportação **CSV** (Excel pt-BR),
@@ -59,7 +60,8 @@ O que é coletado:
 
 - **AKS**: `Standard Uptime SLA` (Standard), `Standard Long Term Support` (Premium); Free = 0.
 - **EKS**: `AmazonEKS-Hours:perCluster`; Extended support = perCluster + `extendedSupport` (cobrado adicionalmente).
-- **VMs/EC2**: Linux, sob demanda, tenancy compartilhada (exclui Windows, Spot, Low Priority, Local Zones).
+- **VMs/EC2**: sob demanda, Linux e Windows (licença incluída), tenancy compartilhada (exclui Spot, Low Priority,
+  BYOL, SQL pré-instalado e Local Zones). Instâncias ARM não têm preço de Windows.
 - **Discos**: Azure por faixa (P/E, LRS — menor faixa ≥ tamanho); AWS gp3/gp2 por GB-mês (exclui multi-AZ).
 - **Load balancer**: Azure Standard LB (regras incluídas); AWS NLB (por hora).
 
@@ -85,9 +87,9 @@ Não incluídos: tráfego de saída, dados processados/LCU, regras extras de LB,
 | GET | `/api/prices/status` | Data da coleta, avisos, próxima execução do cron |
 | POST | `/api/prices/refresh` | Dispara a coleta (202) |
 | POST | `/api/calculator/calculate` | Comparativo mensal de um recurso |
-| GET | `/api/calculator/default?from=azure` | Configuração inicial |
+| GET | `/api/calculator/default?from=azure&service=vm` | Configuração inicial (`kubernetes` ou `vm`) |
 | POST | `/api/calculator/swap` | Inverte origem ⇄ destino |
-| GET | `/api/calculator/suggest?from=&instance=&targetRegion=` | Instância equivalente |
+| GET | `/api/calculator/suggest?service=&from=&instance=&targetRegion=&os=` | Instância equivalente |
 | GET/POST | `/api/reports/resources` | Lista / adiciona recurso ao relatório |
 | PUT/DELETE | `/api/reports/resources/:id` | Edita / remove |
 | POST | `/api/reports/resources/:id/duplicate` | Duplica |
