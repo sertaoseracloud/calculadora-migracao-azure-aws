@@ -1,4 +1,4 @@
-import { PRICES_FIXTURE, sampleNetworkResource, sampleResource, sampleUsageResource, sampleVmResource } from '../../test/fixtures.js';
+import { PRICES_FIXTURE, sampleDatabaseResource, sampleNetworkResource, sampleResource, sampleUsageResource, sampleVmResource } from '../../test/fixtures.js';
 import { PriceStore } from '../pricing/price-store.service.js';
 import { CalculatorService } from './calculator.service.js';
 import type { K8sResource, UsageResource, VmResource } from './resource.schema.js';
@@ -176,6 +176,39 @@ describe('CalculatorService', () => {
       const swapped = calc.swapDirection(sampleNetworkResource()) as UsageResource;
       expect(swapped.from).toBe('aws');
       expect(swapped.items[0].values).toMatchObject({ units: 3, tUnits: 2 });
+    });
+  });
+
+  describe('bancos de dados', () => {
+    it('calcula instância, armazenamento e backup com HA em dobro, e Redis por nó', () => {
+      const res = calc.calculate(sampleDatabaseResource());
+      const by = Object.fromEntries(res.lines.map((l) => [l.component, l]));
+      expect(by['Instância — app'].source.monthly).toBe(519.76); // 0.356 × 730 × 2 (HA)
+      expect(by['Instância — app'].target.monthly).toBe(519.76); // Multi-AZ
+      expect(by['Instância — app'].target.desc).toContain('Multi-AZ');
+      expect(by['Armazenamento — app'].source.monthly).toBe(23); // 100 GB × 2 × 0.115
+      expect(by['Backup — app'].target.monthly).toBe(4.75); // 50 GB × 0.095
+      expect(by['Cache — sessoes'].source.monthly).toBe(328.5); // 0.45 × 730 (primário + réplica)
+      expect(by['Cache — sessoes'].target.monthly).toBe(217.54); // 0.149 × 730 × 2 nós
+      expect(res.sourceTotal).toBe(876.01);
+      expect(res.targetTotal).toBe(765.05);
+      expect(res.missing).toEqual([]);
+    });
+
+    it('sem HA cobra uma instância e omite backup zerado', () => {
+      const r = sampleDatabaseResource();
+      Object.assign(r.items[0].values, { ha: 'none', tHa: 'single', backupGb: 0 });
+      const res = calc.calculate(r);
+      expect(res.lines.find((l) => l.component === 'Instância — app')!.source.monthly).toBe(259.88);
+      expect(res.lines.some((l) => l.component.startsWith('Backup'))).toBe(false);
+    });
+
+    it('sinaliza SKU sem preço e cria item com o equivalente', () => {
+      const r = sampleDatabaseResource();
+      r.items[0].kind = 'mysql';
+      expect(calc.calculate(r).missing).toContain('Azure mysql.instance.D4ds_v5');
+      expect(calc.defaultUsageItem('database', 'postgresql', 'aws').values).toMatchObject({ sku: 'db.m6i.xlarge', tSku: 'D4ds_v5', ha: 'single', tHa: 'none' });
+      expect(calc.defaultUsageItem('database', 'redis', 'azure').values).toMatchObject({ sku: 'C3', tSku: 'cache.m6g.large' });
     });
   });
 });

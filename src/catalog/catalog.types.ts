@@ -1,6 +1,7 @@
 export type Provider = 'azure' | 'aws';
 export type ComputeServiceId = 'kubernetes' | 'vm';
-export type UsageServiceId = 'disk' | 'storage' | 'network';
+export const USAGE_SERVICES = ['disk', 'storage', 'network', 'database'] as const;
+export type UsageServiceId = (typeof USAGE_SERVICES)[number];
 export type ServiceId = ComputeServiceId | UsageServiceId;
 export type OperatingSystem = 'linux' | 'windows';
 
@@ -78,6 +79,16 @@ export interface UsageFieldDef {
   options?: Record<Provider, OptionDef[]>;
   /** equivalência de opção entre provedores (ids são únicos entre os dois) */
   map?: Record<string, string>;
+}
+
+/** SKU de banco de dados ou cache com a especificação usada na coleta de preço e na equivalência. */
+export interface DbSkuDef extends OptionDef {
+  vcpu: number;
+  mem: number;
+  /** Azure: série na Retail Prices API (B = Burstable, D = General Purpose Ddsv5, E = Memory Optimized Edsv5) */
+  family?: 'B' | 'D' | 'E';
+  /** SKU equivalente no outro provedor */
+  map: string;
 }
 
 export interface UsageItemDef {

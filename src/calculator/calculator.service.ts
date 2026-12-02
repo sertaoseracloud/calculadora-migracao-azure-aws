@@ -508,6 +508,65 @@ export class CalculatorService {
           lines.push({ component: `Saída de dados — ${label}`, source: out(from, sReg), target: out(to, tReg) });
           break;
         }
+        case 'postgresql':
+        case 'mysql': {
+          const count = num('count');
+          const gb = num('storageGb');
+          const hours = CATALOG.meta.hoursPerMonth;
+          const reg = (p: Provider) => (p === from ? sReg : tReg);
+          const val = (key: string, p: Provider) => String(v[p === from ? key : targetKey(key)]);
+          // HA (Azure) / Multi-AZ (AWS) mantém uma instância standby igual: instância e armazenamento em dobro
+          const ha = (p: Provider) => (['zone', 'multi'].includes(val('ha', p)) ? 2 : 1);
+          const haLabel = (p: Provider) => (ha(p) > 1 ? ` · ${opt('ha', p)?.name}` : '');
+          const instance = (p: Provider) =>
+            side(
+              p,
+              reg(p),
+              `${item.kind}.instance.${val('sku', p)}`,
+              count * hours * ha(p),
+              `${opt('sku', p)?.name ?? val('sku', p)}${haLabel(p)}`,
+              `${fmt(count)} × ${fmt(hours)} h${ha(p) > 1 ? ' × 2' : ''}`,
+              '/h',
+            );
+          lines.push({ component: `Instância — ${label}`, source: instance(from), target: instance(to) });
+          const storage = (p: Provider) =>
+            side(
+              p,
+              reg(p),
+              `${item.kind}.storage`,
+              gb * count * ha(p),
+              `${product(p)} · ${p === 'aws' ? 'gp3' : 'SSD'}`,
+              `${fmt(count)} × ${fmt(gb)} GB${ha(p) > 1 ? ' × 2' : ''}`,
+              '/GB-mês',
+            );
+          lines.push({ component: `Armazenamento — ${label}`, source: storage(from), target: storage(to) });
+          const backupGb = num('backupGb');
+          if (backupGb > 0) {
+            const backup = (p: Provider) =>
+              side(p, reg(p), `${item.kind}.backup`, backupGb, `Backup além da franquia`, `${fmt(backupGb)} GB`, '/GB-mês');
+            lines.push({ component: `Backup — ${label}`, source: backup(from), target: backup(to) });
+          }
+          break;
+        }
+        case 'redis': {
+          const count = num('count');
+          const hours = CATALOG.meta.hoursPerMonth;
+          // Azure cobra o cache (primário + réplica); a AWS cobra por nó, então são 2 nós por cache
+          const cache = (p: Provider, region: string, sku: string) => {
+            const nodes = p === 'aws' ? 2 : 1;
+            return side(
+              p,
+              region,
+              `redis.${sku}`,
+              count * nodes * hours,
+              `${product(p)} ${opt('sku', p)?.name ?? sku}`,
+              p === 'aws' ? `${fmt(count)} × 2 nós × ${fmt(hours)} h` : `${fmt(count)} × ${fmt(hours)} h`,
+              p === 'aws' ? '/h por nó' : '/h por cache',
+            );
+          };
+          lines.push({ component: `Cache — ${label}`, source: cache(from, sReg, String(v.sku)), target: cache(to, tReg, String(v.tSku)) });
+          break;
+        }
       }
     });
 

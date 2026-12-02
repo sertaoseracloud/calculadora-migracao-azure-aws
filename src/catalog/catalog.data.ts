@@ -1,4 +1,4 @@
-import type { Catalog, DiskDef, InstanceDef, OptionDef } from './catalog.types.js';
+import type { Catalog, DbSkuDef, DiskDef, InstanceDef, OptionDef, UsageFieldDef } from './catalog.types.js';
 
 /**
  * Especificações e equivalências (SEM preços — eles vêm das APIs oficiais, ver PricingModule).
@@ -59,11 +59,105 @@ const AWS_DISKS: DiskDef[] = [
 const asOptions = (disks: DiskDef[]): OptionDef[] => disks.map((d) => ({ id: d.id, name: d.name }));
 const DISK_MAP = Object.fromEntries([...AZURE_DISKS, ...AWS_DISKS].map((d) => [d.id, d.map]));
 
+// Bancos gerenciados (PostgreSQL / MySQL): Flexible Server ⇄ RDS, mesma vCPU e memória.
+// Azure B* têm preço por instância; D/E por vCore (multiplicado por vcpu na coleta).
+export const AZURE_DB_SKUS: DbSkuDef[] = [
+  { id: 'B1ms', name: 'Burstable B1ms (1 vCore, 2 GB)', vcpu: 1, mem: 2, family: 'B', map: 'db.t3.small' },
+  { id: 'B2s', name: 'Burstable B2s (2 vCores, 4 GB)', vcpu: 2, mem: 4, family: 'B', map: 'db.t3.medium' },
+  { id: 'B2ms', name: 'Burstable B2ms (2 vCores, 8 GB)', vcpu: 2, mem: 8, family: 'B', map: 'db.t3.large' },
+  { id: 'D2ds_v5', name: 'General Purpose D2ds_v5 (2 vCores, 8 GB)', vcpu: 2, mem: 8, family: 'D', map: 'db.m6i.large' },
+  { id: 'D4ds_v5', name: 'General Purpose D4ds_v5 (4 vCores, 16 GB)', vcpu: 4, mem: 16, family: 'D', map: 'db.m6i.xlarge' },
+  { id: 'D8ds_v5', name: 'General Purpose D8ds_v5 (8 vCores, 32 GB)', vcpu: 8, mem: 32, family: 'D', map: 'db.m6i.2xlarge' },
+  { id: 'D16ds_v5', name: 'General Purpose D16ds_v5 (16 vCores, 64 GB)', vcpu: 16, mem: 64, family: 'D', map: 'db.m6i.4xlarge' },
+  { id: 'E2ds_v5', name: 'Memory Optimized E2ds_v5 (2 vCores, 16 GB)', vcpu: 2, mem: 16, family: 'E', map: 'db.r6i.large' },
+  { id: 'E4ds_v5', name: 'Memory Optimized E4ds_v5 (4 vCores, 32 GB)', vcpu: 4, mem: 32, family: 'E', map: 'db.r6i.xlarge' },
+  { id: 'E8ds_v5', name: 'Memory Optimized E8ds_v5 (8 vCores, 64 GB)', vcpu: 8, mem: 64, family: 'E', map: 'db.r6i.2xlarge' },
+  { id: 'E16ds_v5', name: 'Memory Optimized E16ds_v5 (16 vCores, 128 GB)', vcpu: 16, mem: 128, family: 'E', map: 'db.r6i.4xlarge' },
+];
+
+export const AWS_DB_SKUS: DbSkuDef[] = [
+  { id: 'db.t3.small', name: 'db.t3.small (2 vCPU, 2 GB)', vcpu: 2, mem: 2, map: 'B1ms' },
+  { id: 'db.t3.medium', name: 'db.t3.medium (2 vCPU, 4 GB)', vcpu: 2, mem: 4, map: 'B2s' },
+  { id: 'db.t3.large', name: 'db.t3.large (2 vCPU, 8 GB)', vcpu: 2, mem: 8, map: 'B2ms' },
+  { id: 'db.m6i.large', name: 'db.m6i.large (2 vCPU, 8 GB)', vcpu: 2, mem: 8, map: 'D2ds_v5' },
+  { id: 'db.m6i.xlarge', name: 'db.m6i.xlarge (4 vCPU, 16 GB)', vcpu: 4, mem: 16, map: 'D4ds_v5' },
+  { id: 'db.m6i.2xlarge', name: 'db.m6i.2xlarge (8 vCPU, 32 GB)', vcpu: 8, mem: 32, map: 'D8ds_v5' },
+  { id: 'db.m6i.4xlarge', name: 'db.m6i.4xlarge (16 vCPU, 64 GB)', vcpu: 16, mem: 64, map: 'D16ds_v5' },
+  { id: 'db.r6i.large', name: 'db.r6i.large (2 vCPU, 16 GB)', vcpu: 2, mem: 16, map: 'E2ds_v5' },
+  { id: 'db.r6i.xlarge', name: 'db.r6i.xlarge (4 vCPU, 32 GB)', vcpu: 4, mem: 32, map: 'E4ds_v5' },
+  { id: 'db.r6i.2xlarge', name: 'db.r6i.2xlarge (8 vCPU, 64 GB)', vcpu: 8, mem: 64, map: 'E8ds_v5' },
+  { id: 'db.r6i.4xlarge', name: 'db.r6i.4xlarge (16 vCPU, 128 GB)', vcpu: 16, mem: 128, map: 'E16ds_v5' },
+];
+
+// Cache: Azure Cache for Redis Standard/Premium (preço por cache, já com a réplica) ⇄ ElastiCache Redis (por nó).
+// Equivalência pela memória: o menor nó AWS com memória ≥ à do cache Azure.
+export const AZURE_REDIS_SKUS: DbSkuDef[] = [
+  { id: 'C0', name: 'Standard C0 (250 MB)', vcpu: 0, mem: 0.25, map: 'cache.t4g.micro' },
+  { id: 'C1', name: 'Standard C1 (1 GB)', vcpu: 0, mem: 1, map: 'cache.t4g.small' },
+  { id: 'C2', name: 'Standard C2 (2,5 GB)', vcpu: 0, mem: 2.5, map: 'cache.t4g.medium' },
+  { id: 'C3', name: 'Standard C3 (6 GB)', vcpu: 0, mem: 6, map: 'cache.m6g.large' },
+  { id: 'C4', name: 'Standard C4 (13 GB)', vcpu: 0, mem: 13, map: 'cache.r6g.large' },
+  { id: 'C5', name: 'Standard C5 (26 GB)', vcpu: 0, mem: 26, map: 'cache.r6g.xlarge' },
+  { id: 'C6', name: 'Standard C6 (53 GB)', vcpu: 0, mem: 53, map: 'cache.r6g.4xlarge' },
+  { id: 'P1', name: 'Premium P1 (6 GB)', vcpu: 0, mem: 6, map: 'cache.m6g.large' },
+  { id: 'P2', name: 'Premium P2 (13 GB)', vcpu: 0, mem: 13, map: 'cache.r6g.large' },
+  { id: 'P3', name: 'Premium P3 (26 GB)', vcpu: 0, mem: 26, map: 'cache.r6g.xlarge' },
+  { id: 'P4', name: 'Premium P4 (53 GB)', vcpu: 0, mem: 53, map: 'cache.r6g.4xlarge' },
+];
+
+export const AWS_REDIS_SKUS: DbSkuDef[] = [
+  { id: 'cache.t4g.micro', name: 'cache.t4g.micro (0,5 GB)', vcpu: 2, mem: 0.5, map: 'C0' },
+  { id: 'cache.t4g.small', name: 'cache.t4g.small (1,37 GB)', vcpu: 2, mem: 1.37, map: 'C1' },
+  { id: 'cache.t4g.medium', name: 'cache.t4g.medium (3,09 GB)', vcpu: 2, mem: 3.09, map: 'C2' },
+  { id: 'cache.m6g.large', name: 'cache.m6g.large (6,38 GB)', vcpu: 2, mem: 6.38, map: 'C3' },
+  { id: 'cache.r6g.large', name: 'cache.r6g.large (13,07 GB)', vcpu: 2, mem: 13.07, map: 'C4' },
+  { id: 'cache.r6g.xlarge', name: 'cache.r6g.xlarge (26,32 GB)', vcpu: 4, mem: 26.32, map: 'C5' },
+  { id: 'cache.r6g.2xlarge', name: 'cache.r6g.2xlarge (52,82 GB)', vcpu: 8, mem: 52.82, map: 'C6' },
+  { id: 'cache.r6g.4xlarge', name: 'cache.r6g.4xlarge (105,81 GB)', vcpu: 16, mem: 105.81, map: 'C6' },
+];
+
+const skuMap = (...lists: DbSkuDef[][]) => Object.fromEntries(lists.flat().map((s) => [s.id, s.map]));
+const skuOptions = (skus: DbSkuDef[]): OptionDef[] => skus.map(({ id, name }) => ({ id, name }));
+
+/** Campos de um banco relacional (iguais para PostgreSQL e MySQL). */
+const dbFields = (): UsageFieldDef[] => [
+  {
+    key: 'sku',
+    label: 'Instância',
+    type: 'option',
+    sides: 'both',
+    default: { azure: 'D4ds_v5', aws: 'db.m6i.xlarge' },
+    options: { azure: skuOptions(AZURE_DB_SKUS), aws: skuOptions(AWS_DB_SKUS) },
+    map: skuMap(AZURE_DB_SKUS, AWS_DB_SKUS),
+  },
+  {
+    key: 'ha',
+    label: 'Alta disponibilidade',
+    type: 'option',
+    sides: 'both',
+    default: { azure: 'none', aws: 'single' },
+    options: {
+      azure: [
+        { id: 'none', name: 'Sem HA' },
+        { id: 'zone', name: 'HA com redundância de zona' },
+      ],
+      aws: [
+        { id: 'single', name: 'Single-AZ' },
+        { id: 'multi', name: 'Multi-AZ (uma instância standby)' },
+      ],
+    },
+    map: { none: 'single', zone: 'multi', single: 'none', multi: 'zone' },
+  },
+  { key: 'count', label: 'Servidores', type: 'number', sides: 'shared', default: 1, max: 1000 },
+  { key: 'storageGb', label: 'Armazenamento', unit: 'GB', type: 'number', sides: 'shared', default: 128, max: 65536 },
+  { key: 'backupGb', label: 'Backup além da franquia', unit: 'GB', type: 'number', sides: 'shared', default: 0 },
+];
+
 export const CATALOG: Catalog = {
   meta: {
     hoursPerMonth: 730,
     note:
-      'Preços de lista sob demanda, obtidos das APIs oficiais da Azure e da AWS. A saída de dados só entra quando informada no serviço Rede (a franquia de 100 GB/mês da AWS é por conta e não consta da API de preços). Não incluem dados processados de load balancer, recuperação de dados de camadas frias, snapshots, impostos nem descontos negociados.',
+      'Preços de lista sob demanda, obtidos das APIs oficiais da Azure e da AWS. A saída de dados só entra quando informada no serviço Rede (a franquia de 100 GB/mês da AWS é por conta e não consta da API de preços). Bancos: backup cobrado só além da franquia gratuita (do tamanho do armazenamento provisionado, nos dois provedores); HA/Multi-AZ dobra instância e armazenamento. Não incluem dados processados de load balancer, recuperação de dados de camadas frias, snapshots, impostos nem descontos negociados.',
   },
 
   providers: {
@@ -245,6 +339,46 @@ export const CATALOG: Catalog = {
           label: 'Saída de dados para a internet',
           product: { azure: 'Bandwidth (rede Microsoft)', aws: 'Data Transfer Out' },
           fields: [{ key: 'gb', label: 'Volume', unit: 'GB/mês', type: 'number', sides: 'shared', default: 1000 }],
+        },
+      ],
+    },
+
+    database: {
+      id: 'database',
+      kind: 'usage',
+      label: 'Bancos de dados (PostgreSQL, MySQL e Redis)',
+      azure: { name: 'Azure Database' },
+      aws: { name: 'RDS / ElastiCache' },
+      items: [
+        {
+          id: 'postgresql',
+          label: 'PostgreSQL',
+          product: { azure: 'Azure Database for PostgreSQL Flexible Server', aws: 'RDS for PostgreSQL' },
+          fields: dbFields(),
+        },
+        {
+          id: 'mysql',
+          label: 'MySQL',
+          product: { azure: 'Azure Database for MySQL Flexible Server', aws: 'RDS for MySQL' },
+          fields: dbFields(),
+        },
+        {
+          id: 'redis',
+          label: 'Cache Redis',
+          product: { azure: 'Azure Cache for Redis', aws: 'ElastiCache for Redis' },
+          fields: [
+            {
+              key: 'sku',
+              label: 'Tamanho',
+              type: 'option',
+              sides: 'both',
+              default: { azure: 'C3', aws: 'cache.m6g.large' },
+              options: { azure: skuOptions(AZURE_REDIS_SKUS), aws: skuOptions(AWS_REDIS_SKUS) },
+              map: skuMap(AZURE_REDIS_SKUS, AWS_REDIS_SKUS),
+            },
+            // Azure Standard/Premium já inclui a réplica; na AWS cada cache vira 2 nós (primário + réplica)
+            { key: 'count', label: 'Caches (primário + réplica)', type: 'number', sides: 'shared', default: 1, max: 1000 },
+          ],
         },
       ],
     },

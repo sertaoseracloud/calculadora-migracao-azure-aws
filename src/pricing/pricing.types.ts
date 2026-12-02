@@ -1,3 +1,6 @@
+import { AWS_DB_SKUS, AWS_REDIS_SKUS, AZURE_DB_SKUS, AZURE_REDIS_SKUS } from '../catalog/catalog.data.js';
+import type { DbSkuDef, Provider } from '../catalog/catalog.types.js';
+
 export interface DiskTierPrice {
   tier: string;
   sizeGb: number;
@@ -27,11 +30,23 @@ export interface PriceTier {
   price: number;
 }
 
+/** Bancos: `{engine}.instance.{sku}` (hora, sem HA), `{engine}.storage` e `{engine}.backup` (GB-mês); cache: `redis.{sku}`. */
+function dbKeys(db: DbSkuDef[], redis: DbSkuDef[]): Record<string, string> {
+  const keys: Record<string, string> = {};
+  for (const engine of ['postgresql', 'mysql']) {
+    for (const s of db) keys[`${engine}.instance.${s.id}`] = 'hora';
+    keys[`${engine}.storage`] = 'GB-mês';
+    keys[`${engine}.backup`] = 'GB-mês';
+  }
+  for (const s of redis) keys[`redis.${s.id}`] = 'hora';
+  return keys;
+}
+
 /**
  * Chaves de preço dos serviços de uso, com a unidade normalizada.
  * Requisições ficam sempre em USD por 10 mil operações (convenção da Azure).
  */
-export const USAGE_PRICE_KEYS = {
+export const USAGE_PRICE_KEYS: Record<Provider, Record<string, string>> = {
   azure: {
     'objects.hot.storage': 'GB-mês',
     'objects.hot.write': '10 mil operações',
@@ -47,6 +62,7 @@ export const USAGE_PRICE_KEYS = {
     'appGateway.fixed': 'hora',
     'appGateway.unit': 'unidade-hora',
     egress: 'GB',
+    ...dbKeys(AZURE_DB_SKUS, AZURE_REDIS_SKUS),
   },
   aws: {
     'objects.standard.storage': 'GB-mês',
@@ -63,8 +79,9 @@ export const USAGE_PRICE_KEYS = {
     'appGateway.fixed': 'hora',
     'appGateway.unit': 'unidade-hora',
     egress: 'GB',
+    ...dbKeys(AWS_DB_SKUS, AWS_REDIS_SKUS),
   },
-} as const;
+};
 
 export interface PriceData {
   generatedAt: string;

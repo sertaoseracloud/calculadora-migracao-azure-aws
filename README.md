@@ -2,7 +2,8 @@
 
 Calculadora para estimar custos mensais ao migrar recursos entre **Azure** e **AWS** (nos dois sentidos).
 Serviços: **Kubernetes (AKS ⇄ EKS)**, **máquinas virtuais (Azure VM ⇄ EC2)**, **discos (Managed Disks ⇄ EBS)**,
-**armazenamento (Blob ⇄ S3, Files ⇄ EFS)** e **rede (Application Gateway ⇄ ALB, saída de dados)**. Backend em **NestJS 12**; o frontend é estático e servido pelo próprio Nest.
+**armazenamento (Blob ⇄ S3, Files ⇄ EFS)**, **rede (Application Gateway ⇄ ALB, saída de dados)** e
+**bancos de dados (PostgreSQL/MySQL Flexible Server ⇄ RDS, Azure Cache for Redis ⇄ ElastiCache)**. Backend em **NestJS 12**; o frontend é estático e servido pelo próprio Nest.
 
 ## Como rodar
 
@@ -29,6 +30,8 @@ Abra http://localhost:3000. Durante o desenvolvimento use `npm run start:dev` (c
   (mesma arquitetura, ≥ vCPU, ≥ memória, mesma família; desempate pelo menor preço) e podem ser trocadas manualmente.
 - Kubernetes: control plane, nós (por node pool), disco de SO e load balancer.
 - Máquinas virtuais: grupos de VMs com sistema operacional (Linux ou Windows com licença incluída) e disco de SO.
+- Bancos de dados: instância equivalente (mesma vCPU e memória), alta disponibilidade (HA ⇄ Multi-AZ),
+  armazenamento e backup além da franquia; cache Redis pelo tamanho de memória.
 - Discos, armazenamento e rede: itens de uso (tipo de disco, camada de armazenamento, GB, milhões de operações,
   unidades de capacidade, GB de saída) com a opção equivalente sugerida no destino e cálculo por faixa de volume.
 - Desconto de compute (%) por lado para simular Reserved Instances / Savings Plans.
@@ -71,6 +74,11 @@ O que é coletado:
   escritas e leituras); Azure Files Hot/Cool ⇄ EFS Standard/IA.
 - **Rede**: Application Gateway Standard v2 (fixo + capacity unit) ⇄ ALB (hora + LCU); saída para a internet pelo
   roteamento padrão da Azure ⇄ Data Transfer Out da AWS, por faixa de volume.
+- **Bancos de dados**: PostgreSQL e MySQL Flexible Server (Burstable B*, General Purpose Ddsv5 e Memory Optimized
+  Edsv5; preço por instância ou por vCore × vCores), armazenamento SSD e backup LRS ⇄ RDS Single-AZ, gp3 e backup
+  além da franquia. HA com redundância de zona e Multi-AZ mantêm uma standby igual, então dobram instância e
+  armazenamento. Azure Cache for Redis Standard/Premium (preço do cache, já com a réplica) ⇄ ElastiCache Redis
+  (2 nós por cache: primário + réplica).
 
 Não incluídos: dados processados do LB do Kubernetes, recuperação de dados de camadas frias, snapshots, impostos e
 descontos negociados. A franquia de 100 GB/mês de saída da AWS é por conta e não aparece na API de preços, então
@@ -96,7 +104,7 @@ não é aplicada.
 | GET | `/api/prices/status` | Data da coleta, avisos, próxima execução do cron |
 | POST | `/api/prices/refresh` | Dispara a coleta (202) |
 | POST | `/api/calculator/calculate` | Comparativo mensal de um recurso |
-| GET | `/api/calculator/default?from=azure&service=vm` | Configuração inicial (`kubernetes`, `vm`, `disk`, `storage`, `network`) |
+| GET | `/api/calculator/default?from=azure&service=vm` | Configuração inicial (`kubernetes`, `vm`, `disk`, `storage`, `network`, `database`) |
 | POST | `/api/calculator/swap` | Inverte origem ⇄ destino |
 | GET | `/api/calculator/suggest?service=&from=&instance=&targetRegion=&os=` | Instância equivalente |
 | GET | `/api/calculator/item?service=storage&kind=files&from=azure` | Item de uso com valores padrão |
