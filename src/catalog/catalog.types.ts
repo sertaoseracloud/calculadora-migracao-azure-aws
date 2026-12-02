@@ -1,5 +1,7 @@
 export type Provider = 'azure' | 'aws';
-export type ServiceId = 'kubernetes' | 'vm';
+export type ComputeServiceId = 'kubernetes' | 'vm';
+export type UsageServiceId = 'disk' | 'storage' | 'network';
+export type ServiceId = ComputeServiceId | UsageServiceId;
 export type OperatingSystem = 'linux' | 'windows';
 
 export interface RegionDef {
@@ -42,8 +44,9 @@ export interface ProviderServiceDef {
   loadBalancer?: { name: string };
 }
 
-export interface ServiceDef {
-  id: ServiceId;
+export interface ComputeServiceDef {
+  id: ComputeServiceId;
+  kind: 'compute';
   label: string;
   azure: ProviderServiceDef;
   aws: ProviderServiceDef;
@@ -53,13 +56,57 @@ export interface ServiceDef {
   operatingSystems?: OperatingSystem[];
 }
 
+export interface OptionDef {
+  id: string;
+  name: string;
+}
+
+/**
+ * Campo de um item de uso.
+ * - `shared`: um valor só, usado nos dois lados (ex.: GB armazenados).
+ * - `both`: um valor por lado; o do destino fica em `targetKey(key)` (ex.: camada Hot ⇄ Standard).
+ */
+export interface UsageFieldDef {
+  key: string;
+  label: string;
+  type: 'number' | 'option';
+  sides: 'shared' | 'both';
+  unit?: string;
+  max?: number;
+  /** número, ou id da opção padrão por provedor */
+  default: number | Record<Provider, string>;
+  options?: Record<Provider, OptionDef[]>;
+  /** equivalência de opção entre provedores (ids são únicos entre os dois) */
+  map?: Record<string, string>;
+}
+
+export interface UsageItemDef {
+  id: string;
+  label: string;
+  /** nome do produto em cada provedor, exibido no comparativo */
+  product: Record<Provider, string>;
+  fields: UsageFieldDef[];
+}
+
+export interface UsageServiceDef {
+  id: UsageServiceId;
+  kind: 'usage';
+  label: string;
+  azure: { name: string };
+  aws: { name: string };
+  items: UsageItemDef[];
+}
+
 export interface Catalog {
   meta: { hoursPerMonth: number; note: string };
   providers: Record<Provider, { id: Provider; name: string; short: string }>;
   regions: Record<Provider, RegionDef[]>;
   /** Azure: número da faixa de disco -> tamanho em GB */
   azureDiskSizes: Record<number, number>;
-  services: Record<ServiceId, ServiceDef>;
+  services: Record<ComputeServiceId, ComputeServiceDef> & Record<UsageServiceId, UsageServiceDef>;
 }
 
 export const otherProvider = (p: Provider): Provider => (p === 'azure' ? 'aws' : 'azure');
+
+/** Chave do valor de destino de um campo `both` (mesma convenção de tInstance/tDiskType). */
+export const targetKey = (key: string) => 't' + key[0].toUpperCase() + key.slice(1);

@@ -12,7 +12,7 @@
         <span class="logo"><span class="az">Az</span>⇄<span class="aw">AWS</span></span>
         <div>
           <h1>Calculadora de Migração</h1>
-          <p class="subtitle">Estimativa de custos mensais entre Azure e AWS · Kubernetes (AKS ⇄ EKS) e máquinas virtuais (VM ⇄ EC2)</p>
+          <p class="subtitle">Estimativa de custos mensais entre Azure e AWS · Kubernetes, máquinas virtuais, discos, armazenamento e rede</p>
         </div>
       </div>
       <div class="currency">
@@ -65,7 +65,7 @@
             <label class="k8s-only">Control plane <select id="srcTier"></select></label>
             <div class="grid-2">
               <label class="k8s-only">Load balancers <input id="srcLb" type="number" min="0" step="1" /></label>
-              <label title="Reserved Instances / Savings Plan aplicados ao compute">Desconto compute (%)
+              <label class="compute-only" title="Reserved Instances / Savings Plan aplicados ao compute">Desconto compute (%)
                 <input id="srcDisc" type="number" min="0" max="100" step="1" />
               </label>
             </div>
@@ -77,7 +77,7 @@
             <label class="k8s-only">Control plane <select id="tgtTier"></select></label>
             <div class="grid-2">
               <label class="k8s-only">Load balancers <input id="tgtLb" type="number" min="0" step="1" /></label>
-              <label title="Reserved Instances / Savings Plan aplicados ao compute">Desconto compute (%)
+              <label class="compute-only" title="Reserved Instances / Savings Plan aplicados ao compute">Desconto compute (%)
                 <input id="tgtDisc" type="number" min="0" max="100" step="1" />
               </label>
             </div>
@@ -86,10 +86,13 @@
 
         <div class="card-head">
           <h2 id="poolsTitle">2. Node pools</h2>
-          <button type="button" id="addPool" class="btn ghost">+ Adicionar node pool</button>
+          <div class="btn-row">
+            <select id="addKind" class="hidden" aria-label="Tipo de item"></select>
+            <button type="button" id="addPool" class="btn ghost">+ Adicionar node pool</button>
+          </div>
         </div>
         <div id="pools" class="pools"></div>
-        <p class="hint">A instância de destino é sugerida automaticamente (mesma arquitetura, ≥ vCPU e ≥ memória, preferindo a mesma família). Você pode trocar manualmente.</p>
+        <p class="hint" id="poolsHint">A instância de destino é sugerida automaticamente (mesma arquitetura, ≥ vCPU e ≥ memória, preferindo a mesma família). Você pode trocar manualmente.</p>
       </section>
 
       <!-- RESULTADO -->

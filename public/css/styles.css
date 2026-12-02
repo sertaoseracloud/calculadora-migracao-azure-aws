@@ -193,3 +193,4 @@ td.down { color: var(--down); }
 .calc-error { background: var(--up-soft); color: var(--up); border-radius: 8px; padding: 8px 12px; margin: 0 0 12px; font-size: 13px; }
 .toast.error { background: var(--up); }
 .price-status .btn.small { margin-left: 4px; }
+#addKind { width: auto; }

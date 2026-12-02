@@ -4,7 +4,7 @@ import { Readable } from 'node:stream';
 import type { ReadableStream as NodeReadableStream } from 'node:stream/web';
 import { CATALOG } from '../catalog/catalog.data.js';
 import { fetchRetry } from './fetch-retry.js';
-import type { RegionPrices } from './pricing.types.js';
+import type { PriceTier, RegionPrices } from './pricing.types.js';
 
 export const AWS_BULK = 'https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws';
 
@@ -15,7 +15,12 @@ interface AwsProduct {
 interface AwsOffer {
   version: string;
   products: Record<string, AwsProduct>;
-  terms: { OnDemand?: Record<string, Record<string, { priceDimensions: Record<string, { unit: string; pricePerUnit: { USD: string } }> }>> };
+  terms: {
+    OnDemand?: Record<
+      string,
+      Record<string, { priceDimensions: Record<string, { unit: string; beginRange?: string; description?: string; pricePerUnit: { USD: string } }> }>
+    >;
+  };
 }
 
 /**
@@ -32,19 +37,77 @@ export class AwsPricingClient {
   }
 
   private onDemand(offer: AwsOffer, region: string, predicate: (p: AwsProduct) => boolean) {
-    const out: { unit: string; usd: number }[] = [];
+    const out: { unit: string; usd: number; from: number; description: string }[] = [];
     for (const [sku, p] of Object.entries(offer.products)) {
       if (p.attributes.regionCode && p.attributes.regionCode !== region) continue;
       if (!predicate(p)) continue;
       for (const t of Object.values(offer.terms.OnDemand?.[sku] ?? {})) {
-        for (const pd of Object.values(t.priceDimensions)) out.push({ unit: pd.unit, usd: Number(pd.pricePerUnit.USD) });
+        for (const pd of Object.values(t.priceDimensions)) {
+          out.push({ unit: pd.unit, usd: Number(pd.pricePerUnit.USD), from: Number(pd.beginRange ?? 0), description: pd.description ?? '' });
+        }
       }
     }
     return out;
   }
 
+  /** Serviços de uso (armazenamento e rede). Chaves em USAGE_PRICE_KEYS.aws; requisições em USD por 10 mil. */
+  private async usage(region: string, elb: AwsOffer, versions: Record<string, string>): Promise<Record<string, PriceTier[]>> {
+    const u: Record<string, PriceTier[]> = {};
+    const ut = (p: AwsProduct) => p.attributes.usagetype ?? '';
+    const tiers = (rows: { usd: number; from: number }[], mult = 1): PriceTier[] =>
+      [...new Map(rows.map((r) => [r.from, r.usd * mult]))].map(([from, price]) => ({ from, price })).sort((a, b) => a.from - b.from);
+    const set = (key: string, rows: { usd: number; from: number }[], mult = 1) => {
+      if (rows.length) u[key] = tiers(rows, mult);
+    };
+    const PER_10K = 10_000;
+
+    const s3 = await this.offer('AmazonS3', region);
+    versions.AmazonS3 = s3.version;
+    const storage = (volumeType: string) =>
+      this.onDemand(s3, region, (p) => p.productFamily === 'Storage' && p.attributes.volumeType === volumeType);
+    const requests = (group: string, usage: RegExp) =>
+      this.onDemand(s3, region, (p) => p.productFamily === 'API Request' && p.attributes.group === group && usage.test(ut(p)));
+    set('objects.standard.storage', storage('Standard'));
+    set('objects.standard.write', requests('S3-API-Tier1', /Requests-Tier1$/), PER_10K);
+    set('objects.standard.read', requests('S3-API-Tier2', /Requests-Tier2$/), PER_10K);
+    set('objects.standard_ia.storage', storage('Standard - Infrequent Access'));
+    set('objects.standard_ia.write', requests('S3-API-SIA-Tier1', /Requests-SIA-Tier1$/), PER_10K);
+    set('objects.standard_ia.read', requests('S3-API-SIA-Tier2', /Requests-SIA-Tier2$/), PER_10K);
+
+    // Deep Archive tem oferta própria; "leitura" = pedido de restauração padrão
+    const gda = await this.offer('AmazonS3GlacierDeepArchive', region);
+    versions.AmazonS3GlacierDeepArchive = gda.version;
+    set('objects.deep_archive.storage', this.onDemand(gda, region, (p) => /TimedStorage-GDA-ByteHrs$/.test(ut(p))));
+    const gdaReq = (re: RegExp) => this.onDemand(gda, region, (p) => /Requests-GDA-Tier\d$/.test(ut(p))).filter((r) => re.test(r.description));
+    set('objects.deep_archive.write', gdaReq(/ PutObject requests to Glacier Deep Archive/).slice(0, 1), PER_10K);
+    set('objects.deep_archive.read', gdaReq(/ Standard requests to Glacier Deep Archive/).slice(0, 1), PER_10K);
+
+    const efs = await this.offer('AmazonEFS', region);
+    versions.AmazonEFS = efs.version;
+    set('files.standard.storage', this.onDemand(efs, region, (p) => p.productFamily === 'Storage' && /(^|-)TimedStorage-ByteHrs$/.test(ut(p))));
+    set('files.ia.storage', this.onDemand(efs, region, (p) => p.productFamily === 'Storage' && /(^|-)IATimedStorage-ByteHrs$/.test(ut(p))));
+
+    const alb = (re: RegExp) =>
+      this.onDemand(elb, region, (p) => p.productFamily === 'Load Balancer-Application' && re.test(ut(p)) && !/Outposts|TS-|Reserved/.test(ut(p)));
+    set('appGateway.fixed', alb(/LoadBalancerUsage$/));
+    set('appGateway.unit', alb(/LCUUsage$/));
+
+    // Saída para a internet; a franquia de 100 GB/mês é por conta e não aparece aqui
+    const dt = await this.offer('AWSDataTransfer', region);
+    versions.AWSDataTransfer = dt.version;
+    set(
+      'egress',
+      this.onDemand(
+        dt,
+        region,
+        (p) => p.attributes.fromRegionCode === region && p.attributes.toLocation === 'External' && p.attributes.transferType === 'AWS Outbound',
+      ),
+    );
+    return u;
+  }
+
   async region(region: string): Promise<{ prices: RegionPrices; versions: Record<string, string> }> {
-    const r: RegionPrices = { tiers: {}, instances: {}, instancesWindows: {}, disks: {}, loadBalancer: null };
+    const r: RegionPrices = { tiers: {}, instances: {}, instancesWindows: {}, disks: {}, loadBalancer: null, usage: {} };
     const versions: Record<string, string> = {};
     const ut = (p: AwsProduct) => p.attributes.usagetype ?? '';
 
@@ -64,6 +127,8 @@ export class AwsPricingClient {
       (p) => p.productFamily === 'Load Balancer-Network' && /LoadBalancerUsage$/.test(ut(p)) && !/TS-LoadBalancerUsage$/.test(ut(p)),
     )[0];
     if (nlb) r.loadBalancer = nlb.usd;
+
+    r.usage = await this.usage(region, elb, versions);
 
     // EC2 + EBS — CSV regional grande (~200–300 MB) processado em streaming
     const wanted = new Set(this.compute.instances.map((i) => i.id));

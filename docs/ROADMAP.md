@@ -16,10 +16,16 @@ com várias dimensões de cobrança (2+ semanas).
 |---|---|---|
 | Kubernetes gerenciado | AKS | EKS |
 | Máquinas virtuais (Linux e Windows) | Azure Virtual Machines | EC2 |
+| Discos avulsos | Managed Disks | EBS |
+| Armazenamento de objetos | Blob Storage | S3 |
+| Arquivos compartilhados | Azure Files | EFS |
+| Load balancer de aplicação | Application Gateway Standard v2 | ALB |
+| Saída de dados para a internet | Bandwidth | Data Transfer Out |
 
-## Fase 1 — Armazenamento e rede básica
+## Fase 1 — Armazenamento e rede básica ✅ entregue
 
-O que quase toda migração tem além de compute. Reaproveita a infraestrutura de discos e load balancer.
+O que quase toda migração tem além de compute. Implementada com um modelo genérico de **itens de uso**
+(campos, opções equivalentes e preço por faixa descritos no catálogo), que as próximas fases reaproveitam.
 
 | Serviço | Azure (`serviceName`) | AWS (código) | Como é cobrado | Esforço |
 |---|---|---|---|---|
@@ -29,8 +35,8 @@ O que quase toda migração tem além de compute. Reaproveita a infraestrutura d
 | Load balancer de aplicação | Application Gateway (`Application Gateway`) | ALB (`AWSELB`) | Hora + unidades de capacidade (CU ⇄ LCU) | M |
 | Saída de dados (egress) | `Bandwidth` | `AWSDataTransfer` | GB por faixa de volume | M |
 
-> **Egress** hoje é a maior lacuna da calculadora: fica fora de todos os totais e costuma ser um custo relevante.
-> Ele pode entrar como um item que vale para qualquer serviço, e não como um serviço à parte.
+> **Egress** entrou como item do serviço Rede. A franquia de 100 GB/mês da AWS é por conta e não consta da API
+> de preços, por isso não é aplicada.
 
 ## Fase 2 — Bancos de dados gerenciados
 

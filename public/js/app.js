@@ -68,10 +68,15 @@
     return table && table[id] != null ? table[id] : null;
   };
   const isVm = (d = state.draft) => d.service === 'vm';
-  const groupsKey = (d = state.draft) => (isVm(d) ? 'vms' : 'nodePools');
+  const isK8s = (d = state.draft) => d.service === 'kubernetes';
+  const isUsage = (d = state.draft) => state.catalog.services[d.service].kind === 'usage';
+  const targetKey = (key) => 't' + key[0].toUpperCase() + key.slice(1);
+  const groupsKey = (d = state.draft) => (isUsage(d) ? 'items' : isVm(d) ? 'vms' : 'nodePools');
   const groups = (d = state.draft) => d[groupsKey(d)];
   const sizeLabel = (r) =>
-    isVm(r)
+    isUsage(r)
+      ? `${r.items.length} item(ns)`
+      : isVm(r)
       ? `${r.vms.reduce((a, g) => a + Number(g.count), 0)} VM(s) · ${r.vms.length} grupo(s)`
       : `${r.clusters} cluster(s) · ${r.nodePools.length} node pool(s)`;
   const tierPrice = (prov, reg, id) => {
@@ -168,10 +173,15 @@
     const { from, to } = d;
     $('resName').value = d.name;
     $('service').value = d.service;
-    document.querySelectorAll('.k8s-only').forEach((el) => el.classList.toggle('hidden', isVm(d)));
-    $('poolsTitle').textContent = isVm(d) ? '2. Máquinas virtuais' : '2. Node pools';
-    $('addPool').textContent = isVm(d) ? '+ Adicionar grupo de VMs' : '+ Adicionar node pool';
-    $('resName').placeholder = isVm(d) ? 'ex.: Servidores de aplicação' : 'ex.: Cluster produção';
+    const usage = isUsage(d);
+    document.querySelectorAll('.k8s-only').forEach((el) => el.classList.toggle('hidden', !isK8s(d)));
+    document.querySelectorAll('.compute-only').forEach((el) => el.classList.toggle('hidden', usage));
+    $('poolsTitle').textContent = usage ? '2. Itens' : isVm(d) ? '2. Máquinas virtuais' : '2. Node pools';
+    $('addPool').textContent = usage ? '+ Adicionar' : isVm(d) ? '+ Adicionar grupo de VMs' : '+ Adicionar node pool';
+    $('addKind').classList.toggle('hidden', !usage);
+    if (usage) $('addKind').innerHTML = options(s.items, null, (k) => k.label);
+    $('poolsHint').classList.toggle('hidden', usage);
+    $('resName').placeholder = usage ? 'ex.: Dados do ERP' : isVm(d) ? 'ex.: Servidores de aplicação' : 'ex.: Cluster produção';
     document.querySelectorAll('.seg-btn').forEach((b) => b.classList.toggle('active', b.dataset.dir === from));
     const sideName = (p) => (s[p].name.startsWith(provShort(p)) ? s[p].name : `${provShort(p)} ${s[p].name}`);
     $('srcPill').textContent = `Origem · ${sideName(from)}`;
@@ -180,7 +190,7 @@
     $('tgtPill').className = `pill ${to}`;
     $('srcRegion').innerHTML = options(state.catalog.regions[from], d.source.region, (r) => `${r.name} (${r.id})`);
     $('tgtRegion').innerHTML = options(state.catalog.regions[to], d.target.region, (r) => `${r.name} (${r.id})`);
-    if (!isVm(d)) {
+    if (isK8s(d)) {
       $('clusters').value = d.clusters;
       const tierLabel = (prov, reg) => (t) => `${t.name} — ${tierPrice(prov, reg, t.id) == null ? 'sem preço' : unitMoney(tierPrice(prov, reg, t.id)) + '/h'}`;
       $('srcTier').innerHTML = options(s[from].tiers, d.source.tier, tierLabel(from, d.source.region));
@@ -188,8 +198,10 @@
       $('srcLb').value = d.source.loadBalancers;
       $('tgtLb').value = d.target.loadBalancers;
     }
-    $('srcDisc').value = d.source.computeDiscount;
-    $('tgtDisc').value = d.target.computeDiscount;
+    if (!usage) {
+      $('srcDisc').value = d.source.computeDiscount;
+      $('tgtDisc').value = d.target.computeDiscount;
+    }
     renderPools();
     renderEditState();
   }
@@ -201,7 +213,51 @@
     return `<span class="tag">Sugerido: ${esc(sug)}</span> <button type="button" class="link" data-act="suggest">usar sugestão</button>`;
   }
 
+  /** Formulário genérico de itens de uso, gerado a partir das definições do catálogo. */
+  function renderUsageItems() {
+    const d = state.draft;
+    const { from, to } = d;
+    const defs = svc().items;
+    const field = (item, f, provider, key) => {
+      const v = item.values[key];
+      const unit = f.unit ? ` (${esc(f.unit)})` : '';
+      if (f.type === 'option') {
+        return `<label class="wide">${esc(f.label)} <select data-v="${esc(key)}">${options(f.options[provider], v)}</select></label>`;
+      }
+      return `<label>${esc(f.label)}${unit} <input type="number" min="0"${f.max != null ? ` max="${f.max}"` : ''} step="any" data-v="${esc(key)}" value="${esc(v)}" /></label>`;
+    };
+    $('pools').innerHTML = d.items
+      .map((item, i) => {
+        const def = defs.find((k) => k.id === item.kind);
+        const src = def.fields.map((f) => field(item, f, from, f.key)).join('');
+        const tgt = def.fields.filter((f) => f.sides === 'both').map((f) => field(item, f, to, targetKey(f.key))).join('');
+        const shared = def.fields.filter((f) => f.sides === 'shared').map((f) => f.label.toLowerCase());
+        return `
+      <div class="pool" data-i="${i}">
+        <div class="pool-head">
+          <input class="pool-name" data-f="name" value="${esc(item.name)}" aria-label="Nome do item" />
+          <span class="tag">${esc(def.label)}</span>
+          ${d.items.length > 1 ? `<button type="button" class="btn icon" data-act="remove" title="Remover item">✕</button>` : ''}
+        </div>
+        <div class="pool-grid">
+          <div class="pool-side src">
+            <span class="side-title ${from}">${esc(provShort(from))} · ${esc(def.product[from])}</span>
+            ${src}
+          </div>
+          <div class="pool-arrow">→</div>
+          <div class="pool-side tgt">
+            <span class="side-title ${to}">${esc(provShort(to))} · ${esc(def.product[to])}</span>
+            ${tgt}
+            ${shared.length ? `<p class="hint wide">Mesmos valores da origem: ${esc(shared.join(', '))}.</p>` : ''}
+          </div>
+        </div>
+      </div>`;
+      })
+      .join('');
+  }
+
   function renderPools() {
+    if (isUsage()) return renderUsageItems();
     const d = state.draft;
     const s = svc();
     const { from, to } = d;
@@ -446,6 +502,13 @@
 
   $('addPool').addEventListener('click', async () => {
     const d = state.draft;
+    if (isUsage(d)) {
+      const q = new URLSearchParams({ service: d.service, kind: $('addKind').value, from: d.from });
+      d.items.push(await api(`/api/calculator/item?${q}`));
+      renderPools();
+      recalc(true);
+      return;
+    }
     const list = groups(d);
     const pool = { ...list[list.length - 1], name: `${isVm(d) ? 'grupo' : 'user'}${list.length}` };
     pool.tInstance = await suggestFor(pool);
@@ -454,10 +517,31 @@
     recalc(true);
   });
 
+  function onUsageEdit(e, wrap) {
+    const el = e.target;
+    const item = state.draft.items[Number(wrap.dataset.i)];
+    if (el.dataset.f === 'name') {
+      item.name = el.value;
+      return recalc();
+    }
+    const key = el.dataset.v;
+    if (!key) return;
+    item.values[key] = el.value; // números são normalizados pela validação da API
+    // Opção da origem trocada: o destino acompanha com a opção equivalente
+    const def = svc().items.find((k) => k.id === item.kind);
+    const f = def.fields.find((x) => x.key === key);
+    if (f && f.type === 'option' && f.sides === 'both' && f.map && f.map[el.value]) {
+      item.values[targetKey(key)] = f.map[el.value];
+      renderPools();
+    }
+    recalc(e.type === 'change');
+  }
+
   async function onPoolEdit(e) {
     const el = e.target;
-    const f = el.dataset.f;
     const wrap = el.closest('.pool');
+    if (wrap && isUsage()) return onUsageEdit(e, wrap);
+    const f = el.dataset.f;
     if (!f || !wrap) return;
     const p = groups()[Number(wrap.dataset.i)];
     p[f] = el.value;
@@ -500,7 +584,7 @@
       const from = state.draft.from;
       await loadSummary();
       await newDraft(from);
-      state.draft.name = `${isVm() ? 'VMs' : 'Cluster'} ${state.report.length + 1}`;
+      state.draft.name = `${isUsage() ? svc().label.split(' (')[0] : isVm() ? 'VMs' : 'Cluster'} ${state.report.length + 1}`;
       $('resName').value = state.draft.name;
       saveLocal();
     } catch (e) {

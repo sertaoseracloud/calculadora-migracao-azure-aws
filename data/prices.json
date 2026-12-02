@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T12:37:21.898Z",
+  "generatedAt": "2026-12-02T13:23:17.891Z",
   "currency": "USD",
   "sources": {
     "azure": {
@@ -13,21 +13,37 @@
         "us-east-1": {
           "AmazonEKS": "20261111153557",
           "AWSELB": "20261125185832",
+          "AmazonS3": "20261129213300",
+          "AmazonS3GlacierDeepArchive": "20261120174133",
+          "AmazonEFS": "20261125150151",
+          "AWSDataTransfer": "20261119105841",
           "AmazonEC2": "20261201195509"
         },
         "us-east-2": {
           "AmazonEKS": "20261111153557",
           "AWSELB": "20261125185832",
+          "AmazonS3": "20261129213300",
+          "AmazonS3GlacierDeepArchive": "20261120174133",
+          "AmazonEFS": "20261125150151",
+          "AWSDataTransfer": "20261119105841",
           "AmazonEC2": "20261201195509"
         },
         "sa-east-1": {
           "AmazonEKS": "20261111153557",
           "AWSELB": "20261125185832",
+          "AmazonS3": "20261129213300",
+          "AmazonS3GlacierDeepArchive": "20261120174133",
+          "AmazonEFS": "20261125150151",
+          "AWSDataTransfer": "20261119105841",
           "AmazonEC2": "20261201195509"
         },
         "eu-west-1": {
           "AmazonEKS": "20261111153557",
           "AWSELB": "20261125185832",
+          "AmazonS3": "20261129213300",
+          "AmazonS3GlacierDeepArchive": "20261120174133",
+          "AmazonEFS": "20261125150151",
+          "AWSDataTransfer": "20261119105841",
           "AmazonEC2": "20261201195509"
         }
       }
@@ -225,7 +241,121 @@
           }
         ]
       },
-      "loadBalancer": 0.025
+      "loadBalancer": 0.025,
+      "usage": {
+        "objects.hot.storage": [
+          {
+            "from": 0,
+            "price": 0.0208
+          },
+          {
+            "from": 51200,
+            "price": 0.019968
+          },
+          {
+            "from": 512000,
+            "price": 0.019136
+          }
+        ],
+        "objects.hot.write": [
+          {
+            "from": 0,
+            "price": 0.05
+          }
+        ],
+        "objects.hot.read": [
+          {
+            "from": 0,
+            "price": 0.004
+          }
+        ],
+        "objects.cool.storage": [
+          {
+            "from": 0,
+            "price": 0.0152
+          }
+        ],
+        "objects.cool.write": [
+          {
+            "from": 0,
+            "price": 0.1
+          }
+        ],
+        "objects.cool.read": [
+          {
+            "from": 0,
+            "price": 0.01
+          }
+        ],
+        "objects.archive.storage": [
+          {
+            "from": 0,
+            "price": 0.00099
+          }
+        ],
+        "objects.archive.write": [
+          {
+            "from": 0,
+            "price": 0.1
+          }
+        ],
+        "objects.archive.read": [
+          {
+            "from": 0,
+            "price": 5
+          }
+        ],
+        "files.hot.storage": [
+          {
+            "from": 0,
+            "price": 0.0287
+          }
+        ],
+        "files.cool.storage": [
+          {
+            "from": 0,
+            "price": 0.0228
+          }
+        ],
+        "appGateway.fixed": [
+          {
+            "from": 0,
+            "price": 0.2
+          }
+        ],
+        "appGateway.unit": [
+          {
+            "from": 0,
+            "price": 0.008
+          }
+        ],
+        "egress": [
+          {
+            "from": 0,
+            "price": 0
+          },
+          {
+            "from": 100,
+            "price": 0.087
+          },
+          {
+            "from": 10335,
+            "price": 0.083
+          },
+          {
+            "from": 51295,
+            "price": 0.07
+          },
+          {
+            "from": 153695,
+            "price": 0.05
+          },
+          {
+            "from": 512095,
+            "price": 0.05
+          }
+        ]
+      }
     },
     "eastus2": {
       "tiers": {
@@ -415,7 +545,121 @@
           }
         ]
       },
-      "loadBalancer": 0.025
+      "loadBalancer": 0.025,
+      "usage": {
+        "objects.hot.storage": [
+          {
+            "from": 0,
+            "price": 0.0184
+          },
+          {
+            "from": 51200,
+            "price": 0.017664
+          },
+          {
+            "from": 512000,
+            "price": 0.016928
+          }
+        ],
+        "objects.hot.write": [
+          {
+            "from": 0,
+            "price": 0.05
+          }
+        ],
+        "objects.hot.read": [
+          {
+            "from": 0,
+            "price": 0.004
+          }
+        ],
+        "objects.cool.storage": [
+          {
+            "from": 0,
+            "price": 0.01
+          }
+        ],
+        "objects.cool.write": [
+          {
+            "from": 0,
+            "price": 0.1
+          }
+        ],
+        "objects.cool.read": [
+          {
+            "from": 0,
+            "price": 0.01
+          }
+        ],
+        "objects.archive.storage": [
+          {
+            "from": 0,
+            "price": 0.002
+          }
+        ],
+        "objects.archive.write": [
+          {
+            "from": 0,
+            "price": 0.1
+          }
+        ],
+        "objects.archive.read": [
+          {
+            "from": 0,
+            "price": 5
+          }
+        ],
+        "files.hot.storage": [
+          {
+            "from": 0,
+            "price": 0.0255
+          }
+        ],
+        "files.cool.storage": [
+          {
+            "from": 0,
+            "price": 0.015
+          }
+        ],
+        "appGateway.fixed": [
+          {
+            "from": 0,
+            "price": 0.2
+          }
+        ],
+        "appGateway.unit": [
+          {
+            "from": 0,
+            "price": 0.008
+          }
+        ],
+        "egress": [
+          {
+            "from": 0,
+            "price": 0
+          },
+          {
+            "from": 100,
+            "price": 0.087
+          },
+          {
+            "from": 10335,
+            "price": 0.083
+          },
+          {
+            "from": 51295,
+            "price": 0.07
+          },
+          {
+            "from": 153695,
+            "price": 0.05
+          },
+          {
+            "from": 512095,
+            "price": 0.05
+          }
+        ]
+      }
     },
     "brazilsouth": {
       "tiers": {
@@ -603,7 +847,121 @@
           }
         ]
       },
-      "loadBalancer": 0.025
+      "loadBalancer": 0.025,
+      "usage": {
+        "objects.hot.storage": [
+          {
+            "from": 0,
+            "price": 0.0326
+          },
+          {
+            "from": 51200,
+            "price": 0.03146
+          },
+          {
+            "from": 512000,
+            "price": 0.03032
+          }
+        ],
+        "objects.hot.write": [
+          {
+            "from": 0,
+            "price": 0.07
+          }
+        ],
+        "objects.hot.read": [
+          {
+            "from": 0,
+            "price": 0.0056
+          }
+        ],
+        "objects.cool.storage": [
+          {
+            "from": 0,
+            "price": 0.0177
+          }
+        ],
+        "objects.cool.write": [
+          {
+            "from": 0,
+            "price": 0.1
+          }
+        ],
+        "objects.cool.read": [
+          {
+            "from": 0,
+            "price": 0.01
+          }
+        ],
+        "objects.archive.storage": [
+          {
+            "from": 0,
+            "price": 0.0032
+          }
+        ],
+        "objects.archive.write": [
+          {
+            "from": 0,
+            "price": 0.2
+          }
+        ],
+        "objects.archive.read": [
+          {
+            "from": 0,
+            "price": 7
+          }
+        ],
+        "files.hot.storage": [
+          {
+            "from": 0,
+            "price": 0.0489
+          }
+        ],
+        "files.cool.storage": [
+          {
+            "from": 0,
+            "price": 0.0312
+          }
+        ],
+        "appGateway.fixed": [
+          {
+            "from": 0,
+            "price": 0.4
+          }
+        ],
+        "appGateway.unit": [
+          {
+            "from": 0,
+            "price": 0.008
+          }
+        ],
+        "egress": [
+          {
+            "from": 0,
+            "price": 0
+          },
+          {
+            "from": 100,
+            "price": 0.181
+          },
+          {
+            "from": 10335,
+            "price": 0.175
+          },
+          {
+            "from": 51295,
+            "price": 0.17
+          },
+          {
+            "from": 153695,
+            "price": 0.16
+          },
+          {
+            "from": 512095,
+            "price": 0.16
+          }
+        ]
+      }
     },
     "westeurope": {
       "tiers": {
@@ -793,7 +1151,121 @@
           }
         ]
       },
-      "loadBalancer": 0.025
+      "loadBalancer": 0.025,
+      "usage": {
+        "objects.hot.storage": [
+          {
+            "from": 0,
+            "price": 0.0196
+          },
+          {
+            "from": 51200,
+            "price": 0.018816
+          },
+          {
+            "from": 512000,
+            "price": 0.018032
+          }
+        ],
+        "objects.hot.write": [
+          {
+            "from": 0,
+            "price": 0.054
+          }
+        ],
+        "objects.hot.read": [
+          {
+            "from": 0,
+            "price": 0.0043
+          }
+        ],
+        "objects.cool.storage": [
+          {
+            "from": 0,
+            "price": 0.01
+          }
+        ],
+        "objects.cool.write": [
+          {
+            "from": 0,
+            "price": 0.1
+          }
+        ],
+        "objects.cool.read": [
+          {
+            "from": 0,
+            "price": 0.01
+          }
+        ],
+        "objects.archive.storage": [
+          {
+            "from": 0,
+            "price": 0.0018
+          }
+        ],
+        "objects.archive.write": [
+          {
+            "from": 0,
+            "price": 0.12
+          }
+        ],
+        "objects.archive.read": [
+          {
+            "from": 0,
+            "price": 6
+          }
+        ],
+        "files.hot.storage": [
+          {
+            "from": 0,
+            "price": 0.0271
+          }
+        ],
+        "files.cool.storage": [
+          {
+            "from": 0,
+            "price": 0.015
+          }
+        ],
+        "appGateway.fixed": [
+          {
+            "from": 0,
+            "price": 0.26
+          }
+        ],
+        "appGateway.unit": [
+          {
+            "from": 0,
+            "price": 0.008
+          }
+        ],
+        "egress": [
+          {
+            "from": 0,
+            "price": 0
+          },
+          {
+            "from": 100,
+            "price": 0.087
+          },
+          {
+            "from": 10335,
+            "price": 0.083
+          },
+          {
+            "from": 51295,
+            "price": 0.07
+          },
+          {
+            "from": 153695,
+            "price": 0.05
+          },
+          {
+            "from": 512095,
+            "price": 0.05
+          }
+        ]
+      }
     }
   },
   "aws": {
@@ -842,7 +1314,113 @@
         "gp2": 0.1,
         "gp3": 0.08
       },
-      "loadBalancer": 0.0225
+      "loadBalancer": 0.0225,
+      "usage": {
+        "objects.standard.storage": [
+          {
+            "from": 0,
+            "price": 0.023
+          },
+          {
+            "from": 51200,
+            "price": 0.022
+          },
+          {
+            "from": 512000,
+            "price": 0.021
+          }
+        ],
+        "objects.standard.write": [
+          {
+            "from": 0,
+            "price": 0.05
+          }
+        ],
+        "objects.standard.read": [
+          {
+            "from": 0,
+            "price": 0.004
+          }
+        ],
+        "objects.standard_ia.storage": [
+          {
+            "from": 0,
+            "price": 0.0125
+          }
+        ],
+        "objects.standard_ia.write": [
+          {
+            "from": 0,
+            "price": 0.1
+          }
+        ],
+        "objects.standard_ia.read": [
+          {
+            "from": 0,
+            "price": 0.01
+          }
+        ],
+        "objects.deep_archive.storage": [
+          {
+            "from": 0,
+            "price": 0.00099
+          }
+        ],
+        "objects.deep_archive.write": [
+          {
+            "from": 0,
+            "price": 0.5
+          }
+        ],
+        "objects.deep_archive.read": [
+          {
+            "from": 0,
+            "price": 1
+          }
+        ],
+        "files.standard.storage": [
+          {
+            "from": 0,
+            "price": 0.3
+          }
+        ],
+        "files.ia.storage": [
+          {
+            "from": 0,
+            "price": 0.025
+          }
+        ],
+        "appGateway.fixed": [
+          {
+            "from": 0,
+            "price": 0.0225
+          }
+        ],
+        "appGateway.unit": [
+          {
+            "from": 0,
+            "price": 0.008
+          }
+        ],
+        "egress": [
+          {
+            "from": 0,
+            "price": 0.09
+          },
+          {
+            "from": 10240,
+            "price": 0.085
+          },
+          {
+            "from": 51200,
+            "price": 0.07
+          },
+          {
+            "from": 153600,
+            "price": 0.05
+          }
+        ]
+      }
     },
     "us-east-2": {
       "tiers": {
@@ -889,7 +1467,113 @@
         "gp3": 0.08,
         "gp2": 0.1
       },
-      "loadBalancer": 0.0225
+      "loadBalancer": 0.0225,
+      "usage": {
+        "objects.standard.storage": [
+          {
+            "from": 0,
+            "price": 0.023
+          },
+          {
+            "from": 51200,
+            "price": 0.022
+          },
+          {
+            "from": 512000,
+            "price": 0.021
+          }
+        ],
+        "objects.standard.write": [
+          {
+            "from": 0,
+            "price": 0.05
+          }
+        ],
+        "objects.standard.read": [
+          {
+            "from": 0,
+            "price": 0.004
+          }
+        ],
+        "objects.standard_ia.storage": [
+          {
+            "from": 0,
+            "price": 0.0125
+          }
+        ],
+        "objects.standard_ia.write": [
+          {
+            "from": 0,
+            "price": 0.1
+          }
+        ],
+        "objects.standard_ia.read": [
+          {
+            "from": 0,
+            "price": 0.01
+          }
+        ],
+        "objects.deep_archive.storage": [
+          {
+            "from": 0,
+            "price": 0.00099
+          }
+        ],
+        "objects.deep_archive.write": [
+          {
+            "from": 0,
+            "price": 0.5
+          }
+        ],
+        "objects.deep_archive.read": [
+          {
+            "from": 0,
+            "price": 1
+          }
+        ],
+        "files.standard.storage": [
+          {
+            "from": 0,
+            "price": 0.3
+          }
+        ],
+        "files.ia.storage": [
+          {
+            "from": 0,
+            "price": 0.025
+          }
+        ],
+        "appGateway.fixed": [
+          {
+            "from": 0,
+            "price": 0.0225
+          }
+        ],
+        "appGateway.unit": [
+          {
+            "from": 0,
+            "price": 0.008
+          }
+        ],
+        "egress": [
+          {
+            "from": 0,
+            "price": 0.09
+          },
+          {
+            "from": 10240,
+            "price": 0.085
+          },
+          {
+            "from": 51200,
+            "price": 0.07
+          },
+          {
+            "from": 153600,
+            "price": 0.05
+          }
+        ]
+      }
     },
     "sa-east-1": {
       "tiers": {
@@ -936,7 +1620,113 @@
         "gp3": 0.152,
         "gp2": 0.19
       },
-      "loadBalancer": 0.034
+      "loadBalancer": 0.034,
+      "usage": {
+        "objects.standard.storage": [
+          {
+            "from": 0,
+            "price": 0.0405
+          },
+          {
+            "from": 51200,
+            "price": 0.039
+          },
+          {
+            "from": 512000,
+            "price": 0.037
+          }
+        ],
+        "objects.standard.write": [
+          {
+            "from": 0,
+            "price": 0.06999999999999999
+          }
+        ],
+        "objects.standard.read": [
+          {
+            "from": 0,
+            "price": 0.005600000000000001
+          }
+        ],
+        "objects.standard_ia.storage": [
+          {
+            "from": 0,
+            "price": 0.0221
+          }
+        ],
+        "objects.standard_ia.write": [
+          {
+            "from": 0,
+            "price": 0.1
+          }
+        ],
+        "objects.standard_ia.read": [
+          {
+            "from": 0,
+            "price": 0.01
+          }
+        ],
+        "objects.deep_archive.storage": [
+          {
+            "from": 0,
+            "price": 0.0032
+          }
+        ],
+        "objects.deep_archive.write": [
+          {
+            "from": 0,
+            "price": 1
+          }
+        ],
+        "objects.deep_archive.read": [
+          {
+            "from": 0,
+            "price": 1.4
+          }
+        ],
+        "files.standard.storage": [
+          {
+            "from": 0,
+            "price": 0.57
+          }
+        ],
+        "files.ia.storage": [
+          {
+            "from": 0,
+            "price": 0.044
+          }
+        ],
+        "appGateway.fixed": [
+          {
+            "from": 0,
+            "price": 0.034
+          }
+        ],
+        "appGateway.unit": [
+          {
+            "from": 0,
+            "price": 0.011
+          }
+        ],
+        "egress": [
+          {
+            "from": 0,
+            "price": 0.15
+          },
+          {
+            "from": 10240,
+            "price": 0.138
+          },
+          {
+            "from": 51200,
+            "price": 0.126
+          },
+          {
+            "from": 153600,
+            "price": 0.114
+          }
+        ]
+      }
     },
     "eu-west-1": {
       "tiers": {
@@ -983,7 +1773,113 @@
         "gp2": 0.11,
         "gp3": 0.088
       },
-      "loadBalancer": 0.0252
+      "loadBalancer": 0.0252,
+      "usage": {
+        "objects.standard.storage": [
+          {
+            "from": 0,
+            "price": 0.023
+          },
+          {
+            "from": 51200,
+            "price": 0.022
+          },
+          {
+            "from": 512000,
+            "price": 0.021
+          }
+        ],
+        "objects.standard.write": [
+          {
+            "from": 0,
+            "price": 0.05
+          }
+        ],
+        "objects.standard.read": [
+          {
+            "from": 0,
+            "price": 0.004
+          }
+        ],
+        "objects.standard_ia.storage": [
+          {
+            "from": 0,
+            "price": 0.0125
+          }
+        ],
+        "objects.standard_ia.write": [
+          {
+            "from": 0,
+            "price": 0.1
+          }
+        ],
+        "objects.standard_ia.read": [
+          {
+            "from": 0,
+            "price": 0.01
+          }
+        ],
+        "objects.deep_archive.storage": [
+          {
+            "from": 0,
+            "price": 0.00099
+          }
+        ],
+        "objects.deep_archive.write": [
+          {
+            "from": 0,
+            "price": 0.55
+          }
+        ],
+        "objects.deep_archive.read": [
+          {
+            "from": 0,
+            "price": 1.1
+          }
+        ],
+        "files.standard.storage": [
+          {
+            "from": 0,
+            "price": 0.33
+          }
+        ],
+        "files.ia.storage": [
+          {
+            "from": 0,
+            "price": 0.025
+          }
+        ],
+        "appGateway.fixed": [
+          {
+            "from": 0,
+            "price": 0.0252
+          }
+        ],
+        "appGateway.unit": [
+          {
+            "from": 0,
+            "price": 0.008
+          }
+        ],
+        "egress": [
+          {
+            "from": 0,
+            "price": 0.09
+          },
+          {
+            "from": 10240,
+            "price": 0.085
+          },
+          {
+            "from": 51200,
+            "price": 0.07
+          },
+          {
+            "from": 153600,
+            "price": 0.05
+          }
+        ]
+      }
     }
   }
 }

@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { CATALOG } from '../catalog/catalog.data.js';
 import { fetchRetry } from './fetch-retry.js';
-import type { DiskTierPrice, RegionPrices } from './pricing.types.js';
+import type { DiskTierPrice, PriceTier, RegionPrices } from './pricing.types.js';
 
 export const AZURE_API = 'https://prices.azure.com/api/retail/prices';
 
@@ -12,6 +12,14 @@ interface AzureItem {
   meterName: string;
   unitOfMeasure: string;
   retailPrice: number;
+  tierMinimumUnits: number;
+}
+
+/** Linhas da Retail Prices API -> faixas ordenadas (tierMinimumUnits = início da faixa). */
+function toTiers(rows: AzureItem[]): PriceTier[] {
+  const byFrom = new Map<number, number>();
+  for (const r of rows) byFrom.set(r.tierMinimumUnits, r.retailPrice);
+  return [...byFrom].map(([from, price]) => ({ from, price })).sort((a, b) => a.from - b.from);
 }
 
 /**
@@ -41,7 +49,7 @@ export class AzurePricingClient {
   }
 
   async region(region: string): Promise<RegionPrices> {
-    const r: RegionPrices = { tiers: {}, instances: {}, instancesWindows: {}, disks: {}, loadBalancer: null };
+    const r: RegionPrices = { tiers: {}, instances: {}, instancesWindows: {}, disks: {}, loadBalancer: null, usage: {} };
 
     const aks = await this.query(
       `serviceName eq 'Azure Kubernetes Service' and armRegionName eq '${region}' and priceType eq 'Consumption'`,
@@ -82,6 +90,45 @@ export class AzurePricingClient {
       }
       r.disks[d.id] = tiers.sort((a, b) => a.sizeGb - b.sizeGb);
     }
+
+    r.usage = await this.usage(region);
     return r;
+  }
+
+  /** Serviços de uso (armazenamento e rede). Chaves em USAGE_PRICE_KEYS.azure. */
+  async usage(region: string): Promise<Record<string, PriceTier[]>> {
+    const u: Record<string, PriceTier[]> = {};
+    const storage = (product: string) =>
+      this.query(`serviceName eq 'Storage' and armRegionName eq '${region}' and productName eq '${product}' and priceType eq 'Consumption'`);
+    const set = (key: string, rows: AzureItem[]) => {
+      if (rows.length) u[key] = toTiers(rows);
+    };
+
+    // Blob (LRS): armazenamento por faixa de volume; operações por 10 mil
+    const blob = await storage('General Block Blob v2');
+    for (const [id, name] of [['hot', 'Hot'], ['cool', 'Cool'], ['archive', 'Archive']]) {
+      const lrs = blob.filter((i) => i.skuName === `${name} LRS`);
+      set(`objects.${id}.storage`, lrs.filter((i) => i.meterName === `${name} LRS Data Stored`));
+      set(`objects.${id}.write`, lrs.filter((i) => i.meterName === `${name} LRS Write Operations`));
+      set(`objects.${id}.read`, lrs.filter((i) => i.meterName === `${name} Read Operations`));
+    }
+
+    const files = await storage('Files v2');
+    for (const [id, name] of [['hot', 'Hot'], ['cool', 'Cool']]) {
+      set(`files.${id}.storage`, files.filter((i) => i.skuName === `${name} LRS` && i.meterName === `${name} LRS Data Stored`));
+    }
+
+    const appgw = await this.query(
+      `serviceName eq 'Application Gateway' and armRegionName eq '${region}' and productName eq 'Application Gateway Standard v2' and priceType eq 'Consumption'`,
+    );
+    set('appGateway.fixed', appgw.filter((i) => i.skuName === 'Standard' && i.meterName === 'Standard Fixed Cost'));
+    set('appGateway.unit', appgw.filter((i) => i.skuName === 'Standard' && i.meterName === 'Standard Capacity Units'));
+
+    // Saída para a internet pelo roteamento padrão (rede Microsoft), já com a faixa gratuita
+    const egress = await this.query(
+      `serviceName eq 'Bandwidth' and armRegionName eq '${region}' and productName eq 'Rtn Preference: MGN' and meterName eq 'Standard Data Transfer Out'`,
+    );
+    set('egress', egress);
+    return u;
   }
 }

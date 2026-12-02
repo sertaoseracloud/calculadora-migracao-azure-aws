@@ -1,9 +1,18 @@
 import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { CATALOG } from '../catalog/catalog.data.js';
-import { otherProvider, type OperatingSystem, type Provider, type ServiceId } from '../catalog/catalog.types.js';
+import {
+  otherProvider,
+  targetKey,
+  type ComputeServiceId,
+  type OperatingSystem,
+  type Provider,
+  type ServiceId,
+  type UsageServiceId,
+} from '../catalog/catalog.types.js';
 import { PriceStore } from '../pricing/price-store.service.js';
-import { groupsOf, type NodePool, type Resource, type VmGroup } from './resource.schema.js';
+import type { PriceTier } from '../pricing/pricing.types.js';
+import { groupsOf, isUsage, type NodePool, type Resource, type UsageItem, type UsageResource, type VmGroup } from './resource.schema.js';
 
 export interface LineSide {
   desc: string;
@@ -51,7 +60,7 @@ const OS_LABEL: Record<OperatingSystem, string> = { linux: 'Linux', windows: 'Wi
 
 /** Contexto de um cálculo: provedores, regiões, descontos e coleta de itens sem preço. */
 interface CalcContext {
-  serviceId: ServiceId;
+  serviceId: ComputeServiceId;
   from: Provider;
   to: Provider;
   sReg: string;
@@ -65,17 +74,17 @@ interface CalcContext {
 export class CalculatorService {
   constructor(private readonly prices: PriceStore) {}
 
-  private svc(serviceId: ServiceId) {
+  private svc(serviceId: ComputeServiceId) {
     return CATALOG.services[serviceId];
   }
 
   findRegion(provider: Provider, regionId: string) {
     return CATALOG.regions[provider].find((r) => r.id === regionId) ?? CATALOG.regions[provider][0];
   }
-  findInstance(serviceId: ServiceId, provider: Provider, id: string) {
+  findInstance(serviceId: ComputeServiceId, provider: Provider, id: string) {
     return this.svc(serviceId)[provider].instances.find((i) => i.id === id);
   }
-  findDisk(serviceId: ServiceId, provider: Provider, id: string) {
+  findDisk(serviceId: ComputeServiceId, provider: Provider, id: string) {
     const disks = this.svc(serviceId)[provider].disks;
     return disks.find((d) => d.id === id) ?? disks[0];
   }
@@ -109,13 +118,18 @@ export class CalculatorService {
     return { monthly: Number(v) * gb, label: `${gb} GB (preço por GB-mês)` };
   }
 
+  usagePrice(provider: Provider, region: string, key: string): PriceTier[] | null {
+    const tiers = this.prices.region(provider, region)?.usage?.[key];
+    return tiers?.length ? tiers : null;
+  }
+
   pairRegion(provider: Provider, regionId: string) {
     return this.findRegion(provider, regionId).pair;
   }
   pairTier(tierId: string) {
     return CATALOG.services.kubernetes.tierMap![tierId];
   }
-  pairDisk(serviceId: ServiceId, provider: Provider, diskId: string) {
+  pairDisk(serviceId: ComputeServiceId, provider: Provider, diskId: string) {
     return this.findDisk(serviceId, provider, diskId).map;
   }
 
@@ -123,7 +137,7 @@ export class CalculatorService {
    * Instância equivalente no destino: mesma arquitetura, >= vCPU e >= memória,
    * preferindo mesma família e menor sobra; desempate pelo menor preço na região de destino.
    */
-  suggestInstance(serviceId: ServiceId, from: Provider, instanceId: string, targetRegion?: string, os: OperatingSystem = 'linux'): string {
+  suggestInstance(serviceId: ComputeServiceId, from: Provider, instanceId: string, targetRegion?: string, os: OperatingSystem = 'linux'): string {
     const to = otherProvider(from);
     const list = this.svc(serviceId)[to].instances;
     const src = this.findInstance(serviceId, from, instanceId);
@@ -142,7 +156,7 @@ export class CalculatorService {
     return [...candidates].sort((a, b) => score(a) - score(b) || price(a) - price(b))[0].id;
   }
 
-  defaultPool(serviceId: ServiceId, from: Provider, instance: string, diskType: string, name: string, targetRegion: string): NodePool {
+  defaultPool(serviceId: ComputeServiceId, from: Provider, instance: string, diskType: string, name: string, targetRegion: string): NodePool {
     return {
       name,
       instance,
@@ -156,7 +170,38 @@ export class CalculatorService {
     };
   }
 
+  /** Item de uso com os valores padrão do catálogo; o destino recebe a opção equivalente. */
+  defaultUsageItem(serviceId: UsageServiceId, kind: string, from: Provider): UsageItem {
+    const def = CATALOG.services[serviceId].items.find((d) => d.id === kind) ?? CATALOG.services[serviceId].items[0];
+    const to = otherProvider(from);
+    const values: Record<string, number | string> = {};
+    for (const f of def.fields) {
+      if (typeof f.default === 'number') {
+        values[f.key] = f.default;
+        if (f.sides === 'both') values[targetKey(f.key)] = f.default;
+      } else {
+        values[f.key] = f.default[from];
+        if (f.sides === 'both') values[targetKey(f.key)] = f.map?.[f.default[from]] ?? f.default[to];
+      }
+    }
+    return { kind: def.id, name: def.label, values };
+  }
+
   defaultResource(from: Provider = 'azure', serviceId: ServiceId = 'kubernetes'): Resource {
+    if (serviceId !== 'kubernetes' && serviceId !== 'vm') {
+      const usage = CATALOG.services[serviceId];
+      const srcRegion = CATALOG.regions[from][0].id;
+      return {
+        id: randomUUID(),
+        name: usage.label.split(' (')[0],
+        service: serviceId,
+        from,
+        to: otherProvider(from),
+        source: { region: srcRegion },
+        target: { region: this.pairRegion(from, srcRegion) },
+        items: [this.defaultUsageItem(serviceId, usage.items[0].id, from)],
+      };
+    }
     const s = this.svc(serviceId);
     const to = otherProvider(from);
     const srcRegion = CATALOG.regions[from][0].id;
@@ -200,6 +245,19 @@ export class CalculatorService {
       tCount: g.count,
       tDiskType: g.diskType,
     });
+    if (isUsage(res)) {
+      const defs = CATALOG.services[res.service].items;
+      const items = res.items.map((item) => {
+        const values = { ...item.values };
+        for (const f of defs.find((d) => d.id === item.kind)?.fields ?? []) {
+          if (f.sides !== 'both') continue;
+          const tk = targetKey(f.key);
+          [values[f.key], values[tk]] = [item.values[tk], item.values[f.key]];
+        }
+        return { ...item, values };
+      });
+      return { ...res, from: res.to, to: res.from, source: { ...res.target }, target: { ...res.source }, items };
+    }
     if (res.service === 'vm') {
       return { ...res, from: res.to, to: res.from, source: { ...res.target }, target: { ...res.source }, vms: res.vms.map(swapGroup) };
     }
@@ -270,6 +328,7 @@ export class CalculatorService {
   }
 
   calculate(res: Resource): CalcResult {
+    if (isUsage(res)) return this.calculateUsage(res);
     const s = this.svc(res.service);
     const { from, to } = res;
     const H = CATALOG.meta.hoursPerMonth;
@@ -351,6 +410,121 @@ export class CalculatorService {
       sourceLabel: `${s[from].name} · ${this.findRegion(from, sReg).name}`,
       targetLabel: `${s[to].name} · ${this.findRegion(to, tReg).name}`,
       suggestions: groupsOf(res).map((g) => this.suggestInstance(res.service, from, g.instance, tReg, osOf(g))),
+    };
+  }
+
+  /** Custo de `qty` unidades numa tabela de faixas (cada faixa vale do seu `from` até o `from` da próxima). */
+  static tiered(qty: number, tiers: PriceTier[]): number {
+    let cost = 0;
+    tiers.forEach((t, i) => {
+      const end = tiers[i + 1]?.from ?? Infinity;
+      if (qty > t.from) cost += (Math.min(qty, end) - t.from) * t.price;
+    });
+    return cost;
+  }
+
+  private calculateUsage(res: UsageResource): CalcResult {
+    const { from, to } = res;
+    const sReg = res.source.region;
+    const tReg = res.target.region;
+    const svc = CATALOG.services[res.service];
+    const missing: string[] = [];
+    const lines: CostLine[] = [];
+
+    /** Lado de uma linha: quantidade × preço da chave (com faixas). `unit` exibido = custo médio por unidade. */
+    const side = (provider: Provider, region: string, key: string, qty: number, desc: string, qtyLabel: string, unitLabel: string): LineSide => {
+      const tiers = this.usagePrice(provider, region, key);
+      if (!tiers) {
+        missing.push(`${CATALOG.providers[provider].short} ${key}`);
+        return { desc, qty: qtyLabel, unit: null, unitLabel, monthly: null };
+      }
+      const cost = CalculatorService.tiered(qty, tiers);
+      const unit = qty > 0 ? cost / qty : tiers[0].price;
+      return { desc, qty: qtyLabel, unit: Math.round(unit * 1e6) / 1e6, unitLabel, monthly: round2(cost) };
+    };
+    const fmt = (n: number) => n.toLocaleString('pt-BR');
+
+    res.items.forEach((item, idx) => {
+      const def = svc.items.find((d) => d.id === item.kind)!;
+      const v = item.values;
+      const num = (key: string) => Math.max(0, Number(v[key]) || 0);
+      const opt = (key: string, p: Provider) => def.fields.find((f) => f.key === key)!.options![p].find((o) => o.id === v[p === from ? key : targetKey(key)]);
+      const label = item.name || `${def.label} ${idx + 1}`;
+      const product = (p: Provider) => def.product[p];
+
+      switch (item.kind) {
+        case 'disk': {
+          const size = num('sizeGb');
+          const count = num('count');
+          const diskSide = (p: Provider, region: string, diskId: string): LineSide => {
+            const dm = this.diskMonthly(p, region, diskId, size);
+            const desc = `${opt('diskType', p)?.name ?? diskId}${dm.label ? ' · ' + dm.label : ''}`;
+            if (dm.monthly == null) missing.push(`${CATALOG.providers[p].short} ${diskId}`);
+            return { desc, qty: `${fmt(count)} disco(s) de ${fmt(size)} GB`, unit: dm.monthly, unitLabel: '/mês por disco', monthly: dm.monthly == null ? null : round2(dm.monthly * count) };
+          };
+          lines.push({ component: `Discos — ${label}`, source: diskSide(from, sReg, String(v.diskType)), target: diskSide(to, tReg, String(v.tDiskType)) });
+          break;
+        }
+        case 'objects':
+        case 'files': {
+          const gb = num('gb');
+          const tier = (p: Provider) => String(v[p === from ? 'tier' : 'tTier']);
+          const desc = (p: Provider) => {
+            const name = opt('tier', p)?.name ?? tier(p);
+            return name.startsWith(def.product[p]) ? name : `${def.product[p]} ${name}`;
+          };
+          const reg = (p: Provider) => (p === from ? sReg : tReg);
+          const storage = (p: Provider) => side(p, reg(p), `${item.kind}.${tier(p)}.storage`, gb, desc(p), `${fmt(gb)} GB`, '/GB-mês');
+          lines.push({ component: `Armazenamento — ${label}`, source: storage(from), target: storage(to) });
+          if (item.kind === 'objects') {
+            for (const [key, name, opKey] of [['writesM', 'Escritas', 'write'], ['readsM', 'Leituras', 'read']] as const) {
+              const millions = num(key);
+              const ops = (p: Provider) =>
+                side(p, reg(p), `objects.${tier(p)}.${opKey}`, millions * 100, desc(p), `${fmt(millions)} milhão(ões) de operações`, '/10 mil operações');
+              lines.push({ component: `${name} — ${label}`, source: ops(from), target: ops(to) });
+            }
+          }
+          break;
+        }
+        case 'appGateway': {
+          const count = num('count');
+          const hours = Math.min(num('hours'), CATALOG.meta.hoursPerMonth);
+          const gwHours = count * hours;
+          const fixed = (p: Provider, region: string) =>
+            side(p, region, 'appGateway.fixed', gwHours, product(p), `${fmt(count)} × ${fmt(hours)} h`, '/h');
+          lines.push({ component: `Gateway — ${label}`, source: fixed(from, sReg), target: fixed(to, tReg) });
+          const units = (p: Provider, region: string, key: string, name: string) =>
+            side(p, region, 'appGateway.unit', gwHours * num(key), `${name} (média ${fmt(num(key))}/h)`, `${fmt(count)} × ${fmt(hours)} h × ${fmt(num(key))}`, `/${name}-hora`);
+          lines.push({
+            component: `Capacidade — ${label}`,
+            source: units(from, sReg, 'units', from === 'azure' ? 'CU' : 'LCU'),
+            target: units(to, tReg, 'tUnits', to === 'azure' ? 'CU' : 'LCU'),
+          });
+          break;
+        }
+        case 'egress': {
+          const gb = num('gb');
+          const out = (p: Provider, region: string) => side(p, region, 'egress', gb, product(p), `${fmt(gb)} GB`, '/GB');
+          lines.push({ component: `Saída de dados — ${label}`, source: out(from, sReg), target: out(to, tReg) });
+          break;
+        }
+      }
+    });
+
+    const sum = (k: 'source' | 'target') => round2(lines.reduce((a, l) => a + (l[k].monthly ?? 0), 0));
+    const sourceTotal = sum('source');
+    const targetTotal = sum('target');
+    const diff = round2(targetTotal - sourceTotal);
+    return {
+      lines,
+      sourceTotal,
+      targetTotal,
+      diff,
+      diffPct: sourceTotal > 0 ? round2((diff / sourceTotal) * 100) : 0,
+      missing: [...new Set(missing)],
+      sourceLabel: `${svc[from].name} · ${this.findRegion(from, sReg).name}`,
+      targetLabel: `${svc[to].name} · ${this.findRegion(to, tReg).name}`,
+      suggestions: [],
     };
   }
 
