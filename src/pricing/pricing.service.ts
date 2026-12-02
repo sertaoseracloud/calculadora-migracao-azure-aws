@@ -81,7 +81,7 @@ export class PricingService {
 
       for (const provider of ['azure', 'aws'] as Provider[]) {
         for (const [reg, d] of Object.entries(out[provider])) {
-          const m = missingPrices(provider, d);
+          const m = missingPrices(provider, d, reg);
           if (m.length) out.warnings.push(`${provider === 'azure' ? 'Azure' : 'AWS'} ${reg}: sem preço para ${m.join(', ')}`);
         }
       }
@@ -111,7 +111,7 @@ export class PricingService {
   }
 }
 
-export function missingPrices(provider: Provider, data: RegionPrices): string[] {
+export function missingPrices(provider: Provider, data: RegionPrices, region?: string): string[] {
   const k8s = CATALOG.services.kubernetes[provider];
   const compute = CATALOG.services.vm[provider];
   const m: string[] = [];
@@ -126,6 +126,10 @@ export function missingPrices(provider: Provider, data: RegionPrices): string[] 
     if (v == null || (Array.isArray(v) && !v.length)) m.push(`disk:${d.id}`);
   }
   if (data.loadBalancer == null) m.push('loadBalancer');
-  for (const key of Object.keys(USAGE_PRICE_KEYS[provider])) if (!data.usage?.[key]?.length) m.push(key);
+  // serviços que não existem na região não contam como falta
+  const unavailable = CATALOG.regions[provider].find((r) => r.id === region)?.unavailable ?? [];
+  for (const key of Object.keys(USAGE_PRICE_KEYS[provider])) {
+    if (!data.usage?.[key]?.length && !unavailable.some((prefix) => key.startsWith(prefix))) m.push(key);
+  }
   return m;
 }

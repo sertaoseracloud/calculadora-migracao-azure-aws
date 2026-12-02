@@ -155,6 +155,36 @@ export const SQL_EDITIONS: Record<Provider, OptionDef[]> = {
  */
 export const NOSQL_UNITS = { cosmosReadRu: 1, cosmosWriteRu: 5, dynamoRead: 0.5, dynamoWrite: 1, cosmosMinRu: 400 } as const;
 
+// Containers e serverless (Fase 3)
+
+/** Container Registry: GB incluídos em cada camada (o excedente é cobrado por GB-mês). */
+export const ACR_INCLUDED_GB: Record<string, number> = { basic: 10, standard: 100, premium: 500 };
+
+/** Azure Functions Flex Consumption: tamanhos de memória de instância (MB). */
+export const FLEX_MEMORY_MB = [512, 2048, 4096] as const;
+
+/** App Service (Linux) ⇄ App Runner: vCPU e memória de cada plano / configuração. */
+export const APP_SERVICE_PLANS: DbSkuDef[] = [
+  { id: 'B1', name: 'Basic B1 (1 vCPU, 1,75 GB)', vcpu: 1, mem: 1.75, map: '1vcpu-2gb' },
+  { id: 'B2', name: 'Basic B2 (2 vCPU, 3,5 GB)', vcpu: 2, mem: 3.5, map: '2vcpu-4gb' },
+  { id: 'B3', name: 'Basic B3 (4 vCPU, 7 GB)', vcpu: 4, mem: 7, map: '4vcpu-8gb' },
+  { id: 'S1', name: 'Standard S1 (1 vCPU, 1,75 GB)', vcpu: 1, mem: 1.75, map: '1vcpu-2gb' },
+  { id: 'S2', name: 'Standard S2 (2 vCPU, 3,5 GB)', vcpu: 2, mem: 3.5, map: '2vcpu-4gb' },
+  { id: 'S3', name: 'Standard S3 (4 vCPU, 7 GB)', vcpu: 4, mem: 7, map: '4vcpu-8gb' },
+  { id: 'P0v3', name: 'Premium P0v3 (1 vCPU, 4 GB)', vcpu: 1, mem: 4, map: '1vcpu-4gb' },
+  { id: 'P1v3', name: 'Premium P1v3 (2 vCPU, 8 GB)', vcpu: 2, mem: 8, map: '2vcpu-6gb' },
+  { id: 'P2v3', name: 'Premium P2v3 (4 vCPU, 16 GB)', vcpu: 4, mem: 16, map: '4vcpu-12gb' },
+];
+
+export const APP_RUNNER_CONFIGS: DbSkuDef[] = [
+  { id: '1vcpu-2gb', name: '1 vCPU, 2 GB', vcpu: 1, mem: 2, map: 'B1' },
+  { id: '1vcpu-4gb', name: '1 vCPU, 4 GB', vcpu: 1, mem: 4, map: 'P0v3' },
+  { id: '2vcpu-4gb', name: '2 vCPU, 4 GB', vcpu: 2, mem: 4, map: 'P1v3' },
+  { id: '2vcpu-6gb', name: '2 vCPU, 6 GB', vcpu: 2, mem: 6, map: 'P1v3' },
+  { id: '4vcpu-8gb', name: '4 vCPU, 8 GB', vcpu: 4, mem: 8, map: 'P2v3' },
+  { id: '4vcpu-12gb', name: '4 vCPU, 12 GB', vcpu: 4, mem: 12, map: 'P2v3' },
+];
+
 const skuMap = (...lists: DbSkuDef[][]) => Object.fromEntries(lists.flat().map((s) => [s.id, s.map]));
 const skuOptions = (skus: DbSkuDef[]): OptionDef[] => skus.map(({ id, name }) => ({ id, name }));
 
@@ -199,7 +229,7 @@ export const CATALOG: Catalog = {
   meta: {
     hoursPerMonth: 730,
     note:
-      'Preços de lista sob demanda, obtidos das APIs oficiais da Azure e da AWS. A saída de dados só entra quando informada no serviço Rede (a franquia de 100 GB/mês da AWS é por conta e não consta da API de preços). Bancos: backup cobrado só além da franquia gratuita (do tamanho do armazenamento provisionado, nos dois provedores); HA/Multi-AZ dobra instância e armazenamento (no SQL Server usa os preços publicados de cada modo). NoSQL: itens de até 1 KB, leitura eventual no DynamoDB; franquias gratuitas por conta não são aplicadas. Não incluem dados processados de load balancer, recuperação de dados de camadas frias, snapshots, impostos nem descontos negociados.',
+      'Preços de lista sob demanda, obtidos das APIs oficiais da Azure e da AWS. A saída de dados só entra quando informada no serviço Rede (a franquia de 100 GB/mês da AWS é por conta e não consta da API de preços). Bancos: backup cobrado só além da franquia gratuita (do tamanho do armazenamento provisionado, nos dois provedores); HA/Multi-AZ dobra instância e armazenamento (no SQL Server usa os preços publicados de cada modo). NoSQL: itens de até 1 KB, leitura eventual no DynamoDB. Containers e serverless: réplicas ativas o tempo todo, sem requisições do Container Apps nem armazenamento temporário. Franquias gratuitas mensais por conta/assinatura não são aplicadas. Não incluem dados processados de load balancer, recuperação de dados de camadas frias, snapshots, impostos nem descontos negociados.',
   },
 
   providers: {
@@ -217,7 +247,7 @@ export const CATALOG: Catalog = {
     aws: [
       { id: 'us-east-1', name: 'US East (N. Virginia)', pair: 'eastus' },
       { id: 'us-east-2', name: 'US East (Ohio)', pair: 'eastus2' },
-      { id: 'sa-east-1', name: 'South America (São Paulo)', pair: 'brazilsouth' },
+      { id: 'sa-east-1', name: 'South America (São Paulo)', pair: 'brazilsouth', unavailable: ['appRunner.'] },
       { id: 'eu-west-1', name: 'Europe (Ireland)', pair: 'westeurope' },
     ],
   },
@@ -479,6 +509,79 @@ export const CATALOG: Catalog = {
             },
             // Azure Standard/Premium já inclui a réplica; na AWS cada cache vira 2 nós (primário + réplica)
             { key: 'count', label: 'Caches (primário + réplica)', type: 'number', sides: 'shared', default: 1, max: 1000 },
+          ],
+        },
+      ],
+    },
+
+    containers: {
+      id: 'containers',
+      kind: 'usage',
+      label: 'Containers e serverless (Container Apps, Functions, App Service ⇄ Fargate, Lambda, App Runner)',
+      azure: { name: 'Azure App Platform' },
+      aws: { name: 'AWS Containers / Serverless' },
+      items: [
+        {
+          id: 'containerApps',
+          label: 'Containers sem cluster',
+          product: { azure: 'Azure Container Apps (consumo)', aws: 'Amazon ECS no Fargate' },
+          fields: [
+            { key: 'vcpu', label: 'vCPU por réplica', type: 'number', sides: 'shared', default: 1, max: 16 },
+            { key: 'memGb', label: 'Memória por réplica', unit: 'GB', type: 'number', sides: 'shared', default: 2, max: 120 },
+            { key: 'replicas', label: 'Réplicas / tarefas', type: 'number', sides: 'shared', default: 2, max: 10000 },
+            { key: 'hours', label: 'Horas/mês', type: 'number', sides: 'shared', default: 730, max: 730 },
+          ],
+        },
+        {
+          id: 'registry',
+          label: 'Registro de imagens',
+          product: { azure: 'Azure Container Registry', aws: 'Amazon ECR' },
+          fields: [
+            {
+              key: 'tier',
+              label: 'Camada',
+              type: 'option',
+              sides: 'both',
+              default: { azure: 'standard', aws: 'private' },
+              options: {
+                azure: [
+                  { id: 'basic', name: 'Basic (10 GB incluídos)' },
+                  { id: 'standard', name: 'Standard (100 GB incluídos)' },
+                  { id: 'premium', name: 'Premium (500 GB incluídos)' },
+                ],
+                aws: [{ id: 'private', name: 'Repositório privado' }],
+              },
+              map: { basic: 'private', standard: 'private', premium: 'private', private: 'standard' },
+            },
+            { key: 'gb', label: 'Imagens armazenadas', unit: 'GB', type: 'number', sides: 'shared', default: 50 },
+          ],
+        },
+        {
+          id: 'functions',
+          label: 'Funções',
+          product: { azure: 'Azure Functions (Flex Consumption)', aws: 'AWS Lambda (x86)' },
+          fields: [
+            { key: 'invocationsM', label: 'Execuções', unit: 'milhões/mês', type: 'number', sides: 'shared', default: 10 },
+            { key: 'durationMs', label: 'Duração média', unit: 'ms', type: 'number', sides: 'shared', default: 200, max: 900000 },
+            { key: 'memoryMb', label: 'Memória', unit: 'MB', type: 'number', sides: 'shared', default: 2048, max: 10240 },
+          ],
+        },
+        {
+          id: 'appService',
+          label: 'Hospedagem de apps',
+          product: { azure: 'Azure App Service (Linux)', aws: 'AWS App Runner' },
+          fields: [
+            {
+              key: 'plan',
+              label: 'Plano / configuração',
+              type: 'option',
+              sides: 'both',
+              default: { azure: 'P1v3', aws: '2vcpu-6gb' },
+              options: { azure: skuOptions(APP_SERVICE_PLANS), aws: skuOptions(APP_RUNNER_CONFIGS) },
+              map: skuMap(APP_SERVICE_PLANS, APP_RUNNER_CONFIGS),
+            },
+            { key: 'count', label: 'Instâncias', type: 'number', sides: 'shared', default: 2, max: 1000 },
+            { key: 'hours', label: 'Horas/mês', type: 'number', sides: 'shared', default: 730, max: 730 },
           ],
         },
       ],

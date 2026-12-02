@@ -56,7 +56,12 @@
   const unitMoney = (v) =>
     v == null
       ? 'sem preço'
-      : new Intl.NumberFormat('pt-BR', { style: 'currency', currency: state.currency.code, maximumFractionDigits: 4 }).format(conv(v));
+      : new Intl.NumberFormat('pt-BR', {
+          style: 'currency',
+          currency: state.currency.code,
+          // preços muito pequenos (GB-s, RCU-hora) precisam de mais casas para não aparecerem como 0,00
+          ...(v !== 0 && Math.abs(conv(v)) < 0.01 ? { maximumSignificantDigits: 4 } : { maximumFractionDigits: 4 }),
+        }).format(conv(v));
   const fmtDate = (iso) => (iso ? new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '—');
   const svc = () => state.catalog.services[state.draft.service];
   const provShort = (p) => state.catalog.providers[p].short;

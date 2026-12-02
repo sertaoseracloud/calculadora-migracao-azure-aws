@@ -49,6 +49,13 @@ export const PRICES_FIXTURE: PriceData = {
         'nosql.serverless': [{ from: 0, price: 0.25 }],
         'nosql.provisioned': [{ from: 0, price: 0.008 }],
         'nosql.storage': [{ from: 0, price: 0.25 }],
+        'containers.vcpu': [{ from: 0, price: 0.0864 }],
+        'containers.mem': [{ from: 0, price: 0.0108 }],
+        'registry.standard': [{ from: 0, price: 0.6666 }],
+        'registry.storage': [{ from: 0, price: 0.1 }],
+        'functions.exec': [{ from: 0, price: 0.4 }],
+        'functions.gbs': [{ from: 0, price: 0.000026 }],
+        'appService.P1v3': [{ from: 0, price: 0.155 }],
       },
     },
   },
@@ -80,6 +87,13 @@ export const PRICES_FIXTURE: PriceData = {
         'nosql.rcu': [{ from: 0, price: 0.00013 }],
         'nosql.wcu': [{ from: 0, price: 0.00065 }],
         'nosql.storage': [{ from: 0, price: 0.25 }],
+        'containers.vcpu': [{ from: 0, price: 0.04048 }],
+        'containers.mem': [{ from: 0, price: 0.004445 }],
+        'registry.storage': [{ from: 0, price: 0.1 }],
+        'functions.exec': [{ from: 0, price: 0.2 }],
+        'functions.gbs': [{ from: 0, price: 0.0000166667 }],
+        'appRunner.vcpu': [{ from: 0, price: 0.064 }],
+        'appRunner.mem': [{ from: 0, price: 0.007 }],
       },
     },
   },
@@ -205,6 +219,23 @@ export function sampleSqlNoSqlResource() {
         name: 'eventos',
         values: { mode: 'serverless', tMode: 'ondemand', readsM: 100, writesM: 20, gb: 50, peak: 2 } as Values,
       },
+    ],
+  };
+}
+
+export function sampleContainersResource() {
+  return {
+    name: 'Apps',
+    service: 'containers' as const,
+    from: 'azure' as const,
+    to: 'aws' as const,
+    source: { region: 'eastus' },
+    target: { region: 'us-east-1' },
+    items: [
+      { kind: 'containerApps', name: 'api', values: { vcpu: 1, memGb: 2, replicas: 2, hours: 730 } as Values },
+      { kind: 'registry', name: 'imagens', values: { tier: 'standard', tTier: 'private', gb: 150 } as Values },
+      { kind: 'functions', name: 'jobs', values: { invocationsM: 10, durationMs: 200, memoryMb: 2048 } as Values },
+      { kind: 'appService', name: 'site', values: { plan: 'P1v3', tPlan: '2vcpu-6gb', count: 2, hours: 730 } as Values },
     ],
   };
 }

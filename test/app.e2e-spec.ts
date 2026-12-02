@@ -4,7 +4,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import request from 'supertest';
-import { PRICES_FIXTURE, sampleDatabaseResource, sampleNetworkResource, sampleSqlNoSqlResource, sampleResource, sampleUsageResource, sampleVmResource } from './fixtures.js';
+import { PRICES_FIXTURE, sampleDatabaseResource, sampleContainersResource, sampleNetworkResource, sampleSqlNoSqlResource, sampleResource, sampleUsageResource, sampleVmResource } from './fixtures.js';
 
 describe('API (e2e)', () => {
   let app: INestApplication;
@@ -191,5 +191,16 @@ describe('API (e2e)', () => {
     const wrongMode = sampleSqlNoSqlResource();
     wrongMode.items[1].values.mode = 'ondemand'; // modo AWS na origem Azure
     await request(http).post('/api/calculator/calculate').send(wrongMode).expect(400);
+  });
+
+  it('calcula containers e serverless e valida o plano por provedor', async () => {
+    const http = app.getHttpServer();
+    const res = await request(http).post('/api/calculator/calculate').send(sampleContainersResource()).expect(200);
+    expect(res.body.missing).toEqual([]);
+    const wrongPlan = sampleContainersResource();
+    wrongPlan.items[3].values.tPlan = 'P1v3'; // plano Azure no destino AWS
+    await request(http).post('/api/calculator/calculate').send(wrongPlan).expect(400);
+    const d = await request(http).get('/api/calculator/default?from=aws&service=containers').expect(200);
+    expect(d.body.items[0].kind).toBe('containerApps');
   });
 });

@@ -55,7 +55,7 @@ export class AwsPricingClient {
     const u: Record<string, PriceTier[]> = {};
     const ut = (p: AwsProduct) => p.attributes.usagetype ?? '';
     const tiers = (rows: { usd: number; from: number }[], mult = 1): PriceTier[] =>
-      [...new Map(rows.map((r) => [r.from, Math.round(r.usd * mult * 1e9) / 1e9]))].map(([from, price]) => ({ from, price })).sort((a, b) => a.from - b.from);
+      [...new Map(rows.map((r) => [r.from, Math.round(r.usd * mult * 1e12) / 1e12]))].map(([from, price]) => ({ from, price })).sort((a, b) => a.from - b.from);
     const set = (key: string, rows: { usd: number; from: number }[], mult = 1) => {
       if (rows.length) u[key] = tiers(rows, mult);
     };
@@ -189,6 +189,31 @@ export class AwsPricingClient {
     set('nosql.rcu', paid(/(^|-)ReadCapacityUnit-Hrs$/));
     set('nosql.wcu', paid(/(^|-)WriteCapacityUnit-Hrs$/));
     set('nosql.storage', paid(/(^|-)TimedStorage-ByteHrs$/));
+
+    // Fargate (Linux x86): vCPU-hora e GB-hora
+    const ecs = await this.offer('AmazonECS', region);
+    versions.AmazonECS = ecs.version;
+    set('containers.vcpu', this.onDemand(ecs, region, (p) => /(^|-)Fargate-vCPU-Hours:perCPU$/.test(ut(p))));
+    set('containers.mem', this.onDemand(ecs, region, (p) => /(^|-)Fargate-GB-Hours$/.test(ut(p))));
+
+    const ecr = await this.offer('AmazonECR', region);
+    versions.AmazonECR = ecr.version;
+    set('registry.storage', this.onDemand(ecr, region, (p) => /(^|-)TimedStorage-ByteHrs$/.test(ut(p))));
+
+    // Lambda x86: requisições por milhão e GB-segundo com faixas de volume
+    const lambda = await this.offer('AWSLambda', region);
+    versions.AWSLambda = lambda.version;
+    set('functions.exec', this.onDemand(lambda, region, (p) => /^([A-Z0-9]+-)?Request$/.test(ut(p))), 1e6);
+    set('functions.gbs', this.onDemand(lambda, region, (p) => /^([A-Z0-9]+-)?Lambda-GB-Second$/.test(ut(p))));
+
+    // App Runner não existe em todas as regiões (ver `unavailable` no catálogo)
+    const noAppRunner = CATALOG.regions.aws.find((r) => r.id === region)?.unavailable?.includes('appRunner.');
+    if (!noAppRunner) {
+      const ar = await this.offer('AWSAppRunner', region);
+      versions.AWSAppRunner = ar.version;
+      set('appRunner.vcpu', this.onDemand(ar, region, (p) => /(^|-)AppRunner-vCPU-hours$/.test(ut(p))));
+      set('appRunner.mem', this.onDemand(ar, region, (p) => /(^|-)AppRunner-GB-hours$/.test(ut(p))));
+    }
 
     // ElastiCache Redis OSS por nó (exclui extended support e variantes)
     const ec = await this.offer('AmazonElastiCache', region);
