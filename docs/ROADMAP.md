@@ -1,0 +1,117 @@
+# Roadmap de serviços
+
+Serviços que podem entrar na calculadora, com a equivalência Azure ⇄ AWS, de onde vem o preço oficial e o esforço
+estimado. A ordem segue dois critérios: **quanto o serviço pesa numa migração típica** e **quão direto é o modelo de
+preço** (serviços cobrados por hora/GB entram antes dos cobrados por requisição ou capacidade abstrata).
+
+Todos os serviços listados têm preço nas APIs que o projeto já usa — Azure Retail Prices API (`serviceName`) e
+AWS Price List Bulk API (código do serviço) — verificado em 02/12/2026. A exceção está marcada.
+
+**Esforço:** P = reaproveita o que existe (dias) · M = novo modelo de cálculo (1–2 semanas) · G = modelo complexo ou
+com várias dimensões de cobrança (2+ semanas).
+
+## Já disponível
+
+| Serviço | Azure | AWS |
+|---|---|---|
+| Kubernetes gerenciado | AKS | EKS |
+| Máquinas virtuais (Linux e Windows) | Azure Virtual Machines | EC2 |
+
+## Fase 1 — Armazenamento e rede básica
+
+O que quase toda migração tem além de compute. Reaproveita a infraestrutura de discos e load balancer.
+
+| Serviço | Azure (`serviceName`) | AWS (código) | Como é cobrado | Esforço |
+|---|---|---|---|---|
+| Discos avulsos | Managed Disks (`Storage`) | EBS (`AmazonEC2`) | Faixa mensal (Azure) × GB-mês (AWS) — os preços já são coletados | P |
+| Armazenamento de objetos | Blob Storage (`Storage`) | S3 (`AmazonS3`) | GB-mês por camada (Hot/Cool/Archive ⇄ Standard/IA/Glacier) + requisições | M |
+| Arquivos compartilhados | Azure Files (`Storage`) | EFS (`AmazonEFS`) | GB-mês por camada | M |
+| Load balancer de aplicação | Application Gateway (`Application Gateway`) | ALB (`AWSELB`) | Hora + unidades de capacidade (CU ⇄ LCU) | M |
+| Saída de dados (egress) | `Bandwidth` | `AWSDataTransfer` | GB por faixa de volume | M |
+
+> **Egress** hoje é a maior lacuna da calculadora: fica fora de todos os totais e costuma ser um custo relevante.
+> Ele pode entrar como um item que vale para qualquer serviço, e não como um serviço à parte.
+
+## Fase 2 — Bancos de dados gerenciados
+
+O maior custo depois de compute na maioria dos ambientes. Instâncias por hora + armazenamento seguem o mesmo
+padrão das VMs.
+
+| Serviço | Azure | AWS | Como é cobrado | Esforço |
+|---|---|---|---|---|
+| PostgreSQL | Azure Database for PostgreSQL Flexible Server | RDS for PostgreSQL / Aurora (`AmazonRDS`) | vCore/instância-hora + GB-mês + backup | M |
+| MySQL | Azure Database for MySQL Flexible Server | RDS for MySQL / Aurora (`AmazonRDS`) | Idem | P (após PostgreSQL) |
+| SQL Server | Azure SQL Database / SQL Managed Instance | RDS for SQL Server (`AmazonRDS`) | vCore-hora com licença + GB-mês; vários modelos (DTU, vCore, serverless) | G |
+| Cache | Azure Cache for Redis (`Redis Cache`) | ElastiCache (`AmazonElastiCache`) | Nó-hora por tamanho | P |
+| NoSQL | Cosmos DB (`Azure Cosmos DB`) | DynamoDB (`AmazonDynamoDB`) | RU/s ⇄ RCU/WCU ou sob demanda — não há equivalência direta de unidade | G |
+| MongoDB compatível | Cosmos DB for MongoDB | DocumentDB (`AmazonDocDB`) | Instância-hora + I/O + GB | M |
+
+## Fase 3 — Containers e serverless
+
+| Serviço | Azure | AWS | Como é cobrado | Esforço |
+|---|---|---|---|---|
+| Containers sem cluster | Container Apps / Container Instances | ECS com Fargate (`AmazonECS`) | vCPU-s e GB-s | M |
+| Registro de imagens | Container Registry | ECR (`AmazonECR`) | Camada por dia (Azure) × GB-mês (AWS) | P |
+| Funções | Azure Functions (`Functions`) | Lambda (`AWSLambda`) | Execuções + GB-s, com franquia gratuita | M |
+| Hospedagem de apps | App Service (`Azure App Service`) | App Runner (`AWSAppRunner`) / Elastic Beanstalk (preço de EC2) | Plano-hora ⇄ vCPU/GB-hora | M |
+
+## Fase 4 — Integração e mensageria
+
+Cobrança por volume (mensagens, eventos, chamadas). Exige que o usuário informe o volume mensal esperado.
+
+| Serviço | Azure | AWS | Como é cobrado | Esforço |
+|---|---|---|---|---|
+| Filas | Service Bus | SQS (`AWSQueueService`) | Operações / milhão de requisições | M |
+| Pub/sub e eventos | Event Grid | EventBridge (`AWSEvents`) / SNS (`AmazonSNS`) | Operações / eventos publicados | M |
+| Streaming | Event Hubs | Kinesis (`AmazonKinesis`) / MSK (`AmazonMSK`) | Unidades de throughput ⇄ shards ou brokers | G |
+| API gateway | API Management | API Gateway (`AmazonApiGateway`) | Unidade-hora por camada ⇄ por chamada | M |
+| Mensageria gerenciada | Service Bus Premium | Amazon MQ (`AmazonMQ`) | Unidade de mensageria-hora ⇄ broker-hora | M |
+
+## Fase 5 — Rede, segurança e operação
+
+Custos "escondidos" que costumam surpreender depois da migração.
+
+| Serviço | Azure | AWS | Como é cobrado | Esforço |
+|---|---|---|---|---|
+| NAT | NAT Gateway | NAT Gateway (`AmazonEC2`) | Hora + GB processado | M — **preço da Azure não encontrado na Retail Prices API; confirmar o meter antes** |
+| VPN site-to-site | VPN Gateway | Site-to-Site VPN (`AmazonVPC`) | Gateway-hora por SKU + conexão-hora | P |
+| Link dedicado | ExpressRoute | Direct Connect (`AWSDirectConnect`) | Porta-hora + GB (depende do plano) | M |
+| Firewall gerenciado | Azure Firewall | Network Firewall (`AWSNetworkFirewall`) | Hora + GB processado | P |
+| CDN | Front Door (`Azure Front Door Service`) | CloudFront (`AmazonCloudFront`) | GB entregue + requisições, por região de borda | M |
+| DNS | Azure DNS (`Azure DNS`) | Route 53 (`AmazonRoute53`) | Zona-mês + milhões de consultas | P |
+| Segredos e chaves | Key Vault | KMS (`awskms`) / Secrets Manager (`AWSSecretsManager`) | Chave/segredo-mês + operações | P |
+| Logs e métricas | Azure Monitor / Log Analytics | CloudWatch (`AmazonCloudWatch`) | GB ingerido + retenção | M |
+| Backup | Azure Backup (`Backup`) | AWS Backup (`AWSBackup`) | Instância protegida + GB armazenado | M |
+
+## Fase 6 — Dados e analytics
+
+Modelos mais heterogêneos; entram por último.
+
+| Serviço | Azure | AWS | Como é cobrado | Esforço |
+|---|---|---|---|---|
+| Data warehouse | Synapse Analytics (`Azure Synapse Analytics`) | Redshift (`AmazonRedshift`) | DWU-hora ⇄ nó-hora ou RPU | G |
+| ETL / orquestração | Data Factory (`Azure Data Factory v2`) | Glue (`AWSGlue`) | Execuções de atividade ⇄ DPU-hora | G |
+
+## Melhorias transversais
+
+Valem para todos os serviços e podem ser intercaladas com as fases acima.
+
+| Melhoria | Por quê | Esforço |
+|---|---|---|
+| Preços reservados reais (1 e 3 anos) | Hoje o desconto é um % digitado; as duas APIs publicam preços de Reserved Instances / Savings Plans | M |
+| Mais regiões | Hoje são 4 pares; cada região a mais só exige incluir o par no catálogo (a coleta AWS cresce ~1 min por região) | P |
+| Importar o ambiente atual | Ler a exportação de custos da Azure (Cost Management) ou da AWS (CUR) e montar o relatório automaticamente | G |
+| Modelos de arquitetura | Recursos pré-montados (ex.: "app web com banco e cache") para começar mais rápido | P |
+| Histórico de preços | Guardar cada coleta diária e mostrar variação ao longo do tempo | M |
+
+## Como adicionar um serviço
+
+O caminho já existe no código (ver também a seção correspondente no [README](../README.md)):
+
+1. **Catálogo** — `src/catalog/catalog.data.ts`: especificações e equivalências.
+2. **Coleta de preços** — `src/pricing/azure-pricing.client.ts` e `src/pricing/aws-pricing.client.ts`: buscar o
+   `serviceName` / código do serviço indicado nas tabelas acima.
+3. **Schema e cálculo** — `src/calculator/resource.schema.ts` (novo tipo na união por `service`) e
+   `src/calculator/calculator.service.ts` (linhas de custo).
+4. **Interface** — `public/js/app.js` e `public/index.html`: campos do novo serviço.
+5. **Testes** — unitário do cálculo e e2e da API.

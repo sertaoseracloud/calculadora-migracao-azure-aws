@@ -128,6 +128,8 @@ scripts/register-daily-task.ps1
 
 ## Adicionando novos serviços
 
+Os próximos serviços planejados, com equivalências e fontes de preço, estão em [docs/ROADMAP.md](docs/ROADMAP.md).
+
 1. `src/catalog/catalog.data.ts`: nova entrada em `services` com especificações e mapeamentos.
 2. `src/pricing/*-pricing.client.ts`: coleta dos preços do serviço nas duas APIs.
 3. `src/calculator/calculator.service.ts`: linhas de custo do serviço em `calculate`.
