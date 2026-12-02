@@ -1,0 +1,575 @@
+/*
+ * Frontend da calculadora — consome a API NestJS (/api/*).
+ * Cálculos, preços e relatórios ficam no backend; o rascunho em edição fica no localStorage.
+ */
+(async function () {
+  const DRAFT_KEY = 'calc-migracao-draft-v2';
+  const PREF_KEY = 'calc-migracao-prefs-v2';
+  const STALE_HOURS = 36;
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) =>
+    String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+  async function api(path, opts = {}) {
+    const res = await fetch(path, {
+      ...opts,
+      headers: opts.body !== undefined ? { 'Content-Type': 'application/json' } : undefined,
+      body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
+    });
+    if (res.status === 204) return null;
+    const data = await res.json().catch(() => null);
+    if (!res.ok) {
+      const msg = data && data.message ? (Array.isArray(data.message) ? data.message.join('; ') : data.message) : `HTTP ${res.status}`;
+      throw new Error(msg);
+    }
+    return data;
+  }
+
+  const state = {
+    catalog: null,
+    prices: null,
+    status: null,
+    draft: null,
+    result: null,
+    report: [],
+    summary: null,
+    editingId: null,
+    currency: { code: 'USD', rate: 5.5 },
+  };
+
+  try {
+    const p = JSON.parse(localStorage.getItem(PREF_KEY));
+    if (p && p.currency) state.currency = p.currency;
+  } catch {}
+
+  function saveLocal() {
+    try {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({ draft: state.draft, editingId: state.editingId }));
+      localStorage.setItem(PREF_KEY, JSON.stringify({ currency: state.currency }));
+    } catch {}
+  }
+
+  const conv = (v) => (state.currency.code === 'BRL' ? v * state.currency.rate : v);
+  const money = (v) =>
+    v == null ? 'sem preço' : new Intl.NumberFormat('pt-BR', { style: 'currency', currency: state.currency.code }).format(conv(v));
+  const unitMoney = (v) =>
+    v == null
+      ? 'sem preço'
+      : new Intl.NumberFormat('pt-BR', { style: 'currency', currency: state.currency.code, maximumFractionDigits: 4 }).format(conv(v));
+  const fmtDate = (iso) => (iso ? new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '—');
+  const svc = () => state.catalog.services[state.draft.service];
+  const provShort = (p) => state.catalog.providers[p].short;
+  const dirLabel = (r) => `${provShort(r.from)} → ${provShort(r.to)}`;
+  const regionPrices = (prov, reg) => (state.prices && state.prices[prov] && state.prices[prov][reg]) || null;
+  const instPrice = (prov, reg, id) => {
+    const r = regionPrices(prov, reg);
+    return r && r.instances[id] != null ? r.instances[id] : null;
+  };
+  const tierPrice = (prov, reg, id) => {
+    const r = regionPrices(prov, reg);
+    return r && r.tiers[id] != null ? r.tiers[id] : null;
+  };
+  const pairRegion = (prov, reg) => (state.catalog.regions[prov].find((r) => r.id === reg) || {}).pair;
+  const pairDisk = (prov, disk) => (svc()[prov].disks.find((d) => d.id === disk) || {}).map;
+
+  function options(list, selected, labelFn) {
+    return list
+      .map((o) => `<option value="${esc(o.id)}"${o.id === selected ? ' selected' : ''}>${esc(labelFn ? labelFn(o) : o.name)}</option>`)
+      .join('');
+  }
+  const instanceLabel = (prov, reg) => (i) =>
+    `${i.id} — ${i.vcpu} vCPU / ${i.mem} GiB${i.arch === 'arm' ? ' (ARM)' : ''} — ${instPrice(prov, reg, i.id) == null ? 'sem preço' : unitMoney(instPrice(prov, reg, i.id)) + '/h'}`;
+
+  function toast(msg, isError) {
+    const t = document.createElement('div');
+    t.className = 'toast' + (isError ? ' error' : '');
+    t.textContent = msg;
+    document.body.appendChild(t);
+    setTimeout(() => t.classList.add('show'), 10);
+    setTimeout(() => {
+      t.classList.remove('show');
+      setTimeout(() => t.remove(), 300);
+    }, isError ? 4500 : 2200);
+  }
+
+  async function loadStatus() {
+    try {
+      state.status = await api('/api/prices/status');
+    } catch {
+      state.status = null;
+    }
+    renderPriceStatus();
+    if (state.status && state.status.refreshing) {
+      setTimeout(async () => {
+        await loadStatus();
+        if (!state.status.refreshing) {
+          await loadPrices();
+          renderConfig();
+          recalc();
+          loadSummary();
+          toast('Preços atualizados.');
+        }
+      }, 10000);
+    }
+  }
+
+  async function loadPrices() {
+    try {
+      state.prices = await api('/api/prices');
+    } catch {
+      state.prices = null;
+    }
+  }
+
+  function renderPriceStatus() {
+    const el = $('priceStatus');
+    const s = state.status;
+    const refreshBtn = `<button type="button" class="btn small" id="refreshPrices"${s && s.refreshing ? ' disabled' : ''}>${s && s.refreshing ? 'Atualizando…' : 'Atualizar agora'}</button>`;
+    if (!s || !s.generatedAt) {
+      el.className = 'price-status error';
+      el.innerHTML = `<span class="dot"></span> ${s && s.refreshing ? 'Coletando preços das APIs oficiais (pode levar alguns minutos)…' : 'Preços ainda não coletados.'} ${refreshBtn}`;
+    } else {
+      const stale = s.ageHours > STALE_HOURS;
+      el.className = `price-status ${stale ? 'warn' : 'ok'}`;
+      const warns = s.warnings || [];
+      el.innerHTML =
+        `<span class="dot"></span> Preços oficiais (${esc(s.sources.azure.name)} · ${esc(s.sources.aws.name)}) atualizados em <b>${esc(fmtDate(s.generatedAt))}</b>` +
+        (stale ? ` — <b>desatualizado</b>` : '') +
+        (s.schedule && s.schedule.nextRun ? ` · próxima atualização automática: ${esc(fmtDate(s.schedule.nextRun))}` : '') +
+        (s.lastRun && s.lastRun.ok === false ? ` · <b>última tentativa falhou</b>: ${esc(s.lastRun.error)}` : '') +
+        ` ${refreshBtn}` +
+        (warns.length ? ` <details><summary>${warns.length} aviso(s)</summary><ul>${warns.map((w) => `<li>${esc(w)}</li>`).join('')}</ul></details>` : '');
+    }
+    $('refreshPrices').addEventListener('click', async () => {
+      try {
+        await api('/api/prices/refresh', { method: 'POST' });
+        toast('Atualização iniciada — leva alguns minutos.');
+        loadStatus();
+      } catch (e) {
+        toast('Não foi possível atualizar: ' + e.message, true);
+      }
+    });
+  }
+
+  function renderConfig() {
+    const d = state.draft;
+    const s = svc();
+    const { from, to } = d;
+    $('resName').value = d.name;
+    $('service').value = d.service;
+    $('clusters').value = d.clusters;
+    document.querySelectorAll('.seg-btn').forEach((b) => b.classList.toggle('active', b.dataset.dir === from));
+    $('srcPill').textContent = `Origem · ${provShort(from)} ${s[from].name}`;
+    $('tgtPill').textContent = `Destino · ${provShort(to)} ${s[to].name}`;
+    $('srcPill').className = `pill ${from}`;
+    $('tgtPill').className = `pill ${to}`;
+    $('srcRegion').innerHTML = options(state.catalog.regions[from], d.source.region, (r) => `${r.name} (${r.id})`);
+    $('tgtRegion').innerHTML = options(state.catalog.regions[to], d.target.region, (r) => `${r.name} (${r.id})`);
+    const tierLabel = (prov, reg) => (t) => `${t.name} — ${tierPrice(prov, reg, t.id) == null ? 'sem preço' : unitMoney(tierPrice(prov, reg, t.id)) + '/h'}`;
+    $('srcTier').innerHTML = options(s[from].tiers, d.source.tier, tierLabel(from, d.source.region));
+    $('tgtTier').innerHTML = options(s[to].tiers, d.target.tier, tierLabel(to, d.target.region));
+    $('srcLb').value = d.source.loadBalancers;
+    $('tgtLb').value = d.target.loadBalancers;
+    $('srcDisc').value = d.source.computeDiscount;
+    $('tgtDisc').value = d.target.computeDiscount;
+    renderPools();
+    renderEditState();
+  }
+
+  function suggestHtml(i) {
+    const p = state.draft.nodePools[i];
+    const sug = state.result && state.result.suggestions ? state.result.suggestions[i] : null;
+    if (!sug || sug === p.tInstance) return sug ? `<span class="tag ok">✓ sugestão automática</span>` : '';
+    return `<span class="tag">Sugerido: ${esc(sug)}</span> <button type="button" class="link" data-act="suggest">usar sugestão</button>`;
+  }
+
+  function renderPools() {
+    const d = state.draft;
+    const s = svc();
+    const { from, to } = d;
+    $('pools').innerHTML = d.nodePools
+      .map(
+        (p, i) => `
+      <div class="pool" data-i="${i}">
+        <div class="pool-head">
+          <input class="pool-name" data-f="name" value="${esc(p.name)}" aria-label="Nome do node pool" />
+          ${d.nodePools.length > 1 ? `<button type="button" class="btn icon" data-act="remove" title="Remover node pool">✕</button>` : ''}
+        </div>
+        <div class="pool-grid">
+          <div class="pool-side src">
+            <span class="side-title ${from}">${esc(provShort(from))}</span>
+            <label class="wide">Instância <select data-f="instance">${options(s[from].instances, p.instance, instanceLabel(from, d.source.region))}</select></label>
+            <label>Nós <input type="number" min="0" step="1" data-f="count" value="${esc(p.count)}" /></label>
+            <label>Horas/mês <input type="number" min="0" max="${state.catalog.meta.hoursPerMonth}" step="1" data-f="hours" value="${esc(p.hours)}" /></label>
+            <label>Disco OS <select data-f="diskType">${options(s[from].disks, p.diskType)}</select></label>
+            <label>Tamanho (GB) <input type="number" min="0" step="1" data-f="diskGb" value="${esc(p.diskGb)}" /></label>
+          </div>
+          <div class="pool-arrow">→</div>
+          <div class="pool-side tgt">
+            <span class="side-title ${to}">${esc(provShort(to))}</span>
+            <label class="wide">Instância equivalente <select data-f="tInstance">${options(s[to].instances, p.tInstance, instanceLabel(to, d.target.region))}</select></label>
+            <div class="suggest wide">${suggestHtml(i)}</div>
+            <label>Nós <input type="number" min="0" step="1" data-f="tCount" value="${esc(p.tCount)}" /></label>
+            <label>Disco OS <select data-f="tDiskType">${options(s[to].disks, p.tDiskType)}</select></label>
+          </div>
+        </div>
+      </div>`,
+      )
+      .join('');
+  }
+
+  let calcTimer = null;
+  let calcSeq = 0;
+  function recalc(immediate) {
+    saveLocal();
+    clearTimeout(calcTimer);
+    calcTimer = setTimeout(doCalc, immediate ? 0 : 150);
+  }
+  async function doCalc() {
+    const seq = ++calcSeq;
+    try {
+      const result = await api('/api/calculator/calculate', { method: 'POST', body: state.draft });
+      if (seq !== calcSeq) return; // resposta antiga
+      state.result = result;
+      renderResult();
+      document.querySelectorAll('.pool').forEach((el) => {
+        const box = el.querySelector('.suggest');
+        if (box) box.innerHTML = suggestHtml(Number(el.dataset.i));
+      });
+      $('calcError').classList.add('hidden');
+    } catch (e) {
+      if (seq !== calcSeq) return;
+      $('calcError').textContent = 'Erro no cálculo: ' + e.message;
+      $('calcError').classList.remove('hidden');
+    }
+  }
+
+  function renderResult() {
+    const res = state.result;
+    if (!res) return;
+    $('totSrcLabel').textContent = `Origem · ${res.sourceLabel}`;
+    $('totTgtLabel').textContent = `Destino · ${res.targetLabel}`;
+    $('totSrc').textContent = money(res.sourceTotal);
+    $('totTgt').textContent = money(res.targetTotal);
+    const sign = res.diff > 0 ? '+' : '';
+    $('totDiff').textContent = sign + money(res.diff);
+    $('totDiffPct').textContent = `${sign}${res.diffPct.toLocaleString('pt-BR')}% · ${sign}${money(res.diff * 12)}/ano`;
+    const box = document.querySelector('.total.diff');
+    box.classList.toggle('up', res.diff > 0);
+    box.classList.toggle('down', res.diff < 0);
+    $('thSrc').textContent = res.sourceLabel;
+    $('thTgt').textContent = res.targetLabel;
+    const cell = (side) =>
+      `<td><div>${esc(side.desc)}</div><small>${esc(side.qty)}${side.unit != null ? ` · ${esc(unitMoney(side.unit))}${esc(side.unitLabel)}` : ''}</small></td>
+       <td class="num ${side.monthly == null ? 'missing' : ''}">${esc(money(side.monthly))}</td>`;
+    $('breakdown').innerHTML =
+      res.lines.map((l) => `<tr><th scope="row">${esc(l.component)}</th>${cell(l.source)}${cell(l.target)}</tr>`).join('') +
+      (res.missing.length
+        ? `<tr class="warn-row"><td colspan="5">⚠ Sem preço oficial na região para: ${esc(res.missing.join(', '))}. Esses itens não entram no total.</td></tr>`
+        : '');
+  }
+
+  async function loadSummary() {
+    try {
+      state.summary = await api('/api/reports/summary');
+      state.report = state.summary.items.map((i) => i.resource);
+    } catch (e) {
+      toast('Erro ao carregar relatório: ' + e.message, true);
+    }
+    renderReport();
+  }
+
+  function exportUrl(kind) {
+    const q = new URLSearchParams({ currency: state.currency.code, rate: String(state.currency.rate) });
+    if (kind === 'print') q.set('autoprint', '1');
+    return `/api/reports/${kind}?${q}`;
+  }
+
+  function renderReport() {
+    const rep = state.summary;
+    const items = rep ? rep.items : [];
+    $('reportEmpty').classList.toggle('hidden', items.length > 0);
+    ['exportCsv', 'exportJson', 'printBtn', 'clearReport'].forEach((id) => ($(id).disabled = !items.length));
+    if (!items.length) {
+      $('reportBody').innerHTML = '';
+      $('reportFoot').innerHTML = '';
+      return;
+    }
+    const cls = (d) => (d > 0 ? 'up' : d < 0 ? 'down' : '');
+    const sign = (d) => (d > 0 ? '+' : '');
+    $('reportBody').innerHTML = items
+      .map(
+        ({ resource: r, result }) => `
+      <tr class="${state.editingId === r.id ? 'editing' : ''}">
+        <td><b>${esc(r.name)}</b><br><small>${esc(r.clusters)} cluster(s) · ${r.nodePools.length} node pool(s)</small></td>
+        <td>${esc(dirLabel(r))}</td>
+        <td>${esc(result.sourceLabel)}</td>
+        <td>${esc(result.targetLabel)}</td>
+        <td class="num">${esc(money(result.sourceTotal))}</td>
+        <td class="num">${esc(money(result.targetTotal))}</td>
+        <td class="num ${cls(result.diff)}">${sign(result.diff)}${esc(money(result.diff))}<br><small>${sign(result.diffPct)}${result.diffPct.toLocaleString('pt-BR')}%</small></td>
+        <td class="row-actions">
+          <button type="button" class="btn small" data-edit="${esc(r.id)}">Editar</button>
+          <button type="button" class="btn small ghost" data-dup="${esc(r.id)}">Duplicar</button>
+          <button type="button" class="btn small danger" data-del="${esc(r.id)}">Remover</button>
+        </td>
+      </tr>`,
+      )
+      .join('');
+    $('reportFoot').innerHTML = `
+      <tr>
+        <td colspan="4">Total mensal (${items.length} recurso(s))</td>
+        <td class="num">${esc(money(rep.sourceTotal))}</td>
+        <td class="num">${esc(money(rep.targetTotal))}</td>
+        <td class="num ${cls(rep.diff)}">${sign(rep.diff)}${esc(money(rep.diff))}<br><small>${sign(rep.annualDiff)}${esc(money(rep.annualDiff))}/ano</small></td>
+        <td></td>
+      </tr>`;
+  }
+
+  function renderEditState() {
+    const editing = !!state.editingId;
+    $('editBadge').classList.toggle('hidden', !editing);
+    $('cancelEdit').classList.toggle('hidden', !editing);
+    $('saveBtn').textContent = editing ? 'Salvar alterações no relatório' : 'Adicionar ao relatório';
+  }
+
+  function renderCurrency() {
+    $('currency').value = state.currency.code;
+    $('rate').value = state.currency.rate;
+    $('rateWrap').classList.toggle('hidden', state.currency.code !== 'BRL');
+  }
+
+  async function newDraft(from) {
+    state.draft = await api(`/api/calculator/default?from=${from || 'azure'}`);
+    state.editingId = null;
+    renderConfig();
+    recalc(true);
+  }
+
+  $('resName').addEventListener('input', (e) => {
+    state.draft.name = e.target.value;
+    saveLocal();
+  });
+  $('clusters').addEventListener('input', (e) => {
+    state.draft.clusters = e.target.value;
+    recalc();
+  });
+
+  document.querySelectorAll('.seg-btn').forEach((b) =>
+    b.addEventListener('click', async () => {
+      if (b.dataset.dir === state.draft.from) return;
+      try {
+        state.draft = await api('/api/calculator/swap', { method: 'POST', body: state.draft });
+        renderConfig();
+        recalc(true);
+      } catch (e) {
+        toast(e.message, true);
+      }
+    }),
+  );
+
+  $('srcRegion').addEventListener('change', (e) => {
+    state.draft.source.region = e.target.value;
+    state.draft.target.region = pairRegion(state.draft.from, e.target.value) || state.draft.target.region;
+    renderConfig();
+    recalc(true);
+  });
+  $('tgtRegion').addEventListener('change', (e) => {
+    state.draft.target.region = e.target.value;
+    renderConfig();
+    recalc(true);
+  });
+  $('srcTier').addEventListener('change', (e) => {
+    state.draft.source.tier = e.target.value;
+    state.draft.target.tier = svc().tierMap[e.target.value] || state.draft.target.tier;
+    renderConfig();
+    recalc(true);
+  });
+  $('tgtTier').addEventListener('change', (e) => {
+    state.draft.target.tier = e.target.value;
+    recalc(true);
+  });
+  [
+    ['srcLb', 'source', 'loadBalancers'],
+    ['tgtLb', 'target', 'loadBalancers'],
+    ['srcDisc', 'source', 'computeDiscount'],
+    ['tgtDisc', 'target', 'computeDiscount'],
+  ].forEach(([id, side, field]) =>
+    $(id).addEventListener('input', (e) => {
+      state.draft[side][field] = e.target.value;
+      if (id === 'srcLb') {
+        state.draft.target.loadBalancers = e.target.value;
+        $('tgtLb').value = e.target.value;
+      }
+      recalc();
+    }),
+  );
+
+  async function suggestFor(p) {
+    const d = state.draft;
+    const q = new URLSearchParams({ service: d.service, from: d.from, instance: p.instance, targetRegion: d.target.region });
+    return (await api(`/api/calculator/suggest?${q}`)).instance;
+  }
+
+  $('addPool').addEventListener('click', async () => {
+    const d = state.draft;
+    const last = d.nodePools[d.nodePools.length - 1];
+    const pool = { ...last, name: `user${d.nodePools.length}` };
+    pool.tInstance = await suggestFor(pool);
+    d.nodePools.push(pool);
+    renderPools();
+    recalc(true);
+  });
+
+  async function onPoolEdit(e) {
+    const el = e.target;
+    const f = el.dataset.f;
+    const wrap = el.closest('.pool');
+    if (!f || !wrap) return;
+    const p = state.draft.nodePools[Number(wrap.dataset.i)];
+    p[f] = el.value;
+    if (f === 'instance' && e.type === 'change') {
+      p.tInstance = await suggestFor(p);
+      renderPools();
+    } else if (f === 'diskType' && e.type === 'change') {
+      p.tDiskType = pairDisk(state.draft.from, p.diskType) || p.tDiskType;
+      renderPools();
+    } else if (f === 'count' && e.type === 'input') {
+      p.tCount = p.count; // espelha por padrão; pode ser ajustado no destino
+      const t = wrap.querySelector('[data-f="tCount"]');
+      if (t) t.value = p.count;
+    }
+    recalc(e.type === 'change');
+  }
+  $('pools').addEventListener('input', (e) => {
+    if (e.target.tagName !== 'SELECT') onPoolEdit(e);
+  });
+  $('pools').addEventListener('change', (e) => {
+    if (e.target.tagName === 'SELECT') onPoolEdit(e);
+  });
+  $('pools').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-act]');
+    if (!btn) return;
+    const i = Number(btn.closest('.pool').dataset.i);
+    const d = state.draft;
+    if (btn.dataset.act === 'remove') d.nodePools.splice(i, 1);
+    if (btn.dataset.act === 'suggest' && state.result) d.nodePools[i].tInstance = state.result.suggestions[i];
+    renderPools();
+    recalc(true);
+  });
+
+  $('saveBtn').addEventListener('click', async () => {
+    const body = { ...state.draft, name: state.draft.name.trim() || `Recurso ${state.report.length + 1}` };
+    try {
+      if (state.editingId) await api(`/api/reports/resources/${encodeURIComponent(state.editingId)}`, { method: 'PUT', body });
+      else await api('/api/reports/resources', { method: 'POST', body });
+      toast('Recurso salvo no relatório.');
+      const from = state.draft.from;
+      await loadSummary();
+      await newDraft(from);
+      state.draft.name = `Cluster ${state.report.length + 1}`;
+      $('resName').value = state.draft.name;
+      saveLocal();
+    } catch (e) {
+      toast('Não foi possível salvar: ' + e.message, true);
+    }
+  });
+
+  $('resetBtn').addEventListener('click', () => newDraft(state.draft.from).then(renderReport));
+  $('cancelEdit').addEventListener('click', () => newDraft(state.draft.from).then(renderReport));
+
+  $('reportBody').addEventListener('click', async (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    try {
+      if (b.dataset.edit) {
+        const r = state.report.find((x) => x.id === b.dataset.edit);
+        state.draft = JSON.parse(JSON.stringify(r));
+        state.editingId = r.id;
+        renderConfig();
+        renderReport();
+        recalc(true);
+        document.querySelector('.config').scrollIntoView({ behavior: 'smooth' });
+      } else if (b.dataset.dup) {
+        await api(`/api/reports/resources/${encodeURIComponent(b.dataset.dup)}/duplicate`, { method: 'POST' });
+        await loadSummary();
+      } else if (b.dataset.del) {
+        const r = state.report.find((x) => x.id === b.dataset.del);
+        if (!confirm(`Remover "${r.name}" do relatório?`)) return;
+        await api(`/api/reports/resources/${encodeURIComponent(b.dataset.del)}`, { method: 'DELETE' });
+        if (state.editingId === b.dataset.del) {
+          state.editingId = null;
+          renderEditState();
+        }
+        await loadSummary();
+      }
+    } catch (err) {
+      toast(err.message, true);
+    }
+  });
+
+  $('exportCsv').addEventListener('click', () => (window.location.href = exportUrl('export.csv')));
+  $('exportJson').addEventListener('click', () => (window.location.href = exportUrl('export.json')));
+  $('printBtn').addEventListener('click', () => window.open(exportUrl('print'), '_blank'));
+  $('importJson').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      const data = JSON.parse(await file.text());
+      const r = await api('/api/reports/import', { method: 'POST', body: data });
+      await loadSummary();
+      toast(`${r.imported} recurso(s) importado(s).`);
+    } catch (err) {
+      toast('Não foi possível importar: ' + err.message, true);
+    }
+  });
+  $('clearReport').addEventListener('click', async () => {
+    if (!confirm('Remover todos os recursos do relatório?')) return;
+    await api('/api/reports/resources', { method: 'DELETE' });
+    state.editingId = null;
+    renderEditState();
+    await loadSummary();
+  });
+
+  $('currency').addEventListener('change', (e) => {
+    state.currency.code = e.target.value;
+    renderCurrency();
+    renderConfig();
+    renderResult();
+    renderReport();
+    saveLocal();
+  });
+  $('rate').addEventListener('input', (e) => {
+    state.currency.rate = Number(e.target.value) || 0;
+    renderConfig();
+    renderResult();
+    renderReport();
+    saveLocal();
+  });
+
+  try {
+    [state.catalog] = await Promise.all([api('/api/catalog'), loadPrices()]);
+  } catch (e) {
+    document.querySelector('main').innerHTML = `<p class="card">Não foi possível conectar à API: ${esc(e.message)}</p>`;
+    return;
+  }
+  $('disclaimer').textContent =
+    state.catalog.meta.note + ' Confira valores finais nas calculadoras oficiais (azure.microsoft.com/pricing/calculator e calculator.aws).';
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(DRAFT_KEY));
+    if (saved && saved.draft) {
+      state.draft = saved.draft;
+      state.editingId = saved.editingId || null;
+    }
+  } catch {}
+  renderCurrency();
+  if (state.draft) {
+    renderConfig();
+    recalc(true);
+  } else await newDraft('azure');
+  loadStatus();
+  loadSummary();
+})();

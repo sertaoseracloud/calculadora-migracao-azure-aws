@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Calculadora de Migração Azure ⇄ AWS</title>
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="brand">
+        <span class="logo"><span class="az">Az</span>⇄<span class="aw">AWS</span></span>
+        <div>
+          <h1>Calculadora de Migração</h1>
+          <p class="subtitle">Estimativa de custos mensais entre Azure e AWS · MVP: Kubernetes (AKS ⇄ EKS)</p>
+        </div>
+      </div>
+      <div class="currency">
+        <label>Moeda
+          <select id="currency">
+            <option value="USD">USD (US$)</option>
+            <option value="BRL">BRL (R$)</option>
+          </select>
+        </label>
+        <label id="rateWrap">Câmbio USD→BRL
+          <input id="rate" type="number" min="0" step="0.01" value="5.50" />
+        </label>
+      </div>
+    </header>
+
+    <div id="priceStatus" class="price-status"></div>
+
+    <main class="layout">
+      <!-- CONFIGURAÇÃO -->
+      <section class="card config">
+        <div class="card-head">
+          <h2>1. Recurso</h2>
+          <span id="editBadge" class="badge hidden">Editando item do relatório</span>
+        </div>
+
+        <div class="grid-3">
+          <label class="span-2">Nome do recurso
+            <input id="resName" type="text" placeholder="ex.: Cluster produção" />
+          </label>
+          <label>Serviço
+            <select id="service">
+              <option value="kubernetes">Kubernetes (AKS ⇄ EKS)</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="direction">
+          <span class="label">Direção da migração</span>
+          <div class="seg" role="group">
+            <button type="button" data-dir="azure" class="seg-btn">Azure → AWS</button>
+            <button type="button" data-dir="aws" class="seg-btn">AWS → Azure</button>
+          </div>
+          <label class="inline">Nº de clusters
+            <input id="clusters" type="number" min="0" step="1" value="1" />
+          </label>
+        </div>
+
+        <div class="sides">
+          <fieldset class="side src">
+            <legend><span class="pill" id="srcPill">Origem</span></legend>
+            <label>Região <select id="srcRegion"></select></label>
+            <label>Control plane <select id="srcTier"></select></label>
+            <div class="grid-2">
+              <label>Load balancers <input id="srcLb" type="number" min="0" step="1" /></label>
+              <label title="Reserved Instances / Savings Plan aplicados ao compute">Desconto compute (%)
+                <input id="srcDisc" type="number" min="0" max="100" step="1" />
+              </label>
+            </div>
+          </fieldset>
+          <div class="arrow" aria-hidden="true">→</div>
+          <fieldset class="side tgt">
+            <legend><span class="pill" id="tgtPill">Destino</span></legend>
+            <label>Região <select id="tgtRegion"></select></label>
+            <label>Control plane <select id="tgtTier"></select></label>
+            <div class="grid-2">
+              <label>Load balancers <input id="tgtLb" type="number" min="0" step="1" /></label>
+              <label title="Reserved Instances / Savings Plan aplicados ao compute">Desconto compute (%)
+                <input id="tgtDisc" type="number" min="0" max="100" step="1" />
+              </label>
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="card-head">
+          <h2>2. Node pools</h2>
+          <button type="button" id="addPool" class="btn ghost">+ Adicionar node pool</button>
+        </div>
+        <div id="pools" class="pools"></div>
+        <p class="hint">A instância de destino é sugerida automaticamente (mesma arquitetura, ≥ vCPU e ≥ memória, preferindo a mesma família). Você pode trocar manualmente.</p>
+      </section>
+
+      <!-- RESULTADO -->
+      <section class="card result">
+        <div class="card-head">
+          <h2>3. Comparativo mensal</h2>
+        </div>
+        <p id="calcError" class="calc-error hidden"></p>
+        <div class="totals">
+          <div class="total src"><span id="totSrcLabel">Origem</span><strong id="totSrc">—</strong></div>
+          <div class="total tgt"><span id="totTgtLabel">Destino</span><strong id="totTgt">—</strong></div>
+          <div class="total diff"><span>Diferença</span><strong id="totDiff">—</strong><small id="totDiffPct"></small></div>
+        </div>
+        <div class="table-wrap">
+          <table class="breakdown">
+            <thead>
+              <tr>
+                <th>Componente</th>
+                <th id="thSrc">Origem</th>
+                <th class="num">Mensal</th>
+                <th id="thTgt">Destino</th>
+                <th class="num">Mensal</th>
+              </tr>
+            </thead>
+            <tbody id="breakdown"></tbody>
+          </table>
+        </div>
+        <div class="actions">
+          <button type="button" id="resetBtn" class="btn ghost">Novo recurso</button>
+          <button type="button" id="cancelEdit" class="btn ghost hidden">Cancelar edição</button>
+          <button type="button" id="saveBtn" class="btn primary">Adicionar ao relatório</button>
+        </div>
+      </section>
+
+      <!-- RELATÓRIO -->
+      <section class="card report span-all">
+        <div class="card-head">
+          <h2>4. Relatório de migração</h2>
+          <div class="btn-row">
+            <button type="button" id="exportCsv" class="btn">Exportar CSV</button>
+            <button type="button" id="exportJson" class="btn">Exportar JSON</button>
+            <button type="button" id="printBtn" class="btn">Imprimir / PDF</button>
+            <label class="btn ghost file">Importar JSON<input id="importJson" type="file" accept="application/json,.json" hidden /></label>
+            <button type="button" id="clearReport" class="btn danger">Limpar</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="report-table">
+            <thead>
+              <tr>
+                <th>Recurso</th>
+                <th>Direção</th>
+                <th>Origem</th>
+                <th>Destino</th>
+                <th class="num">Origem / mês</th>
+                <th class="num">Destino / mês</th>
+                <th class="num">Diferença</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="reportBody"></tbody>
+            <tfoot id="reportFoot"></tfoot>
+          </table>
+        </div>
+        <p id="reportEmpty" class="empty">Nenhum recurso no relatório ainda. Configure um recurso acima e clique em <b>Adicionar ao relatório</b>.</p>
+      </section>
+
+      <p class="disclaimer span-all" id="disclaimer"></p>
+    </main>
+
+    <script src="js/app.js"></script>
+  </body>
+</html>

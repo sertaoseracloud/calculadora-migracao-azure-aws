@@ -1,0 +1,853 @@
+{
+  "generatedAt": "2026-12-02T12:21:21.160Z",
+  "currency": "USD",
+  "sources": {
+    "azure": {
+      "api": "https://prices.azure.com/api/retail/prices",
+      "name": "Azure Retail Prices API"
+    },
+    "aws": {
+      "api": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws",
+      "name": "AWS Price List Bulk API",
+      "versions": {
+        "us-east-1": {
+          "AmazonEKS": "20261111153557",
+          "AWSELB": "20261125185832",
+          "AmazonEC2": "20261201195509"
+        },
+        "us-east-2": {
+          "AmazonEKS": "20261111153557",
+          "AWSELB": "20261125185832",
+          "AmazonEC2": "20261201195509"
+        },
+        "sa-east-1": {
+          "AmazonEKS": "20261111153557",
+          "AWSELB": "20261125185832",
+          "AmazonEC2": "20261201195509"
+        },
+        "eu-west-1": {
+          "AmazonEKS": "20261111153557",
+          "AWSELB": "20261125185832",
+          "AmazonEC2": "20261201195509"
+        }
+      }
+    }
+  },
+  "warnings": [
+    "Azure brazilsouth: sem preço para Standard_D4ps_v5, Standard_D8ps_v5"
+  ],
+  "azure": {
+    "eastus": {
+      "tiers": {
+        "free": 0,
+        "standard": 0.1,
+        "premium": 0.6
+      },
+      "instances": {
+        "Standard_D8s_v5": 0.384,
+        "Standard_D32s_v5": 1.536,
+        "Standard_B2s": 0.0416,
+        "Standard_D2s_v5": 0.096,
+        "Standard_D4ps_v5": 0.154,
+        "Standard_B4ms": 0.166,
+        "Standard_D4s_v5": 0.192,
+        "Standard_D16s_v5": 0.768,
+        "Standard_E8s_v5": 0.504,
+        "Standard_E4s_v5": 0.252,
+        "Standard_F4s_v2": 0.169,
+        "Standard_E2s_v5": 0.126,
+        "Standard_F2s_v2": 0.0846,
+        "Standard_D8ps_v5": 0.308,
+        "Standard_E16s_v5": 1.008,
+        "Standard_F8s_v2": 0.338,
+        "Standard_F16s_v2": 0.677
+      },
+      "disks": {
+        "premium_ssd": [
+          {
+            "tier": "P1",
+            "sizeGb": 4,
+            "monthly": 0.6
+          },
+          {
+            "tier": "P2",
+            "sizeGb": 8,
+            "monthly": 1.2
+          },
+          {
+            "tier": "P3",
+            "sizeGb": 16,
+            "monthly": 2.4
+          },
+          {
+            "tier": "P4",
+            "sizeGb": 32,
+            "monthly": 5.2795
+          },
+          {
+            "tier": "P6",
+            "sizeGb": 64,
+            "monthly": 10.207
+          },
+          {
+            "tier": "P10",
+            "sizeGb": 128,
+            "monthly": 19.71
+          },
+          {
+            "tier": "P15",
+            "sizeGb": 256,
+            "monthly": 38.012142
+          },
+          {
+            "tier": "P20",
+            "sizeGb": 512,
+            "monthly": 73.22
+          },
+          {
+            "tier": "P30",
+            "sizeGb": 1024,
+            "monthly": 135.17
+          },
+          {
+            "tier": "P40",
+            "sizeGb": 2048,
+            "monthly": 259.0457
+          },
+          {
+            "tier": "P50",
+            "sizeGb": 4096,
+            "monthly": 495.5657
+          },
+          {
+            "tier": "P60",
+            "sizeGb": 8192,
+            "monthly": 946.08
+          },
+          {
+            "tier": "P70",
+            "sizeGb": 16384,
+            "monthly": 1802.06
+          },
+          {
+            "tier": "P80",
+            "sizeGb": 32767,
+            "monthly": 3604.11
+          }
+        ],
+        "standard_ssd": [
+          {
+            "tier": "E1",
+            "sizeGb": 4,
+            "monthly": 0.3
+          },
+          {
+            "tier": "E2",
+            "sizeGb": 8,
+            "monthly": 0.6
+          },
+          {
+            "tier": "E3",
+            "sizeGb": 16,
+            "monthly": 1.2
+          },
+          {
+            "tier": "E4",
+            "sizeGb": 32,
+            "monthly": 2.4
+          },
+          {
+            "tier": "E6",
+            "sizeGb": 64,
+            "monthly": 4.8
+          },
+          {
+            "tier": "E10",
+            "sizeGb": 128,
+            "monthly": 9.6
+          },
+          {
+            "tier": "E15",
+            "sizeGb": 256,
+            "monthly": 19.2
+          },
+          {
+            "tier": "E20",
+            "sizeGb": 512,
+            "monthly": 38.4
+          },
+          {
+            "tier": "E30",
+            "sizeGb": 1024,
+            "monthly": 76.8
+          },
+          {
+            "tier": "E40",
+            "sizeGb": 2048,
+            "monthly": 153.6
+          },
+          {
+            "tier": "E50",
+            "sizeGb": 4096,
+            "monthly": 307.2
+          },
+          {
+            "tier": "E60",
+            "sizeGb": 8192,
+            "monthly": 614.4
+          },
+          {
+            "tier": "E70",
+            "sizeGb": 16384,
+            "monthly": 1228.8
+          },
+          {
+            "tier": "E80",
+            "sizeGb": 32767,
+            "monthly": 2457.6
+          }
+        ]
+      },
+      "loadBalancer": 0.025
+    },
+    "eastus2": {
+      "tiers": {
+        "free": 0,
+        "standard": 0.1,
+        "premium": 0.6
+      },
+      "instances": {
+        "Standard_D4ps_v5": 0.154,
+        "Standard_D8s_v5": 0.384,
+        "Standard_B4ms": 0.166,
+        "Standard_D32s_v5": 1.536,
+        "Standard_B2s": 0.0416,
+        "Standard_D16s_v5": 0.768,
+        "Standard_D2s_v5": 0.096,
+        "Standard_D4s_v5": 0.192,
+        "Standard_D8ps_v5": 0.308,
+        "Standard_F4s_v2": 0.169,
+        "Standard_E2s_v5": 0.126,
+        "Standard_F2s_v2": 0.0846,
+        "Standard_E4s_v5": 0.252,
+        "Standard_E8s_v5": 0.504,
+        "Standard_E16s_v5": 1.008,
+        "Standard_F8s_v2": 0.338,
+        "Standard_F16s_v2": 0.677
+      },
+      "disks": {
+        "premium_ssd": [
+          {
+            "tier": "P1",
+            "sizeGb": 4,
+            "monthly": 0.6
+          },
+          {
+            "tier": "P2",
+            "sizeGb": 8,
+            "monthly": 1.2
+          },
+          {
+            "tier": "P3",
+            "sizeGb": 16,
+            "monthly": 2.4
+          },
+          {
+            "tier": "P4",
+            "sizeGb": 32,
+            "monthly": 4.8001
+          },
+          {
+            "tier": "P6",
+            "sizeGb": 64,
+            "monthly": 9.2801
+          },
+          {
+            "tier": "P10",
+            "sizeGb": 128,
+            "monthly": 17.92
+          },
+          {
+            "tier": "P15",
+            "sizeGb": 256,
+            "monthly": 34.56
+          },
+          {
+            "tier": "P20",
+            "sizeGb": 512,
+            "monthly": 66.56
+          },
+          {
+            "tier": "P30",
+            "sizeGb": 1024,
+            "monthly": 122.88
+          },
+          {
+            "tier": "P40",
+            "sizeGb": 2048,
+            "monthly": 235.52
+          },
+          {
+            "tier": "P50",
+            "sizeGb": 4096,
+            "monthly": 450.56
+          },
+          {
+            "tier": "P60",
+            "sizeGb": 8192,
+            "monthly": 860.16
+          },
+          {
+            "tier": "P70",
+            "sizeGb": 16384,
+            "monthly": 1638.4
+          },
+          {
+            "tier": "P80",
+            "sizeGb": 32767,
+            "monthly": 3276.8
+          }
+        ],
+        "standard_ssd": [
+          {
+            "tier": "E1",
+            "sizeGb": 4,
+            "monthly": 0.3
+          },
+          {
+            "tier": "E2",
+            "sizeGb": 8,
+            "monthly": 0.6
+          },
+          {
+            "tier": "E3",
+            "sizeGb": 16,
+            "monthly": 1.2
+          },
+          {
+            "tier": "E4",
+            "sizeGb": 32,
+            "monthly": 2.4
+          },
+          {
+            "tier": "E6",
+            "sizeGb": 64,
+            "monthly": 4.8
+          },
+          {
+            "tier": "E10",
+            "sizeGb": 128,
+            "monthly": 9.6
+          },
+          {
+            "tier": "E15",
+            "sizeGb": 256,
+            "monthly": 19.2
+          },
+          {
+            "tier": "E20",
+            "sizeGb": 512,
+            "monthly": 38.4
+          },
+          {
+            "tier": "E30",
+            "sizeGb": 1024,
+            "monthly": 76.8
+          },
+          {
+            "tier": "E40",
+            "sizeGb": 2048,
+            "monthly": 153.6
+          },
+          {
+            "tier": "E50",
+            "sizeGb": 4096,
+            "monthly": 307.2
+          },
+          {
+            "tier": "E60",
+            "sizeGb": 8192,
+            "monthly": 614.4
+          },
+          {
+            "tier": "E70",
+            "sizeGb": 16384,
+            "monthly": 1228.8
+          },
+          {
+            "tier": "E80",
+            "sizeGb": 32767,
+            "monthly": 2457.6
+          }
+        ]
+      },
+      "loadBalancer": 0.025
+    },
+    "brazilsouth": {
+      "tiers": {
+        "free": 0,
+        "standard": 0.1,
+        "premium": 0.6
+      },
+      "instances": {
+        "Standard_D8s_v5": 0.612,
+        "Standard_B2s": 0.0672,
+        "Standard_D4s_v5": 0.306,
+        "Standard_D16s_v5": 1.224,
+        "Standard_D32s_v5": 2.448,
+        "Standard_D2s_v5": 0.153,
+        "Standard_B4ms": 0.269,
+        "Standard_F8s_v2": 0.524,
+        "Standard_E16s_v5": 1.608,
+        "Standard_F4s_v2": 0.262,
+        "Standard_F2s_v2": 0.131,
+        "Standard_E2s_v5": 0.201,
+        "Standard_E8s_v5": 0.804,
+        "Standard_E4s_v5": 0.402,
+        "Standard_F16s_v2": 1.048
+      },
+      "disks": {
+        "premium_ssd": [
+          {
+            "tier": "P1",
+            "sizeGb": 4,
+            "monthly": 1.2
+          },
+          {
+            "tier": "P2",
+            "sizeGb": 8,
+            "monthly": 2.4
+          },
+          {
+            "tier": "P3",
+            "sizeGb": 16,
+            "monthly": 4.8
+          },
+          {
+            "tier": "P4",
+            "sizeGb": 32,
+            "monthly": 9.1206
+          },
+          {
+            "tier": "P6",
+            "sizeGb": 64,
+            "monthly": 17.6331
+          },
+          {
+            "tier": "P10",
+            "sizeGb": 128,
+            "monthly": 34.05
+          },
+          {
+            "tier": "P15",
+            "sizeGb": 256,
+            "monthly": 65.667857
+          },
+          {
+            "tier": "P20",
+            "sizeGb": 512,
+            "monthly": 126.46
+          },
+          {
+            "tier": "P30",
+            "sizeGb": 1024,
+            "monthly": 233.47
+          },
+          {
+            "tier": "P40",
+            "sizeGb": 2048,
+            "monthly": 447.5143
+          },
+          {
+            "tier": "P50",
+            "sizeGb": 4096,
+            "monthly": 856.1143
+          },
+          {
+            "tier": "P60",
+            "sizeGb": 8192,
+            "monthly": 1634.4
+          },
+          {
+            "tier": "P70",
+            "sizeGb": 16384,
+            "monthly": 3113.14
+          },
+          {
+            "tier": "P80",
+            "sizeGb": 32767,
+            "monthly": 6226.29
+          }
+        ],
+        "standard_ssd": [
+          {
+            "tier": "E1",
+            "sizeGb": 4,
+            "monthly": 0.56
+          },
+          {
+            "tier": "E2",
+            "sizeGb": 8,
+            "monthly": 1.12
+          },
+          {
+            "tier": "E3",
+            "sizeGb": 16,
+            "monthly": 2.24
+          },
+          {
+            "tier": "E4",
+            "sizeGb": 32,
+            "monthly": 4.48
+          },
+          {
+            "tier": "E6",
+            "sizeGb": 64,
+            "monthly": 8.96
+          },
+          {
+            "tier": "E10",
+            "sizeGb": 128,
+            "monthly": 17.92
+          },
+          {
+            "tier": "E15",
+            "sizeGb": 256,
+            "monthly": 35.84
+          },
+          {
+            "tier": "E20",
+            "sizeGb": 512,
+            "monthly": 71.68
+          },
+          {
+            "tier": "E30",
+            "sizeGb": 1024,
+            "monthly": 143.36
+          },
+          {
+            "tier": "E40",
+            "sizeGb": 2048,
+            "monthly": 286.72
+          },
+          {
+            "tier": "E50",
+            "sizeGb": 4096,
+            "monthly": 573.44
+          },
+          {
+            "tier": "E60",
+            "sizeGb": 8192,
+            "monthly": 1146.88
+          },
+          {
+            "tier": "E70",
+            "sizeGb": 16384,
+            "monthly": 2293.76
+          },
+          {
+            "tier": "E80",
+            "sizeGb": 32767,
+            "monthly": 4587.52
+          }
+        ]
+      },
+      "loadBalancer": 0.025
+    },
+    "westeurope": {
+      "tiers": {
+        "free": 0,
+        "standard": 0.1,
+        "premium": 0.6
+      },
+      "instances": {
+        "Standard_D2s_v5": 0.115,
+        "Standard_B4ms": 0.192,
+        "Standard_D4ps_v5": 0.184,
+        "Standard_B2s": 0.048,
+        "Standard_D4s_v5": 0.23,
+        "Standard_D16s_v5": 0.92,
+        "Standard_D32s_v5": 1.84,
+        "Standard_D8s_v5": 0.46,
+        "Standard_E2s_v5": 0.152,
+        "Standard_D8ps_v5": 0.368,
+        "Standard_F2s_v2": 0.097,
+        "Standard_E16s_v5": 1.216,
+        "Standard_F8s_v2": 0.388,
+        "Standard_E4s_v5": 0.304,
+        "Standard_F4s_v2": 0.194,
+        "Standard_E8s_v5": 0.608,
+        "Standard_F16s_v2": 0.776
+      },
+      "disks": {
+        "premium_ssd": [
+          {
+            "tier": "P1",
+            "sizeGb": 4,
+            "monthly": 0.78
+          },
+          {
+            "tier": "P2",
+            "sizeGb": 8,
+            "monthly": 1.56
+          },
+          {
+            "tier": "P3",
+            "sizeGb": 16,
+            "monthly": 3.12
+          },
+          {
+            "tier": "P4",
+            "sizeGb": 32,
+            "monthly": 5.8072
+          },
+          {
+            "tier": "P6",
+            "sizeGb": 64,
+            "monthly": 11.2272
+          },
+          {
+            "tier": "P10",
+            "sizeGb": 128,
+            "monthly": 21.68
+          },
+          {
+            "tier": "P15",
+            "sizeGb": 256,
+            "monthly": 41.811428
+          },
+          {
+            "tier": "P20",
+            "sizeGb": 512,
+            "monthly": 80.54
+          },
+          {
+            "tier": "P30",
+            "sizeGb": 1024,
+            "monthly": 148.68
+          },
+          {
+            "tier": "P40",
+            "sizeGb": 2048,
+            "monthly": 284.9371
+          },
+          {
+            "tier": "P50",
+            "sizeGb": 4096,
+            "monthly": 545.0971
+          },
+          {
+            "tier": "P60",
+            "sizeGb": 8192,
+            "monthly": 1040.64
+          },
+          {
+            "tier": "P70",
+            "sizeGb": 16384,
+            "monthly": 1982.17
+          },
+          {
+            "tier": "P80",
+            "sizeGb": 32767,
+            "monthly": 3964.34
+          }
+        ],
+        "standard_ssd": [
+          {
+            "tier": "E1",
+            "sizeGb": 4,
+            "monthly": 0.3
+          },
+          {
+            "tier": "E2",
+            "sizeGb": 8,
+            "monthly": 0.6
+          },
+          {
+            "tier": "E3",
+            "sizeGb": 16,
+            "monthly": 1.2
+          },
+          {
+            "tier": "E4",
+            "sizeGb": 32,
+            "monthly": 2.4
+          },
+          {
+            "tier": "E6",
+            "sizeGb": 64,
+            "monthly": 4.8
+          },
+          {
+            "tier": "E10",
+            "sizeGb": 128,
+            "monthly": 9.6
+          },
+          {
+            "tier": "E15",
+            "sizeGb": 256,
+            "monthly": 19.2
+          },
+          {
+            "tier": "E20",
+            "sizeGb": 512,
+            "monthly": 38.4
+          },
+          {
+            "tier": "E30",
+            "sizeGb": 1024,
+            "monthly": 76.8
+          },
+          {
+            "tier": "E40",
+            "sizeGb": 2048,
+            "monthly": 153.6
+          },
+          {
+            "tier": "E50",
+            "sizeGb": 4096,
+            "monthly": 307.2
+          },
+          {
+            "tier": "E60",
+            "sizeGb": 8192,
+            "monthly": 614.4
+          },
+          {
+            "tier": "E70",
+            "sizeGb": 16384,
+            "monthly": 1228.8
+          },
+          {
+            "tier": "E80",
+            "sizeGb": 32767,
+            "monthly": 2457.6
+          }
+        ]
+      },
+      "loadBalancer": 0.025
+    }
+  },
+  "aws": {
+    "us-east-1": {
+      "tiers": {
+        "standard": 0.1,
+        "extended": 0.6
+      },
+      "instances": {
+        "m6i.xlarge": 0.192,
+        "m6i.2xlarge": 0.384,
+        "r6i.xlarge": 0.252,
+        "r6i.large": 0.126,
+        "m6g.2xlarge": 0.308,
+        "m6i.8xlarge": 1.536,
+        "m6i.large": 0.096,
+        "c6i.4xlarge": 0.68,
+        "c6i.large": 0.085,
+        "c6i.xlarge": 0.17,
+        "t3.medium": 0.0416,
+        "r6i.4xlarge": 1.008,
+        "t3.xlarge": 0.1664,
+        "m6i.4xlarge": 0.768,
+        "c6i.2xlarge": 0.34,
+        "r6i.2xlarge": 0.504,
+        "m6g.xlarge": 0.154
+      },
+      "disks": {
+        "gp2": 0.1,
+        "gp3": 0.08
+      },
+      "loadBalancer": 0.0225
+    },
+    "us-east-2": {
+      "tiers": {
+        "standard": 0.1,
+        "extended": 0.6
+      },
+      "instances": {
+        "m6i.4xlarge": 0.768,
+        "m6i.large": 0.096,
+        "r6i.large": 0.126,
+        "m6i.8xlarge": 1.536,
+        "c6i.large": 0.085,
+        "m6i.xlarge": 0.192,
+        "c6i.2xlarge": 0.34,
+        "r6i.2xlarge": 0.504,
+        "r6i.4xlarge": 1.008,
+        "c6i.4xlarge": 0.68,
+        "t3.xlarge": 0.1664,
+        "r6i.xlarge": 0.252,
+        "m6g.2xlarge": 0.308,
+        "c6i.xlarge": 0.17,
+        "m6i.2xlarge": 0.384,
+        "m6g.xlarge": 0.154,
+        "t3.medium": 0.0416
+      },
+      "disks": {
+        "gp3": 0.08,
+        "gp2": 0.1
+      },
+      "loadBalancer": 0.0225
+    },
+    "sa-east-1": {
+      "tiers": {
+        "standard": 0.1,
+        "extended": 0.6
+      },
+      "instances": {
+        "c6i.large": 0.131,
+        "m6i.large": 0.153,
+        "m6g.xlarge": 0.2448,
+        "r6i.2xlarge": 0.804,
+        "r6i.4xlarge": 1.608,
+        "m6i.xlarge": 0.306,
+        "t3.medium": 0.0672,
+        "t3.xlarge": 0.2688,
+        "c6i.4xlarge": 1.048,
+        "m6i.8xlarge": 2.448,
+        "m6g.2xlarge": 0.4896,
+        "m6i.4xlarge": 1.224,
+        "r6i.xlarge": 0.402,
+        "c6i.xlarge": 0.262,
+        "r6i.large": 0.201,
+        "m6i.2xlarge": 0.612,
+        "c6i.2xlarge": 0.524
+      },
+      "disks": {
+        "gp3": 0.152,
+        "gp2": 0.19
+      },
+      "loadBalancer": 0.034
+    },
+    "eu-west-1": {
+      "tiers": {
+        "standard": 0.1,
+        "extended": 0.6
+      },
+      "instances": {
+        "m6g.2xlarge": 0.344,
+        "t3.medium": 0.0456,
+        "m6i.8xlarge": 1.712,
+        "m6i.xlarge": 0.214,
+        "m6i.4xlarge": 0.856,
+        "r6i.2xlarge": 0.564,
+        "r6i.large": 0.141,
+        "c6i.xlarge": 0.1824,
+        "c6i.large": 0.0912,
+        "m6i.large": 0.107,
+        "r6i.4xlarge": 1.128,
+        "c6i.2xlarge": 0.3648,
+        "t3.xlarge": 0.1824,
+        "c6i.4xlarge": 0.7296,
+        "r6i.xlarge": 0.282,
+        "m6g.xlarge": 0.172,
+        "m6i.2xlarge": 0.428
+      },
+      "disks": {
+        "gp2": 0.11,
+        "gp3": 0.088
+      },
+      "loadBalancer": 0.0252
+    }
+  }
+}

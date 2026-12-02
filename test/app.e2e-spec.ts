@@ -1,0 +1,115 @@
+import { INestApplication, StandardSchemaValidationPipe } from '@nestjs/common';
+import { NestFactory } from '@nestjs/core';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import request from 'supertest';
+import { PRICES_FIXTURE, sampleResource } from './fixtures.js';
+
+describe('API (e2e)', () => {
+  let app: INestApplication;
+  let dir: string;
+
+  beforeAll(async () => {
+    dir = await mkdtemp(join(tmpdir(), 'calc-e2e-'));
+    process.env.DATA_DIR = dir;
+    process.env.PRICES_REFRESH_ON_BOOT = 'false';
+    const { AppModule } = await import('../src/app.module.js');
+    const { PriceStore } = await import('../src/pricing/price-store.service.js');
+    // NestFactory (e não Test.createTestingModule): o ServeStaticModule escolhe o loader
+    // na compilação, e o TestingModule ainda não tem o adaptador HTTP nesse momento.
+    app = await NestFactory.create(AppModule, { logger: false });
+    app.useGlobalPipes(new StandardSchemaValidationPipe());
+    await app.init();
+    app.get(PriceStore).set(structuredClone(PRICES_FIXTURE));
+  });
+
+  afterAll(async () => {
+    await app?.close();
+    await rm(dir, { recursive: true, force: true });
+  });
+
+  it('GET /api/catalog', async () => {
+    const res = await request(app.getHttpServer()).get('/api/catalog').expect(200);
+    expect(res.body.services.kubernetes.azure.name).toBe('AKS');
+  });
+
+  it('GET /api/prices/status', async () => {
+    const res = await request(app.getHttpServer()).get('/api/prices/status').expect(200);
+    expect(res.body.generatedAt).toBe(PRICES_FIXTURE.generatedAt);
+    expect(res.body.schedule.cron).toBe('30 7 * * *');
+  });
+
+  it('POST /api/calculator/calculate', async () => {
+    const res = await request(app.getHttpServer()).post('/api/calculator/calculate').send(sampleResource()).expect(200);
+    expect(res.body.sourceTotal).toBe(1143.46);
+    expect(res.body.targetTotal).toBe(1067.81);
+  });
+
+  it('rejeita recurso inválido com 400', async () => {
+    const bad = { ...sampleResource(), to: 'azure' };
+    await request(app.getHttpServer()).post('/api/calculator/calculate').send(bad).expect(400);
+    await request(app.getHttpServer()).post('/api/calculator/calculate').send({ service: 'x' }).expect(400);
+    const wrongRegion = sampleResource();
+    wrongRegion.source.region = 'us-east-1'; // região AWS numa origem Azure
+    await request(app.getHttpServer()).post('/api/calculator/calculate').send(wrongRegion).expect(400);
+    const wrongInstance = sampleResource();
+    wrongInstance.nodePools[0].tInstance = 'Standard_D4s_v5'; // VM Azure num destino AWS
+    await request(app.getHttpServer()).post('/api/calculator/calculate').send(wrongInstance).expect(400);
+  });
+
+  it('GET /api/calculator/suggest e /default', async () => {
+    const s = await request(app.getHttpServer())
+      .get('/api/calculator/suggest')
+      .query({ from: 'azure', instance: 'Standard_E4s_v5', targetRegion: 'us-east-1' })
+      .expect(200);
+    expect(s.body.instance).toBe('r6i.xlarge');
+    const d = await request(app.getHttpServer()).get('/api/calculator/default?from=aws').expect(200);
+    expect(d.body.from).toBe('aws');
+    expect(d.body.target.region).toBe('eastus');
+  });
+
+  it('CRUD do relatório e exportações', async () => {
+    const http = app.getHttpServer();
+    const created = await request(http).post('/api/reports/resources').send(sampleResource()).expect(201);
+    const id = created.body.id;
+    expect(id).toBeTruthy();
+
+    await request(http).post(`/api/reports/resources/${id}/duplicate`).expect(201);
+    let sum = await request(http).get('/api/reports/summary').expect(200);
+    expect(sum.body.items).toHaveLength(2);
+    expect(sum.body.sourceTotal).toBe(2286.92);
+
+    await request(http).put(`/api/reports/resources/${id}`).send({ ...sampleResource(), name: 'Editado', clusters: 1 }).expect(200);
+
+    const csv = await request(http).get('/api/reports/export.csv?currency=BRL&rate=5.5').expect(200);
+    expect(csv.headers['content-type']).toContain('text/csv');
+    expect(csv.text).toContain('"Editado"');
+    expect(csv.text).toContain('BRL (câmbio 5,5)');
+
+    const json = await request(http).get('/api/reports/export.json').expect(200);
+    const parsed = JSON.parse(json.text);
+    expect(parsed.resources).toHaveLength(2);
+
+    const html = await request(http).get('/api/reports/print').expect(200);
+    expect(html.headers['content-type']).toContain('text/html');
+    expect(html.text).toContain('Relatório de migração');
+
+    await request(http).delete(`/api/reports/resources/${id}`).expect(204);
+    await request(http).delete('/api/reports/resources/nao-existe').expect(404);
+
+    const imported = await request(http).post('/api/reports/import').send(parsed).expect(201);
+    expect(imported.body.imported).toBe(2);
+    sum = await request(http).get('/api/reports/summary').expect(200);
+    expect(sum.body.items).toHaveLength(3);
+
+    await request(http).delete('/api/reports/resources').expect(204);
+    sum = await request(http).get('/api/reports/summary').expect(200);
+    expect(sum.body.items).toHaveLength(0);
+  });
+
+  it('serve o frontend em /', async () => {
+    const res = await request(app.getHttpServer()).get('/').expect(200);
+    expect(res.text).toContain('Calculadora de Migração');
+  });
+});

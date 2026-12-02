@@ -1,0 +1,131 @@
+# Calculadora de Migração Azure ⇄ AWS (NestJS)
+
+Calculadora para estimar custos mensais ao migrar recursos entre **Azure** e **AWS** (nos dois sentidos).
+MVP: **Kubernetes gerenciado — AKS ⇄ EKS**. Backend em **NestJS 12**; o frontend é estático e servido pelo próprio Nest.
+
+## Como rodar
+
+Requer Node.js 22+.
+
+```powershell
+npm install
+```
+
+```powershell
+npm run build
+```
+
+```powershell
+npm run start:prod
+```
+
+Abra http://localhost:3000. Durante o desenvolvimento use `npm run start:dev` (com recarga automática).
+
+## Funcionalidades
+
+- Direção da migração: Azure → AWS ou AWS → Azure (o botão inverte e espelha a configuração).
+- **Recurso equivalente**: região par, camada do control plane e instância de cada node pool são sugeridas
+  (mesma arquitetura, ≥ vCPU, ≥ memória, mesma família; desempate pelo menor preço) e podem ser trocadas manualmente.
+- Componentes: control plane, nós (por node pool), disco de SO e load balancer.
+- Desconto de compute (%) por lado para simular Reserved Instances / Savings Plans.
+- Moeda USD ou BRL (câmbio configurável).
+- **Relatório** salvo no servidor (`data/reports.json`) com totais mensais e anuais; exportação **CSV** (Excel pt-BR),
+  **JSON** (reimportável) e página **Imprimir / PDF**.
+
+## Preços: APIs oficiais, atualizados diariamente
+
+| Provedor | API | Autenticação |
+|---|---|---|
+| Azure | [Azure Retail Prices API](https://learn.microsoft.com/rest/api/cost-management/retail-prices/azure-retail-prices) | não precisa |
+| AWS | [AWS Price List Bulk API](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/using-ppslong.html) | não precisa |
+
+Os preços ficam em `data/prices.json`. A atualização acontece de três formas:
+
+1. **Cron no NestJS** (`@nestjs/schedule`): todo dia às 07:30 (`America/Sao_Paulo`) enquanto o servidor estiver rodando —
+   ignora a coleta se os preços tiverem menos de 12 h (a tarefa do Windows das 07:00 já cuidou). Na inicialização, se
+   os preços tiverem mais de 24 h (ou não existirem), atualiza em segundo plano. O servidor também recarrega
+   `data/prices.json` quando outro processo o atualiza (verificação a cada minuto).
+2. **Agendador de Tarefas do Windows**: roda o CLI `dist/cli/update-prices.js` (mesmo serviço, sem subir o servidor),
+   útil quando o servidor não fica ligado o tempo todo:
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File scripts\register-daily-task.ps1 -Time 07:00
+   ```
+3. **GitHub Actions** (`.github/workflows/update-prices.yml`): diariamente, com commit de `data/prices.json`.
+
+Manual: `npm run update-prices` (após o build) ou o botão **Atualizar agora** na página.
+A coleta leva cerca de 4 minutos (o EC2 da AWS vem em CSV de ~200–300 MB por região, processado em streaming).
+
+O que é coletado:
+
+- **AKS**: `Standard Uptime SLA` (Standard), `Standard Long Term Support` (Premium); Free = 0.
+- **EKS**: `AmazonEKS-Hours:perCluster`; Extended support = perCluster + `extendedSupport` (cobrado adicionalmente).
+- **VMs/EC2**: Linux, sob demanda, tenancy compartilhada (exclui Windows, Spot, Low Priority, Local Zones).
+- **Discos**: Azure por faixa (P/E, LRS — menor faixa ≥ tamanho); AWS gp3/gp2 por GB-mês (exclui multi-AZ).
+- **Load balancer**: Azure Standard LB (regras incluídas); AWS NLB (por hora).
+
+Não incluídos: tráfego de saída, dados processados/LCU, regras extras de LB, impostos e descontos negociados.
+
+### Variáveis de ambiente
+
+| Variável | Padrão | Descrição |
+|---|---|---|
+| `PORT` | `3000` | Porta HTTP |
+| `DATA_DIR` | `./data` | Onde ficam `prices.json` e `reports.json` |
+| `PRICES_CRON` | `30 7 * * *` | Expressão cron da atualização diária |
+| `PRICES_TZ` | `America/Sao_Paulo` | Fuso do cron |
+| `PRICES_REFRESH_ON_BOOT` | `true` | `false` desativa a atualização ao iniciar |
+| `ADMIN_TOKEN` | — | Se definido, `POST /api/prices/refresh` exige o header `x-admin-token` |
+
+## API
+
+| Método | Rota | Descrição |
+|---|---|---|
+| GET | `/api/catalog` | Serviços, regiões, instâncias, discos e equivalências |
+| GET | `/api/prices` | Preços normalizados (USD) por provedor/região |
+| GET | `/api/prices/status` | Data da coleta, avisos, próxima execução do cron |
+| POST | `/api/prices/refresh` | Dispara a coleta (202) |
+| POST | `/api/calculator/calculate` | Comparativo mensal de um recurso |
+| GET | `/api/calculator/default?from=azure` | Configuração inicial |
+| POST | `/api/calculator/swap` | Inverte origem ⇄ destino |
+| GET | `/api/calculator/suggest?from=&instance=&targetRegion=` | Instância equivalente |
+| GET/POST | `/api/reports/resources` | Lista / adiciona recurso ao relatório |
+| PUT/DELETE | `/api/reports/resources/:id` | Edita / remove |
+| POST | `/api/reports/resources/:id/duplicate` | Duplica |
+| DELETE | `/api/reports/resources` | Limpa o relatório |
+| POST | `/api/reports/import` | Importa JSON exportado |
+| GET | `/api/reports/summary` | Totais do relatório |
+| GET | `/api/reports/export.csv?currency=BRL&rate=5.5` | CSV |
+| GET | `/api/reports/export.json` | JSON |
+| GET | `/api/reports/print?currency=USD` | HTML para imprimir / PDF |
+
+Os corpos são validados com Zod (`StandardSchemaValidationPipe`); entradas inválidas retornam 400.
+
+## Testes
+
+```powershell
+npm test
+```
+
+Unitários do cálculo (`src/**/*.spec.ts`) e e2e da API (`test/*.e2e-spec.ts`), com Vitest.
+
+## Estrutura
+
+```
+src/
+  main.ts                    bootstrap (validação global, porta)
+  app.module.ts              Schedule + ServeStatic + módulos
+  catalog/                   especificações e equivalências (sem preços)
+  pricing/                   clients Azure/AWS, PriceStore, PricingService, cron diário, /api/prices
+  calculator/                CalculatorService (cálculo, sugestões), schemas Zod, /api/calculator
+  reports/                   repositório em arquivo, exportação CSV/JSON/HTML, /api/reports
+  cli/update-prices.ts       coleta sem servidor (Agendador de Tarefas / CI)
+public/                      frontend (HTML/CSS/JS) que consome a API
+data/prices.json             preços coletados
+scripts/register-daily-task.ps1
+```
+
+## Adicionando novos serviços
+
+1. `src/catalog/catalog.data.ts`: nova entrada em `services` com especificações e mapeamentos.
+2. `src/pricing/*-pricing.client.ts`: coleta dos preços do serviço nas duas APIs.
+3. `src/calculator/calculator.service.ts`: linhas de custo do serviço em `calculate`.
