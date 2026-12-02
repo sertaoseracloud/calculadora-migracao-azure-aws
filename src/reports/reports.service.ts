@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import type { Provider } from '../catalog/catalog.types.js';
 import { randomUUID } from 'node:crypto';
 import { CalculatorService } from '../calculator/calculator.service.js';
 import type { Resource } from '../calculator/resource.schema.js';
@@ -62,6 +63,13 @@ export class ReportsService {
       items.push(...added);
       return { imported: added.length };
     });
+  }
+
+  /** Adiciona ao relatório todos os recursos de um modelo de arquitetura. */
+  applyTemplate(id: string, from: Provider, region?: string) {
+    const resources = this.calc.buildTemplate(id, from, region);
+    if (!resources) throw new NotFoundException('Modelo não encontrado.');
+    return this.import(resources);
   }
 
   async summary() {

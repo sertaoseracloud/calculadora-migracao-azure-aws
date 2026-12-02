@@ -50,6 +50,9 @@ Abra http://localhost:3000. Durante o desenvolvimento use `npm run start:dev` (c
   Reservations ⇄ AWS Reserved Instances Standard, sem pagamento antecipado), mais um desconto adicional (%) para
   Savings Plans ou acordos negociados.
 - Moeda USD ou BRL (câmbio configurável).
+- **Modelos de arquitetura**: conjuntos prontos (app web com banco e cache, microsserviços em Kubernetes, serverless
+  orientado a eventos, plataforma de dados, lift-and-shift Windows com SQL Server) adicionados ao relatório num clique,
+  na direção e região escolhidas; cada recurso continua editável. Definidos em `src/catalog/templates.data.ts`.
 - **Relatório** salvo no servidor (`data/reports.json`) com totais mensais e anuais; exportação **CSV** (Excel pt-BR),
   **JSON** (reimportável) e página **Imprimir / PDF**.
 
@@ -171,6 +174,8 @@ não é aplicada.
 | POST | `/api/calculator/swap` | Inverte origem ⇄ destino |
 | GET | `/api/calculator/suggest?service=&from=&instance=&targetRegion=&os=` | Instância equivalente |
 | GET | `/api/calculator/item?service=storage&kind=files&from=azure` | Item de uso com valores padrão |
+| GET | `/api/calculator/templates` | Modelos de arquitetura disponíveis |
+| POST | `/api/reports/templates/:id` | Adiciona um modelo ao relatório (`{ from, region? }`) |
 | GET/POST | `/api/reports/resources` | Lista / adiciona recurso ao relatório |
 | PUT/DELETE | `/api/reports/resources/:id` | Edita / remove |
 | POST | `/api/reports/resources/:id/duplicate` | Duplica |

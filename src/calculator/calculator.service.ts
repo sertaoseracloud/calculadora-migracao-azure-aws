@@ -11,6 +11,7 @@ import {
   type ServiceId,
   type UsageServiceId,
 } from '../catalog/catalog.types.js';
+import { TEMPLATES, type TemplateValue } from '../catalog/templates.data.js';
 import { PriceStore } from '../pricing/price-store.service.js';
 import type { PriceTier } from '../pricing/pricing.types.js';
 import { groupsOf, isUsage, type NodePool, type Resource, type UsageItem, type UsageResource, type VmGroup } from './resource.schema.js';
@@ -236,6 +237,52 @@ export class CalculatorService {
       target: { region: tgtRegion, tier: this.pairTier('standard'), loadBalancers: 1, computeDiscount: 0, pricing: 'ondemand' },
       nodePools: [this.defaultPool(serviceId, from, instance, disk, 'system', tgtRegion)],
     };
+  }
+
+  /** Monta os recursos de um modelo de arquitetura para a direção e a região de origem escolhidas. */
+  buildTemplate(id: string, from: Provider, region?: string): Resource[] | null {
+    const t = TEMPLATES.find((x) => x.id === id);
+    if (!t) return null;
+    const to = otherProvider(from);
+    const srcRegion = region && CATALOG.regions[from].some((r) => r.id === region) ? region : CATALOG.regions[from][0].id;
+    const place = <R extends Resource>(r: R): R => ({
+      ...r,
+      source: { ...r.source, region: srcRegion },
+      target: { ...r.target, region: this.pairRegion(from, srcRegion) },
+    });
+
+    return t.resources.map((spec) => {
+      const base = place(this.defaultResource(from, spec.service));
+      if (spec.service === 'vm' && base.service === 'vm') {
+        const vm = { ...base.vms[0], count: spec.count, tCount: spec.count, os: spec.os ?? 'linux' };
+        return { ...base, name: spec.name, vms: [vm] };
+      }
+      if (spec.service === 'kubernetes' && base.service === 'kubernetes') {
+        const pool = { ...base.nodePools[0], count: spec.nodes, tCount: spec.nodes };
+        return { ...base, name: spec.name, clusters: spec.clusters ?? 1, nodePools: [pool] };
+      }
+      if ('items' in spec && isUsage(base)) {
+        const defs = CATALOG.services[spec.service].items;
+        const items = spec.items.map((it) => {
+          const item = this.defaultUsageItem(spec.service, it.kind, from);
+          const def = defs.find((d) => d.id === it.kind);
+          if (!def) throw new Error(`Modelo ${id}: item ${it.kind} não existe em ${spec.service}`);
+          for (const [key, raw] of Object.entries(it.values ?? {})) {
+            const field = def.fields.find((f) => f.key === key);
+            if (!field) throw new Error(`Modelo ${id}: campo ${key} não existe em ${it.kind}`);
+            const pick = (v: TemplateValue, p: Provider) => (typeof v === 'object' ? v[p] : v);
+            item.values[key] = pick(raw, from);
+            if (field.sides === 'both') {
+              const tk = targetKey(key);
+              item.values[tk] = field.type === 'option' ? (field.map?.[String(pick(raw, from))] ?? item.values[tk]) : pick(raw, to);
+            }
+          }
+          return { ...item, name: it.name ?? item.name };
+        });
+        return { ...base, name: spec.name, items };
+      }
+      throw new Error(`Modelo ${id}: serviço ${spec.service} inválido`);
+    });
   }
 
   swapDirection(res: Resource): Resource {
