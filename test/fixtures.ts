@@ -22,6 +22,21 @@ export const PRICES_FIXTURE: PriceData = {
         standard_ssd: [{ tier: 'E10', sizeGb: 128, monthly: 9.6 }],
       },
       loadBalancer: 0.025,
+      usage: {
+        'objects.hot.storage': [
+          { from: 0, price: 0.02 },
+          { from: 1000, price: 0.01 },
+        ],
+        'objects.hot.write': [{ from: 0, price: 0.05 }],
+        'objects.hot.read': [{ from: 0, price: 0.004 }],
+        'files.hot.storage': [{ from: 0, price: 0.03 }],
+        'appGateway.fixed': [{ from: 0, price: 0.2 }],
+        'appGateway.unit': [{ from: 0, price: 0.008 }],
+        egress: [
+          { from: 0, price: 0 },
+          { from: 100, price: 0.08 },
+        ],
+      },
     },
   },
   aws: {
@@ -31,6 +46,15 @@ export const PRICES_FIXTURE: PriceData = {
       instancesWindows: { 'm6i.xlarge': 0.376, 'm6i.2xlarge': 0.752, 'r6i.xlarge': 0.436 },
       disks: { gp3: 0.08, gp2: 0.1 },
       loadBalancer: 0.0225,
+      usage: {
+        'objects.standard.storage': [{ from: 0, price: 0.023 }],
+        'objects.standard.write': [{ from: 0, price: 0.05 }],
+        'objects.standard.read': [{ from: 0, price: 0.004 }],
+        'files.standard.storage': [{ from: 0, price: 0.3 }],
+        'appGateway.fixed': [{ from: 0, price: 0.0225 }],
+        'appGateway.unit': [{ from: 0, price: 0.008 }],
+        egress: [{ from: 0, price: 0.09 }],
+      },
     },
   },
 };
@@ -81,6 +105,38 @@ export function sampleVmResource(os: 'linux' | 'windows' = 'linux') {
         tCount: 2,
         tDiskType: 'gp3',
       },
+    ],
+  };
+}
+
+type Values = Record<string, string | number>;
+
+export function sampleUsageResource() {
+  return {
+    name: 'Dados',
+    service: 'storage' as const,
+    from: 'azure' as const,
+    to: 'aws' as const,
+    source: { region: 'eastus' },
+    target: { region: 'us-east-1' },
+    items: [
+      { kind: 'objects', name: 'blobs', values: { tier: 'hot', tTier: 'standard', gb: 2000, writesM: 1, readsM: 10 } as Values },
+      { kind: 'files', name: 'share', values: { tier: 'hot', tTier: 'standard', gb: 100 } as Values },
+    ],
+  };
+}
+
+export function sampleNetworkResource() {
+  return {
+    name: 'Rede',
+    service: 'network' as const,
+    from: 'azure' as const,
+    to: 'aws' as const,
+    source: { region: 'eastus' },
+    target: { region: 'us-east-1' },
+    items: [
+      { kind: 'appGateway', name: 'gw', values: { count: 1, hours: 730, units: 2, tUnits: 3 } as Values },
+      { kind: 'egress', name: 'internet', values: { gb: 1100 } as Values },
     ],
   };
 }

@@ -1,7 +1,8 @@
 # Calculadora de Migração Azure ⇄ AWS (NestJS)
 
 Calculadora para estimar custos mensais ao migrar recursos entre **Azure** e **AWS** (nos dois sentidos).
-Serviços: **Kubernetes gerenciado (AKS ⇄ EKS)** e **máquinas virtuais (Azure VM ⇄ Amazon EC2)**. Backend em **NestJS 12**; o frontend é estático e servido pelo próprio Nest.
+Serviços: **Kubernetes (AKS ⇄ EKS)**, **máquinas virtuais (Azure VM ⇄ EC2)**, **discos (Managed Disks ⇄ EBS)**,
+**armazenamento (Blob ⇄ S3, Files ⇄ EFS)** e **rede (Application Gateway ⇄ ALB, saída de dados)**. Backend em **NestJS 12**; o frontend é estático e servido pelo próprio Nest.
 
 ## Como rodar
 
@@ -28,6 +29,8 @@ Abra http://localhost:3000. Durante o desenvolvimento use `npm run start:dev` (c
   (mesma arquitetura, ≥ vCPU, ≥ memória, mesma família; desempate pelo menor preço) e podem ser trocadas manualmente.
 - Kubernetes: control plane, nós (por node pool), disco de SO e load balancer.
 - Máquinas virtuais: grupos de VMs com sistema operacional (Linux ou Windows com licença incluída) e disco de SO.
+- Discos, armazenamento e rede: itens de uso (tipo de disco, camada de armazenamento, GB, milhões de operações,
+  unidades de capacidade, GB de saída) com a opção equivalente sugerida no destino e cálculo por faixa de volume.
 - Desconto de compute (%) por lado para simular Reserved Instances / Savings Plans.
 - Moeda USD ou BRL (câmbio configurável).
 - **Relatório** salvo no servidor (`data/reports.json`) com totais mensais e anuais; exportação **CSV** (Excel pt-BR),
@@ -64,8 +67,14 @@ O que é coletado:
   BYOL, SQL pré-instalado e Local Zones). Instâncias ARM não têm preço de Windows.
 - **Discos**: Azure por faixa (P/E, LRS — menor faixa ≥ tamanho); AWS gp3/gp2 por GB-mês (exclui multi-AZ).
 - **Load balancer**: Azure Standard LB (regras incluídas); AWS NLB (por hora).
+- **Armazenamento**: Blob (LRS) Hot/Cool/Archive ⇄ S3 Standard/Standard-IA/Glacier Deep Archive (GB-mês por faixa,
+  escritas e leituras); Azure Files Hot/Cool ⇄ EFS Standard/IA.
+- **Rede**: Application Gateway Standard v2 (fixo + capacity unit) ⇄ ALB (hora + LCU); saída para a internet pelo
+  roteamento padrão da Azure ⇄ Data Transfer Out da AWS, por faixa de volume.
 
-Não incluídos: tráfego de saída, dados processados/LCU, regras extras de LB, impostos e descontos negociados.
+Não incluídos: dados processados do LB do Kubernetes, recuperação de dados de camadas frias, snapshots, impostos e
+descontos negociados. A franquia de 100 GB/mês de saída da AWS é por conta e não aparece na API de preços, então
+não é aplicada.
 
 ### Variáveis de ambiente
 
@@ -87,9 +96,10 @@ Não incluídos: tráfego de saída, dados processados/LCU, regras extras de LB,
 | GET | `/api/prices/status` | Data da coleta, avisos, próxima execução do cron |
 | POST | `/api/prices/refresh` | Dispara a coleta (202) |
 | POST | `/api/calculator/calculate` | Comparativo mensal de um recurso |
-| GET | `/api/calculator/default?from=azure&service=vm` | Configuração inicial (`kubernetes` ou `vm`) |
+| GET | `/api/calculator/default?from=azure&service=vm` | Configuração inicial (`kubernetes`, `vm`, `disk`, `storage`, `network`) |
 | POST | `/api/calculator/swap` | Inverte origem ⇄ destino |
 | GET | `/api/calculator/suggest?service=&from=&instance=&targetRegion=&os=` | Instância equivalente |
+| GET | `/api/calculator/item?service=storage&kind=files&from=azure` | Item de uso com valores padrão |
 | GET/POST | `/api/reports/resources` | Lista / adiciona recurso ao relatório |
 | PUT/DELETE | `/api/reports/resources/:id` | Edita / remove |
 | POST | `/api/reports/resources/:id/duplicate` | Duplica |

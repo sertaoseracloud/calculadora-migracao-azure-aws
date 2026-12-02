@@ -4,7 +4,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import request from 'supertest';
-import { PRICES_FIXTURE, sampleResource, sampleVmResource } from './fixtures.js';
+import { PRICES_FIXTURE, sampleNetworkResource, sampleResource, sampleUsageResource, sampleVmResource } from './fixtures.js';
 
 describe('API (e2e)', () => {
   let app: INestApplication;
@@ -133,6 +133,37 @@ describe('API (e2e)', () => {
     expect(csv.text).toContain('VMs — app');
     const html = await request(http).get('/api/reports/print').expect(200);
     expect(html.text).toContain('2 VM(s)');
+    await request(http).delete('/api/reports/resources').expect(204);
+  });
+
+  it('calcula serviços de uso e valida os valores contra o catálogo', async () => {
+    const http = app.getHttpServer();
+    const res = await request(http).post('/api/calculator/calculate').send(sampleUsageResource()).expect(200);
+    expect(res.body.targetTotal).toBe(85);
+
+    // números chegam como texto do formulário e são normalizados
+    const asText = sampleNetworkResource();
+    (asText.items[1].values as Record<string, unknown>).gb = '1100';
+    const net = await request(http).post('/api/calculator/calculate').send(asText).expect(200);
+    expect(net.body.lines.at(-1).source.monthly).toBe(80);
+
+    const badTier = sampleUsageResource();
+    badTier.items[0].values.tTier = 'hot'; // camada Azure no destino AWS
+    await request(http).post('/api/calculator/calculate').send(badTier).expect(400);
+    const badKind = { ...sampleUsageResource(), items: [{ kind: 'appGateway', name: 'x', values: {} }] };
+    await request(http).post('/api/calculator/calculate').send(badKind).expect(400);
+    const negative = sampleNetworkResource();
+    negative.items[1].values.gb = -1;
+    await request(http).post('/api/calculator/calculate').send(negative).expect(400);
+
+    const item = await request(http).get('/api/calculator/item').query({ service: 'storage', kind: 'files', from: 'azure' }).expect(200);
+    expect(item.body.values).toMatchObject({ tier: 'hot', tTier: 'standard', gb: 500 });
+    const def = await request(http).get('/api/calculator/default?from=azure&service=disk').expect(200);
+    expect(def.body.items[0].values).toMatchObject({ diskType: 'premium_ssd', tDiskType: 'gp3' });
+
+    await request(http).post('/api/reports/resources').send(sampleUsageResource()).expect(201);
+    const csv = await request(http).get('/api/reports/export.csv').expect(200);
+    expect(csv.text).toContain('Armazenamento — blobs');
     await request(http).delete('/api/reports/resources').expect(204);
   });
 });

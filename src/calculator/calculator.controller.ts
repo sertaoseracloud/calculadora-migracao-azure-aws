@@ -4,9 +4,10 @@ import { CalculatorService } from './calculator.service.js';
 import { resourceSchema, type Resource } from './resource.schema.js';
 
 const providerSchema = z.enum(['azure', 'aws']);
-const serviceSchema = z.enum(['kubernetes', 'vm']);
+const serviceSchema = z.enum(['kubernetes', 'vm', 'disk', 'storage', 'network']);
+const computeServiceSchema = z.enum(['kubernetes', 'vm']);
 const suggestQuery = z.object({
-  service: serviceSchema.default('kubernetes'),
+  service: computeServiceSchema.default('kubernetes'),
   os: z.enum(['linux', 'windows']).default('linux'),
   from: providerSchema,
   instance: z.string().min(1),
@@ -14,6 +15,7 @@ const suggestQuery = z.object({
 });
 
 const defaultQuery = z.object({ from: providerSchema.default('azure'), service: serviceSchema.default('kubernetes') });
+const itemQuery = z.object({ from: providerSchema, service: z.enum(['disk', 'storage', 'network']), kind: z.string().min(1) });
 
 @Controller('api/calculator')
 export class CalculatorController {
@@ -34,6 +36,12 @@ export class CalculatorController {
   @HttpCode(200)
   swap(@Body({ schema: resourceSchema }) resource: Resource) {
     return this.calc.swapDirection(resource);
+  }
+
+  /** Item de uso com valores padrão (o destino já recebe a opção equivalente). */
+  @Get('item')
+  item(@Query({ schema: itemQuery }) q: z.infer<typeof itemQuery>) {
+    return this.calc.defaultUsageItem(q.service, q.kind, q.from);
   }
 
   @Get('suggest')

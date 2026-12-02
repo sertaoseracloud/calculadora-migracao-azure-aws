@@ -38,7 +38,9 @@ export class ReportExportService {
   }
 
   private size(r: Resource) {
-    return r.service === 'kubernetes' ? `${r.clusters} cluster(s)` : `${r.vms.reduce((a, g) => a + Number(g.count), 0)} VM(s)`;
+    if (r.service === 'kubernetes') return `${r.clusters} cluster(s)`;
+    if (r.service === 'vm') return `${r.vms.reduce((a, g) => a + Number(g.count), 0)} VM(s)`;
+    return `${r.items.length} item(ns)`;
   }
 
   private curLabel(cur: Currency) {

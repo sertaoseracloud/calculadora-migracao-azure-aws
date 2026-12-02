@@ -1,7 +1,7 @@
-import { PRICES_FIXTURE, sampleResource, sampleVmResource } from '../../test/fixtures.js';
+import { PRICES_FIXTURE, sampleNetworkResource, sampleResource, sampleUsageResource, sampleVmResource } from '../../test/fixtures.js';
 import { PriceStore } from '../pricing/price-store.service.js';
 import { CalculatorService } from './calculator.service.js';
-import type { K8sResource, VmResource } from './resource.schema.js';
+import type { K8sResource, UsageResource, VmResource } from './resource.schema.js';
 
 describe('CalculatorService', () => {
   let calc: CalculatorService;
@@ -111,6 +111,71 @@ describe('CalculatorService', () => {
       const swapped = calc.swapDirection(sampleVmResource('windows')) as VmResource;
       expect(swapped.from).toBe('aws');
       expect(swapped.vms[0]).toMatchObject({ instance: 'm6i.xlarge', tInstance: 'Standard_D4s_v5', os: 'windows' });
+    });
+  });
+
+  describe('serviços de uso', () => {
+    it('calcula por faixa de volume', () => {
+      const tiers = [
+        { from: 0, price: 0 },
+        { from: 100, price: 0.08 },
+        { from: 1000, price: 0.05 },
+      ];
+      expect(CalculatorService.tiered(50, tiers)).toBe(0);
+      expect(CalculatorService.tiered(600, tiers)).toBeCloseTo(40); // 500 × 0.08
+      expect(CalculatorService.tiered(1500, tiers)).toBeCloseTo(97); // 900 × 0.08 + 500 × 0.05
+    });
+
+    it('calcula objetos (faixas + operações) e arquivos', () => {
+      const res = calc.calculate(sampleUsageResource());
+      const by = Object.fromEntries(res.lines.map((l) => [l.component, l]));
+      expect(by['Armazenamento — blobs'].source.monthly).toBe(30); // 1000 × 0.02 + 1000 × 0.01
+      expect(by['Armazenamento — blobs'].target.monthly).toBe(46); // 2000 × 0.023
+      expect(by['Escritas — blobs'].source.monthly).toBe(5); // 1 M = 100 × 10 mil × 0.05
+      expect(by['Leituras — blobs'].target.monthly).toBe(4); // 10 M = 1000 × 10 mil × 0.004
+      expect(by['Armazenamento — share'].source.monthly).toBe(3);
+      expect(by['Armazenamento — share'].target.monthly).toBe(30);
+      expect(by['Armazenamento — blobs'].target.desc).toBe('S3 Standard');
+      expect(res.sourceTotal).toBe(42);
+      expect(res.targetTotal).toBe(85); // 46 + 5 + 4 + 30
+      expect(res.missing).toEqual([]);
+    });
+
+    it('calcula load balancer de aplicação e saída de dados', () => {
+      const res = calc.calculate(sampleNetworkResource());
+      const by = Object.fromEntries(res.lines.map((l) => [l.component, l]));
+      expect(by['Gateway — gw'].source.monthly).toBe(146); // 730 × 0.2
+      expect(by['Capacidade — gw'].source.monthly).toBe(11.68); // 730 × 2 CU × 0.008
+      expect(by['Capacidade — gw'].target.monthly).toBe(17.52); // 730 × 3 LCU × 0.008
+      expect(by['Saída de dados — internet'].source.monthly).toBe(80); // (1100 − 100) × 0.08
+      expect(by['Saída de dados — internet'].target.monthly).toBe(99); // 1100 × 0.09
+    });
+
+    it('calcula discos avulsos com a mesma regra de faixa/GB dos node pools', () => {
+      const r = {
+        ...sampleUsageResource(),
+        service: 'disk' as const,
+        items: [{ kind: 'disk', name: 'dados', values: { diskType: 'premium_ssd', tDiskType: 'gp3', sizeGb: 100, count: 3 } }],
+      };
+      const res = calc.calculate(r);
+      expect(res.lines[0].source.monthly).toBe(60); // P10 $20 × 3
+      expect(res.lines[0].target.monthly).toBe(24); // 100 GB × 0.08 × 3
+    });
+
+    it('sinaliza preço ausente', () => {
+      const r = sampleUsageResource();
+      r.items[0].values.tier = 'cool';
+      expect(calc.calculate(r).missing).toContain('Azure objects.cool.storage');
+    });
+
+    it('cria item padrão com opção equivalente e inverte a direção', () => {
+      expect(calc.defaultUsageItem('storage', 'objects', 'azure').values).toMatchObject({ tier: 'hot', tTier: 'standard' });
+      expect(calc.defaultUsageItem('storage', 'files', 'aws').values).toMatchObject({ tier: 'standard', tTier: 'hot' });
+      const d = calc.defaultResource('aws', 'network') as UsageResource;
+      expect(d.items[0].kind).toBe('appGateway');
+      const swapped = calc.swapDirection(sampleNetworkResource()) as UsageResource;
+      expect(swapped.from).toBe('aws');
+      expect(swapped.items[0].values).toMatchObject({ units: 3, tUnits: 2 });
     });
   });
 });

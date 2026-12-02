@@ -4,7 +4,7 @@ import type { Provider } from '../catalog/catalog.types.js';
 import { AWS_BULK, AwsPricingClient } from './aws-pricing.client.js';
 import { AZURE_API, AzurePricingClient } from './azure-pricing.client.js';
 import { PriceStore } from './price-store.service.js';
-import type { PriceData, RegionPrices } from './pricing.types.js';
+import { USAGE_PRICE_KEYS, type PriceData, type RegionPrices } from './pricing.types.js';
 
 export interface RefreshRun {
   startedAt: string;
@@ -126,5 +126,6 @@ export function missingPrices(provider: Provider, data: RegionPrices): string[] 
     if (v == null || (Array.isArray(v) && !v.length)) m.push(`disk:${d.id}`);
   }
   if (data.loadBalancer == null) m.push('loadBalancer');
+  for (const key of Object.keys(USAGE_PRICE_KEYS[provider])) if (!data.usage?.[key]?.length) m.push(key);
   return m;
 }
