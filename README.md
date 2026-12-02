@@ -3,7 +3,8 @@
 Calculadora para estimar custos mensais ao migrar recursos entre **Azure** e **AWS** (nos dois sentidos).
 Serviços: **Kubernetes (AKS ⇄ EKS)**, **máquinas virtuais (Azure VM ⇄ EC2)**, **discos (Managed Disks ⇄ EBS)**,
 **armazenamento (Blob ⇄ S3, Files ⇄ EFS)**, **rede (Application Gateway ⇄ ALB, saída de dados)** e
-**bancos de dados (PostgreSQL/MySQL Flexible Server ⇄ RDS, Azure Cache for Redis ⇄ ElastiCache)**. Backend em **NestJS 12**; o frontend é estático e servido pelo próprio Nest.
+**bancos de dados (PostgreSQL/MySQL Flexible Server ⇄ RDS, Azure SQL Database ⇄ RDS for SQL Server,
+Cosmos DB ⇄ DynamoDB, Azure Cache for Redis ⇄ ElastiCache)**. Backend em **NestJS 12**; o frontend é estático e servido pelo próprio Nest.
 
 ## Como rodar
 
@@ -31,7 +32,8 @@ Abra http://localhost:3000. Durante o desenvolvimento use `npm run start:dev` (c
 - Kubernetes: control plane, nós (por node pool), disco de SO e load balancer.
 - Máquinas virtuais: grupos de VMs com sistema operacional (Linux ou Windows com licença incluída) e disco de SO.
 - Bancos de dados: instância equivalente (mesma vCPU e memória), alta disponibilidade (HA ⇄ Multi-AZ),
-  armazenamento e backup além da franquia; cache Redis pelo tamanho de memória.
+  armazenamento e backup além da franquia; SQL Server com edição e licença incluída; NoSQL pelo volume de
+  leituras/escritas (serverless/on-demand ou provisionado); cache Redis pelo tamanho de memória.
 - Discos, armazenamento e rede: itens de uso (tipo de disco, camada de armazenamento, GB, milhões de operações,
   unidades de capacidade, GB de saída) com a opção equivalente sugerida no destino e cálculo por faixa de volume.
 - Desconto de compute (%) por lado para simular Reserved Instances / Savings Plans.
@@ -79,6 +81,14 @@ O que é coletado:
   além da franquia. HA com redundância de zona e Multi-AZ mantêm uma standby igual, então dobram instância e
   armazenamento. Azure Cache for Redis Standard/Premium (preço do cache, já com a réplica) ⇄ ElastiCache Redis
   (2 nós por cache: primário + réplica).
+- **SQL Server**: Azure SQL Database vCore Gen5 (General Purpose / Business Critical; compute + licença por vCore,
+  adicional de redundância de zona no General Purpose) ⇄ RDS for SQL Server com licença incluída (Standard /
+  Enterprise; preços Single-AZ e Multi-AZ publicados, já que o Multi-AZ não é exatamente o dobro). A AWS não
+  oferece Enterprise em instâncias de 2 vCPU; essa combinação aparece como sem preço.
+- **NoSQL**: Cosmos DB API NoSQL (serverless por milhão de RU; provisionado por 100 RU/s-hora, mínimo de 400 RU/s)
+  ⇄ DynamoDB Standard (on-demand por milhão de RRU/WRU; provisionado por RCU/WCU-hora). Supõe itens de até 1 KB:
+  leitura = 1 RU / 0,5 RRU (leitura eventual), escrita = 5 RU / 1 WRU. No provisionado, a capacidade é a média por
+  segundo × o fator de pico informado. As franquias gratuitas por conta do DynamoDB não são aplicadas.
 
 Não incluídos: dados processados do LB do Kubernetes, recuperação de dados de camadas frias, snapshots, impostos e
 descontos negociados. A franquia de 100 GB/mês de saída da AWS é por conta e não aparece na API de preços, então

@@ -137,7 +137,51 @@ export class AzurePricingClient {
       `serviceName eq 'Redis Cache' and armRegionName eq '${region}' and priceType eq 'Consumption' and (productName eq 'Azure Redis Cache Standard' or productName eq 'Azure Redis Cache Premium')`,
     );
     for (const s of AZURE_REDIS_SKUS) set(`redis.${s.id}`, redis.filter((i) => i.skuName === s.id && i.meterName === `${s.id} Cache`));
+
+    await this.sqlDatabase(region, u);
+
+    // Cosmos DB (API NoSQL): serverless por milhão de RU, provisionado por 100 RU/s-hora (região única)
+    const cosmos = await this.query(
+      `serviceName eq 'Azure Cosmos DB' and armRegionName eq '${region}' and priceType eq 'Consumption' and (productName eq 'Azure Cosmos DB' or productName eq 'Azure Cosmos DB serverless')`,
+    );
+    const cm = (product: string, sku: string, meter: string) =>
+      cosmos.filter((i) => i.productName === product && i.skuName === sku && i.meterName === meter);
+    set('nosql.serverless', cm('Azure Cosmos DB serverless', 'RUs', '1M RUs'));
+    set('nosql.provisioned', cm('Azure Cosmos DB', 'RUs', '100 RU/s'));
+    set('nosql.storage', cm('Azure Cosmos DB', 'RUs', 'Data Stored'));
     return u;
+  }
+
+  /** Azure SQL Database vCore Gen5 (single database): compute + licença por vCore, redundância de zona, armazenamento. */
+  private async sqlDatabase(region: string, u: Record<string, PriceTier[]>) {
+    const flat = (price: number | undefined, key: string) => {
+      if (price != null) u[key] = [{ from: 0, price }];
+    };
+    const rows = await this.query(
+      `serviceName eq 'SQL Database' and armRegionName eq '${region}' and priceType eq 'Consumption' and startswith(productName, 'SQL Database Single/Elastic Pool')`,
+    );
+    const prod = (name: string) => rows.filter((i) => i.productName === `SQL Database Single/Elastic Pool ${name}`);
+    const perVcore = (list: AzureItem[], sku: string, meter: string) => list.find((i) => i.skuName === sku && i.meterName === meter)?.retailPrice;
+
+    const gp = prod('General Purpose - Compute Gen5');
+    flat(perVcore(gp, 'vCore', 'vCore'), 'sqlserver.gp.vcore');
+    // adicional de redundância de zona, cobrado por vCore além do compute
+    flat(perVcore(gp, '1 vCore Zone Redundancy', 'Zone Redundancy vCore'), 'sqlserver.gp.zone');
+    flat(perVcore(prod('Business Critical - Compute Gen5'), 'vCore', 'vCore'), 'sqlserver.bc.vcore');
+    const gpStorage = prod('General Purpose - Storage');
+    flat(perVcore(gpStorage, 'General Purpose', 'General Purpose Data Stored'), 'sqlserver.gp.storage');
+    flat(perVcore(gpStorage, 'General Purpose Zone Redundancy', 'General Purpose Zone Redundancy Data Stored'), 'sqlserver.gp.storageZone');
+    flat(perVcore(prod('Business Critical - Storage'), 'Business Critical', 'Business Critical Data Stored'), 'sqlserver.bc.storage');
+    flat(perVcore(prod('PITR Backup Storage'), 'Backup LRS', 'LRS Data Stored'), 'sqlserver.backup');
+
+    // licença: produto global, igual em todas as regiões
+    const license = await this.query(
+      `serviceName eq 'SQL Database' and armRegionName eq 'Global' and priceType eq 'Consumption' and endswith(productName, '- SQL License')`,
+    );
+    const lic = (edition: string) =>
+      license.find((i) => i.productName === `SQL Database Single/Elastic Pool ${edition} - SQL License` && i.meterName === 'vCore')?.retailPrice;
+    flat(lic('General Purpose'), 'sqlserver.gp.license');
+    flat(lic('Business Critical'), 'sqlserver.bc.license');
   }
 
   /** Flexible Server: instância (B* por instância; D/E por vCore), armazenamento e backup além da franquia. */

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import { CATALOG } from '../catalog/catalog.data.js';
+import { AZURE_SQL_SKUS, CATALOG, NOSQL_UNITS } from '../catalog/catalog.data.js';
 import {
   otherProvider,
   targetKey,
@@ -443,6 +443,21 @@ export class CalculatorService {
       return { desc, qty: qtyLabel, unit: Math.round(unit * 1e6) / 1e6, unitLabel, monthly: round2(cost) };
     };
     const fmt = (n: number) => n.toLocaleString('pt-BR');
+    /** Preço unitário (sem faixas) de uma chave; registra a falta. */
+    const flat = (provider: Provider, region: string, key: string): number | null => {
+      const tiers = this.usagePrice(provider, region, key);
+      if (!tiers) missing.push(`${CATALOG.providers[provider].short} ${key}`);
+      return tiers ? tiers[0].price : null;
+    };
+    /** Lado montado a partir de vários preços: `cost` null quando falta algum. */
+    const composed = (desc: string, qtyLabel: string, cost: number | null, unit: number | null, unitLabel: string): LineSide => ({
+      desc,
+      qty: qtyLabel,
+      unit: cost == null || unit == null ? null : Math.round(unit * 1e6) / 1e6,
+      unitLabel,
+      monthly: cost == null ? null : round2(cost),
+    });
+    const all = (...prices: (number | null)[]) => (prices.some((p) => p == null) ? null : (prices as number[]));
 
     res.items.forEach((item, idx) => {
       const def = svc.items.find((d) => d.id === item.kind)!;
@@ -546,6 +561,101 @@ export class CalculatorService {
               side(p, reg(p), `${item.kind}.backup`, backupGb, `Backup além da franquia`, `${fmt(backupGb)} GB`, '/GB-mês');
             lines.push({ component: `Backup — ${label}`, source: backup(from), target: backup(to) });
           }
+          break;
+        }
+        case 'sqlserver': {
+          const count = num('count');
+          const gb = num('storageGb');
+          const hours = CATALOG.meta.hoursPerMonth;
+          const reg = (p: Provider) => (p === from ? sReg : tReg);
+          const val = (key: string, p: Provider) => String(v[p === from ? key : targetKey(key)]);
+          const isHa = (p: Provider) => ['zone', 'multi'].includes(val('ha', p));
+          const haLabel = (p: Provider) => (isHa(p) ? ` · ${opt('ha', p)?.name}` : '');
+          const edition = (p: Provider) => opt('edition', p)?.name ?? val('edition', p);
+
+          const instance = (p: Provider): LineSide => {
+            const region = reg(p);
+            const desc = `${opt('sku', p)?.name ?? val('sku', p)} · ${edition(p)}${haLabel(p)}`;
+            const qty = `${fmt(count)} × ${fmt(hours)} h`;
+            let hourly: number | null;
+            if (p === 'azure') {
+              // vCore-hora = compute + licença (+ adicional de redundância de zona no General Purpose; no Business Critical é gratuito)
+              const ed = val('edition', p);
+              const vcpu = AZURE_SQL_SKUS.find((s) => s.id === val('sku', p))?.vcpu ?? 0;
+              const parts = all(
+                flat(p, region, `sqlserver.${ed}.vcore`),
+                flat(p, region, `sqlserver.${ed}.license`),
+                ed === 'gp' && isHa(p) ? flat(p, region, 'sqlserver.gp.zone') : 0,
+              );
+              hourly = parts ? parts.reduce((a, b) => a + b, 0) * vcpu : null;
+            } else {
+              hourly = flat(p, region, `sqlserver.${val('edition', p)}.${isHa(p) ? 'multiAz' : 'instance'}.${val('sku', p)}`);
+            }
+            return composed(desc, qty, hourly == null ? null : hourly * count * hours, hourly, '/h (licença incluída)');
+          };
+          lines.push({ component: `Instância — ${label}`, source: instance(from), target: instance(to) });
+
+          const storage = (p: Provider) => {
+            if (p === 'azure') {
+              const ed = val('edition', p);
+              const key = ed === 'gp' && isHa(p) ? 'sqlserver.gp.storageZone' : `sqlserver.${ed}.storage`;
+              return side(p, reg(p), key, gb * count, `${product(p)} · ${edition(p)}`, `${fmt(count)} × ${fmt(gb)} GB`, '/GB-mês');
+            }
+            const mult = isHa(p) ? 2 : 1;
+            return side(p, reg(p), 'sqlserver.storage', gb * count * mult, `${product(p)} · gp3`, `${fmt(count)} × ${fmt(gb)} GB${mult > 1 ? ' × 2' : ''}`, '/GB-mês');
+          };
+          lines.push({ component: `Armazenamento — ${label}`, source: storage(from), target: storage(to) });
+          const backupGb = num('backupGb');
+          if (backupGb > 0) {
+            const backup = (p: Provider) => side(p, reg(p), 'sqlserver.backup', backupGb, 'Backup além da franquia', `${fmt(backupGb)} GB`, '/GB-mês');
+            lines.push({ component: `Backup — ${label}`, source: backup(from), target: backup(to) });
+          }
+          break;
+        }
+        case 'nosql': {
+          const readsM = num('readsM');
+          const writesM = num('writesM');
+          const gb = num('gb');
+          const peak = Math.max(1, num('peak'));
+          const hours = CATALOG.meta.hoursPerMonth;
+          const perSec = (millions: number) => (millions * 1e6) / (hours * 3600);
+          const reg = (p: Provider) => (p === from ? sReg : tReg);
+          const mode = (p: Provider) => String(v[p === from ? 'mode' : 'tMode']);
+          const U = NOSQL_UNITS;
+          const ops = readsM + writesM;
+          const opsLabel = `${fmt(readsM)} M leituras + ${fmt(writesM)} M escritas`;
+          const perMillion = (cost: number | null) => (cost != null && ops > 0 ? cost / ops : null);
+
+          const throughput = (p: Provider): LineSide => {
+            const region = reg(p);
+            const name = `${product(p)} · ${opt('mode', p)?.name ?? mode(p)}`;
+            if (p === 'azure' && mode(p) === 'serverless') {
+              const ru = readsM * U.cosmosReadRu + writesM * U.cosmosWriteRu;
+              const price = flat(p, region, 'nosql.serverless');
+              const cost = price == null ? null : ru * price;
+              return composed(name, `${opsLabel} = ${fmt(round2(ru))} M RU`, cost, perMillion(cost), '/milhão de operações (média)');
+            }
+            if (p === 'azure') {
+              // RU/s provisionadas em blocos de 100, mínimo de 400 por container
+              const ruPerSec = Math.max(U.cosmosMinRu, Math.ceil(((perSec(readsM) * U.cosmosReadRu + perSec(writesM) * U.cosmosWriteRu) * peak) / 100) * 100);
+              const price = flat(p, region, 'nosql.provisioned');
+              const cost = price == null ? null : (ruPerSec / 100) * hours * price;
+              return composed(name, `${fmt(ruPerSec)} RU/s × ${fmt(hours)} h`, cost, price, '/100 RU/s-hora');
+            }
+            if (mode(p) === 'ondemand') {
+              const prices = all(flat(p, region, 'nosql.read'), flat(p, region, 'nosql.write'));
+              const cost = prices ? readsM * U.dynamoRead * prices[0] + writesM * U.dynamoWrite * prices[1] : null;
+              return composed(name, `${fmt(readsM * U.dynamoRead)} M RRU + ${fmt(writesM * U.dynamoWrite)} M WRU`, cost, perMillion(cost), '/milhão de operações (média)');
+            }
+            const rcu = Math.ceil(perSec(readsM) * U.dynamoRead * peak);
+            const wcu = Math.ceil(perSec(writesM) * U.dynamoWrite * peak);
+            const prices = all(flat(p, region, 'nosql.rcu'), flat(p, region, 'nosql.wcu'));
+            const cost = prices ? (rcu * prices[0] + wcu * prices[1]) * hours : null;
+            return composed(name, `${fmt(rcu)} RCU + ${fmt(wcu)} WCU × ${fmt(hours)} h`, cost, cost == null ? null : cost / hours, '/h (RCU + WCU)');
+          };
+          lines.push({ component: `Operações — ${label}`, source: throughput(from), target: throughput(to) });
+          const storage = (p: Provider) => side(p, reg(p), 'nosql.storage', gb, product(p), `${fmt(gb)} GB`, '/GB-mês');
+          lines.push({ component: `Armazenamento — ${label}`, source: storage(from), target: storage(to) });
           break;
         }
         case 'redis': {

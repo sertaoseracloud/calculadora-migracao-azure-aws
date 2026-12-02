@@ -4,7 +4,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import request from 'supertest';
-import { PRICES_FIXTURE, sampleDatabaseResource, sampleNetworkResource, sampleResource, sampleUsageResource, sampleVmResource } from './fixtures.js';
+import { PRICES_FIXTURE, sampleDatabaseResource, sampleNetworkResource, sampleSqlNoSqlResource, sampleResource, sampleUsageResource, sampleVmResource } from './fixtures.js';
 
 describe('API (e2e)', () => {
   let app: INestApplication;
@@ -179,5 +179,17 @@ describe('API (e2e)', () => {
     await request(http).post('/api/calculator/calculate').send(wrongHa).expect(400);
     const d = await request(http).get('/api/calculator/default?from=aws&service=database').expect(200);
     expect(d.body.items[0]).toMatchObject({ kind: 'postgresql', values: { sku: 'db.m6i.xlarge', tSku: 'D4ds_v5' } });
+  });
+
+  it('calcula SQL Server e NoSQL e valida edição e modo por provedor', async () => {
+    const http = app.getHttpServer();
+    const res = await request(http).post('/api/calculator/calculate').send(sampleSqlNoSqlResource()).expect(200);
+    expect(res.body.sourceTotal).toBe(804); // 730 + 11.5 + 50 + 12.5
+    const wrongEdition = sampleSqlNoSqlResource();
+    wrongEdition.items[0].values.tEdition = 'gp'; // edição Azure no destino AWS
+    await request(http).post('/api/calculator/calculate').send(wrongEdition).expect(400);
+    const wrongMode = sampleSqlNoSqlResource();
+    wrongMode.items[1].values.mode = 'ondemand'; // modo AWS na origem Azure
+    await request(http).post('/api/calculator/calculate').send(wrongMode).expect(400);
   });
 });

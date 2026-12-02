@@ -40,6 +40,15 @@ export const PRICES_FIXTURE: PriceData = {
         'postgresql.storage': [{ from: 0, price: 0.115 }],
         'postgresql.backup': [{ from: 0, price: 0.095 }],
         'redis.C3': [{ from: 0, price: 0.45 }],
+        'sqlserver.gp.vcore': [{ from: 0, price: 0.15 }],
+        'sqlserver.gp.license': [{ from: 0, price: 0.1 }],
+        'sqlserver.gp.zone': [{ from: 0, price: 0.09 }],
+        'sqlserver.gp.storage': [{ from: 0, price: 0.115 }],
+        'sqlserver.gp.storageZone': [{ from: 0, price: 0.23 }],
+        'sqlserver.backup': [{ from: 0, price: 0.1 }],
+        'nosql.serverless': [{ from: 0, price: 0.25 }],
+        'nosql.provisioned': [{ from: 0, price: 0.008 }],
+        'nosql.storage': [{ from: 0, price: 0.25 }],
       },
     },
   },
@@ -62,6 +71,15 @@ export const PRICES_FIXTURE: PriceData = {
         'postgresql.storage': [{ from: 0, price: 0.115 }],
         'postgresql.backup': [{ from: 0, price: 0.095 }],
         'redis.cache.m6g.large': [{ from: 0, price: 0.149 }],
+        'sqlserver.standard.instance.db.m6i.xlarge': [{ from: 0, price: 1.224 }],
+        'sqlserver.standard.multiAz.db.m6i.xlarge': [{ from: 0, price: 2.448 }],
+        'sqlserver.storage': [{ from: 0, price: 0.115 }],
+        'sqlserver.backup': [{ from: 0, price: 0.095 }],
+        'nosql.read': [{ from: 0, price: 0.125 }],
+        'nosql.write': [{ from: 0, price: 0.625 }],
+        'nosql.rcu': [{ from: 0, price: 0.00013 }],
+        'nosql.wcu': [{ from: 0, price: 0.00065 }],
+        'nosql.storage': [{ from: 0, price: 0.25 }],
       },
     },
   },
@@ -164,6 +182,29 @@ export function sampleDatabaseResource() {
         values: { sku: 'D4ds_v5', tSku: 'db.m6i.xlarge', ha: 'zone', tHa: 'multi', count: 1, storageGb: 100, backupGb: 50 } as Values,
       },
       { kind: 'redis', name: 'sessoes', values: { sku: 'C3', tSku: 'cache.m6g.large', count: 1 } as Values },
+    ],
+  };
+}
+
+export function sampleSqlNoSqlResource() {
+  return {
+    name: 'Dados corporativos',
+    service: 'database' as const,
+    from: 'azure' as const,
+    to: 'aws' as const,
+    source: { region: 'eastus' },
+    target: { region: 'us-east-1' },
+    items: [
+      {
+        kind: 'sqlserver',
+        name: 'erp',
+        values: { sku: 'vc4', tSku: 'db.m6i.xlarge', edition: 'gp', tEdition: 'standard', ha: 'none', tHa: 'single', count: 1, storageGb: 100, backupGb: 0 } as Values,
+      },
+      {
+        kind: 'nosql',
+        name: 'eventos',
+        values: { mode: 'serverless', tMode: 'ondemand', readsM: 100, writesM: 20, gb: 50, peak: 2 } as Values,
+      },
     ],
   };
 }

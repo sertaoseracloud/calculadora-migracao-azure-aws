@@ -24,6 +24,8 @@ com várias dimensões de cobrança (2+ semanas).
 | PostgreSQL | Azure Database for PostgreSQL Flexible Server | RDS for PostgreSQL |
 | MySQL | Azure Database for MySQL Flexible Server | RDS for MySQL |
 | Cache Redis | Azure Cache for Redis (Standard/Premium) | ElastiCache for Redis |
+| SQL Server | Azure SQL Database (vCore) | RDS for SQL Server |
+| NoSQL | Cosmos DB (API NoSQL) | DynamoDB |
 
 ## Fase 1 — Armazenamento e rede básica ✅ entregue
 
@@ -43,9 +45,14 @@ O que quase toda migração tem além de compute. Implementada com um modelo gen
 
 ## Fase 2 — Bancos de dados gerenciados 🟡 em andamento
 
-O maior custo depois de compute na maioria dos ambientes. **Entregues:** PostgreSQL, MySQL e cache Redis, como itens
-do serviço "Bancos de dados" (mesmo modelo de itens de uso da Fase 1). **Pendentes:** SQL Server, Cosmos DB ⇄
-DynamoDB e DocumentDB.
+O maior custo depois de compute na maioria dos ambientes. **Entregues:** PostgreSQL, MySQL, SQL Server, Cosmos DB ⇄
+DynamoDB e cache Redis, como itens do serviço "Bancos de dados" (mesmo modelo de itens de uso da Fase 1).
+**Pendente:** MongoDB compatível (DocumentDB).
+
+> **DocumentDB:** a Retail Prices API publica para o Azure DocumentDB (antigo Cosmos DB for MongoDB vCore) dois
+> preços de nó por tamanho (`Coordinator Node` e `Worker Node`), e a página de preços carrega os valores
+> dinamicamente, então não deu para confirmar qual medidor vale para um cluster M30–M80. Do lado AWS, o
+> DocumentDB também cobra I/O por milhão de operações. Fica para quando o medidor estiver confirmado.
 
 > Aurora não entrou: o equivalente direto do Flexible Server é o RDS. A cobrança de I/O do Aurora Standard
 > depende do volume de operações, que a calculadora ainda não pede.
@@ -54,9 +61,9 @@ DynamoDB e DocumentDB.
 |---|---|---|---|---|
 | PostgreSQL ✅ | Azure Database for PostgreSQL Flexible Server | RDS for PostgreSQL / Aurora (`AmazonRDS`) | vCore/instância-hora + GB-mês + backup | M |
 | MySQL ✅ | Azure Database for MySQL Flexible Server | RDS for MySQL / Aurora (`AmazonRDS`) | Idem | P (após PostgreSQL) |
-| SQL Server | Azure SQL Database / SQL Managed Instance | RDS for SQL Server (`AmazonRDS`) | vCore-hora com licença + GB-mês; vários modelos (DTU, vCore, serverless) | G |
+| SQL Server ✅ | Azure SQL Database / SQL Managed Instance | RDS for SQL Server (`AmazonRDS`) | vCore-hora com licença + GB-mês; vários modelos (DTU, vCore, serverless) | G |
 | Cache ✅ | Azure Cache for Redis (`Redis Cache`) | ElastiCache (`AmazonElastiCache`) | Nó-hora por tamanho | P |
-| NoSQL | Cosmos DB (`Azure Cosmos DB`) | DynamoDB (`AmazonDynamoDB`) | RU/s ⇄ RCU/WCU ou sob demanda — não há equivalência direta de unidade | G |
+| NoSQL ✅ | Cosmos DB (`Azure Cosmos DB`) | DynamoDB (`AmazonDynamoDB`) | RU/s ⇄ RCU/WCU ou sob demanda — não há equivalência direta de unidade | G |
 | MongoDB compatível | Cosmos DB for MongoDB | DocumentDB (`AmazonDocDB`) | Instância-hora + I/O + GB | M |
 
 ## Fase 3 — Containers e serverless

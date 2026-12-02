@@ -1,4 +1,4 @@
-import { PRICES_FIXTURE, sampleDatabaseResource, sampleNetworkResource, sampleResource, sampleUsageResource, sampleVmResource } from '../../test/fixtures.js';
+import { PRICES_FIXTURE, sampleDatabaseResource, sampleNetworkResource, sampleSqlNoSqlResource, sampleResource, sampleUsageResource, sampleVmResource } from '../../test/fixtures.js';
 import { PriceStore } from '../pricing/price-store.service.js';
 import { CalculatorService } from './calculator.service.js';
 import type { K8sResource, UsageResource, VmResource } from './resource.schema.js';
@@ -209,6 +209,54 @@ describe('CalculatorService', () => {
       expect(calc.calculate(r).missing).toContain('Azure mysql.instance.D4ds_v5');
       expect(calc.defaultUsageItem('database', 'postgresql', 'aws').values).toMatchObject({ sku: 'db.m6i.xlarge', tSku: 'D4ds_v5', ha: 'single', tHa: 'none' });
       expect(calc.defaultUsageItem('database', 'redis', 'azure').values).toMatchObject({ sku: 'C3', tSku: 'cache.m6g.large' });
+    });
+  });
+
+  describe('SQL Server e NoSQL', () => {
+    const lineOf = (res: ReturnType<CalculatorService['calculate']>, c: string) => res.lines.find((l) => l.component === c)!;
+
+    it('SQL Server: vCore com licença na Azure e instância com licença na AWS', () => {
+      const res = calc.calculate(sampleSqlNoSqlResource());
+      expect(lineOf(res, 'Instância — erp').source.monthly).toBe(730); // (0.15 + 0.10) × 4 vCores × 730
+      expect(lineOf(res, 'Instância — erp').target.monthly).toBe(893.52); // 1.224 × 730
+      expect(lineOf(res, 'Armazenamento — erp').source.monthly).toBe(11.5);
+      expect(res.missing).toEqual([]);
+    });
+
+    it('SQL Server com HA: adicional de zona na Azure e preço Multi-AZ publicado na AWS', () => {
+      const r = sampleSqlNoSqlResource();
+      Object.assign(r.items[0].values, { ha: 'zone', tHa: 'multi' });
+      const res = calc.calculate(r);
+      expect(lineOf(res, 'Instância — erp').source.monthly).toBe(992.8); // (0.15 + 0.10 + 0.09) × 4 × 730
+      expect(lineOf(res, 'Instância — erp').target.monthly).toBe(1787.04); // 2.448 × 730
+      expect(lineOf(res, 'Armazenamento — erp').source.monthly).toBe(23); // 100 GB × 0.23 (ZRS)
+      expect(lineOf(res, 'Armazenamento — erp').target.monthly).toBe(23); // 100 GB × 2 × 0.115
+    });
+
+    it('NoSQL serverless ⇄ on-demand pelo volume de operações', () => {
+      const res = calc.calculate(sampleSqlNoSqlResource());
+      expect(lineOf(res, 'Operações — eventos').source.monthly).toBe(50); // (100 × 1 + 20 × 5) M RU × 0.25
+      expect(lineOf(res, 'Operações — eventos').target.monthly).toBe(18.75); // 100 × 0.5 × 0.125 + 20 × 0.625
+      expect(lineOf(res, 'Armazenamento — eventos').target.monthly).toBe(12.5);
+    });
+
+    it('NoSQL provisionado: mínimo de 400 RU/s na Azure e RCU/WCU no pico na AWS', () => {
+      const r = sampleSqlNoSqlResource();
+      Object.assign(r.items[1].values, { mode: 'provisioned', tMode: 'provisioned' });
+      const res = calc.calculate(r);
+      const ops = lineOf(res, 'Operações — eventos');
+      expect(ops.source.qty).toContain('400 RU/s');
+      expect(ops.source.monthly).toBe(23.36); // 4 × 100 RU/s × 730 × 0.008
+      expect(ops.target.qty).toContain('39 RCU + 16 WCU');
+      expect(ops.target.monthly).toBe(11.29); // (39 × 0.00013 + 16 × 0.00065) × 730
+    });
+
+    it('cria itens com o equivalente e sinaliza preço ausente', () => {
+      expect(calc.defaultUsageItem('database', 'sqlserver', 'aws').values).toMatchObject({ sku: 'db.m6i.xlarge', tSku: 'vc4', edition: 'standard', tEdition: 'gp' });
+      expect(calc.defaultUsageItem('database', 'nosql', 'azure').values).toMatchObject({ mode: 'serverless', tMode: 'ondemand' });
+      const r = sampleSqlNoSqlResource();
+      Object.assign(r.items[0].values, { edition: 'bc', tEdition: 'enterprise' });
+      expect(calc.calculate(r).missing).toEqual(expect.arrayContaining(['Azure sqlserver.bc.vcore', 'AWS sqlserver.enterprise.instance.db.m6i.xlarge']));
     });
   });
 });
