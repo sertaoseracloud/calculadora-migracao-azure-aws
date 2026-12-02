@@ -336,14 +336,18 @@ export class AwsPricingClient {
         }
         continue;
       }
-      if (!line.includes('"OnDemand"')) continue; // filtro rápido
+      const isReserved = line.includes('"Reserved"');
+      if (!line.includes('"OnDemand"') && !isReserved) continue; // filtro rápido
       const isCompute = line.includes('"Compute Instance"');
       const isStorage = line.includes('"Storage"');
       const isNat = line.includes('"NAT Gateway"');
       if (!isCompute && !isStorage && !isNat) continue;
 
       const f = parseCsvLine(line);
-      if (f[idx.TermType] !== 'OnDemand') continue;
+      const term = f[idx.TermType];
+      if (term !== 'OnDemand' && term !== 'Reserved') continue;
+      // reservas: só instâncias, Standard sem pagamento antecipado (preço por hora)
+      if (term === 'Reserved' && !(isCompute && f[idx.OfferingClass] === 'standard' && f[idx.PurchaseOption] === 'No Upfront')) continue;
       // O CSV regional inclui Local Zones / Wavelength / Outposts: só a região em si
       if (f[idx['Location Type']] !== 'AWS Region' || f[idx['Region Code']] !== region) continue;
 
@@ -360,7 +364,12 @@ export class AwsPricingClient {
           f[idx['License Model']] === 'No License required' &&
           f[idx.Unit] === 'Hrs'
         ) {
-          (os === 'Windows' ? r.instancesWindows : r.instances)[type] = Number(f[idx.PricePerUnit]);
+          const price = Number(f[idx.PricePerUnit]);
+          if (term === 'OnDemand') (os === 'Windows' ? r.instancesWindows : r.instances)[type] = price;
+          else {
+            const lease = f[idx.LeaseContractLength] === '1yr' ? '1yr' : f[idx.LeaseContractLength] === '3yr' ? '3yr' : null;
+            if (lease) ((r.reserved ??= {})[lease] ??= { linux: {}, windows: {} })[os === 'Windows' ? 'windows' : 'linux'][type] = price;
+          }
         }
       } else if (isStorage && f[idx['Product Family']] === 'Storage') {
         const vol = f[idx['Volume API Name']];

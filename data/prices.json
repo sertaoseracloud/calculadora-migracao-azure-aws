@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T17:45:51.245Z",
+  "generatedAt": "2026-12-02T17:56:15.813Z",
   "currency": "USD",
   "sources": {
     "azure": {
@@ -1044,6 +1044,60 @@
             "price": 0.27325
           }
         ]
+      },
+      "reserved": {
+        "1yr": {
+          "linux": {
+            "Standard_D8s_v5": 0.236872,
+            "Standard_D32s_v5": 0.947717,
+            "Standard_D2s_v5": 0.059247,
+            "Standard_D4ps_v5": 0.090868,
+            "Standard_D4s_v5": 0.118493,
+            "Standard_D16s_v5": 0.473858,
+            "Standard_E8s_v5": 0.297374,
+            "Standard_E4s_v5": 0.14863,
+            "Standard_E2s_v5": 0.074315,
+            "Standard_D8ps_v5": 0.181735,
+            "Standard_E16s_v5": 0.594749
+          },
+          "windows": {
+            "Standard_D8s_v5": 0.604872,
+            "Standard_D32s_v5": 2.419717,
+            "Standard_D2s_v5": 0.151247,
+            "Standard_D4s_v5": 0.302493,
+            "Standard_D16s_v5": 1.209858,
+            "Standard_E8s_v5": 0.665374,
+            "Standard_E4s_v5": 0.33263,
+            "Standard_E2s_v5": 0.166315,
+            "Standard_E16s_v5": 1.330749
+          }
+        },
+        "3yr": {
+          "linux": {
+            "Standard_D8s_v5": 0.151674,
+            "Standard_D32s_v5": 0.606735,
+            "Standard_D2s_v5": 0.037938,
+            "Standard_D4ps_v5": 0.058524,
+            "Standard_D4s_v5": 0.075837,
+            "Standard_D16s_v5": 0.303349,
+            "Standard_E8s_v5": 0.199087,
+            "Standard_E4s_v5": 0.099543,
+            "Standard_E2s_v5": 0.049772,
+            "Standard_D8ps_v5": 0.117047,
+            "Standard_E16s_v5": 0.398174
+          },
+          "windows": {
+            "Standard_D8s_v5": 0.519674,
+            "Standard_D32s_v5": 2.078735,
+            "Standard_D2s_v5": 0.129938,
+            "Standard_D4s_v5": 0.259837,
+            "Standard_D16s_v5": 1.039349,
+            "Standard_E8s_v5": 0.567087,
+            "Standard_E4s_v5": 0.283543,
+            "Standard_E2s_v5": 0.141772,
+            "Standard_E16s_v5": 1.134174
+          }
+        }
       }
     },
     "eastus2": {
@@ -1966,6 +2020,60 @@
             "price": 0.25725
           }
         ]
+      },
+      "reserved": {
+        "1yr": {
+          "linux": {
+            "Standard_D4ps_v5": 0.090868,
+            "Standard_D8s_v5": 0.236872,
+            "Standard_D32s_v5": 0.947717,
+            "Standard_D16s_v5": 0.473858,
+            "Standard_D2s_v5": 0.059247,
+            "Standard_D4s_v5": 0.118493,
+            "Standard_D8ps_v5": 0.181735,
+            "Standard_E2s_v5": 0.074315,
+            "Standard_E4s_v5": 0.14863,
+            "Standard_E8s_v5": 0.297374,
+            "Standard_E16s_v5": 0.594749
+          },
+          "windows": {
+            "Standard_D8s_v5": 0.604872,
+            "Standard_D32s_v5": 2.419717,
+            "Standard_D16s_v5": 1.209858,
+            "Standard_D2s_v5": 0.151247,
+            "Standard_D4s_v5": 0.302493,
+            "Standard_E2s_v5": 0.166315,
+            "Standard_E4s_v5": 0.33263,
+            "Standard_E8s_v5": 0.665374,
+            "Standard_E16s_v5": 1.330749
+          }
+        },
+        "3yr": {
+          "linux": {
+            "Standard_D4ps_v5": 0.058524,
+            "Standard_D8s_v5": 0.151674,
+            "Standard_D32s_v5": 0.606735,
+            "Standard_D16s_v5": 0.303349,
+            "Standard_D2s_v5": 0.037938,
+            "Standard_D4s_v5": 0.075837,
+            "Standard_D8ps_v5": 0.117047,
+            "Standard_E2s_v5": 0.047869,
+            "Standard_E4s_v5": 0.095776,
+            "Standard_E8s_v5": 0.191514,
+            "Standard_E16s_v5": 0.372945
+          },
+          "windows": {
+            "Standard_D8s_v5": 0.519674,
+            "Standard_D32s_v5": 2.078735,
+            "Standard_D16s_v5": 1.039349,
+            "Standard_D2s_v5": 0.129938,
+            "Standard_D4s_v5": 0.259837,
+            "Standard_E2s_v5": 0.139869,
+            "Standard_E4s_v5": 0.279776,
+            "Standard_E8s_v5": 0.559514,
+            "Standard_E16s_v5": 1.108945
+          }
+        }
       }
     },
     "brazilsouth": {
@@ -2886,6 +2994,56 @@
             "price": 0.28575
           }
         ]
+      },
+      "reserved": {
+        "1yr": {
+          "linux": {
+            "Standard_D8s_v5": 0.377626,
+            "Standard_D4s_v5": 0.188813,
+            "Standard_D16s_v5": 0.755251,
+            "Standard_D32s_v5": 1.510388,
+            "Standard_D2s_v5": 0.094406,
+            "Standard_E16s_v5": 0.992123,
+            "Standard_E2s_v5": 0.123973,
+            "Standard_E8s_v5": 0.496119,
+            "Standard_E4s_v5": 0.248059
+          },
+          "windows": {
+            "Standard_D8s_v5": 0.745626,
+            "Standard_D4s_v5": 0.372813,
+            "Standard_D16s_v5": 1.491251,
+            "Standard_D32s_v5": 2.982388,
+            "Standard_D2s_v5": 0.186406,
+            "Standard_E16s_v5": 1.728123,
+            "Standard_E2s_v5": 0.215973,
+            "Standard_E8s_v5": 0.864119,
+            "Standard_E4s_v5": 0.432059
+          }
+        },
+        "3yr": {
+          "linux": {
+            "Standard_D8s_v5": 0.241743,
+            "Standard_D4s_v5": 0.120852,
+            "Standard_D16s_v5": 0.483486,
+            "Standard_D32s_v5": 0.966971,
+            "Standard_D2s_v5": 0.060426,
+            "Standard_E16s_v5": 0.63516,
+            "Standard_E2s_v5": 0.079414,
+            "Standard_E8s_v5": 0.31758,
+            "Standard_E4s_v5": 0.15879
+          },
+          "windows": {
+            "Standard_D8s_v5": 0.609743,
+            "Standard_D4s_v5": 0.304852,
+            "Standard_D16s_v5": 1.219486,
+            "Standard_D32s_v5": 2.438971,
+            "Standard_D2s_v5": 0.152426,
+            "Standard_E16s_v5": 1.37116,
+            "Standard_E2s_v5": 0.171414,
+            "Standard_E8s_v5": 0.68558,
+            "Standard_E4s_v5": 0.34279
+          }
+        }
       }
     },
     "westeurope": {
@@ -3808,6 +3966,60 @@
             "price": 0.268
           }
         ]
+      },
+      "reserved": {
+        "1yr": {
+          "linux": {
+            "Standard_D2s_v5": 0.071005,
+            "Standard_D4ps_v5": 0.108562,
+            "Standard_D4s_v5": 0.141895,
+            "Standard_D16s_v5": 0.567694,
+            "Standard_D32s_v5": 1.135274,
+            "Standard_D8s_v5": 0.28379,
+            "Standard_E2s_v5": 0.093836,
+            "Standard_D8ps_v5": 0.217123,
+            "Standard_E16s_v5": 0.750228,
+            "Standard_E4s_v5": 0.187557,
+            "Standard_E8s_v5": 0.375114
+          },
+          "windows": {
+            "Standard_D2s_v5": 0.163005,
+            "Standard_D4s_v5": 0.325895,
+            "Standard_D16s_v5": 1.303694,
+            "Standard_D32s_v5": 2.607274,
+            "Standard_D8s_v5": 0.65179,
+            "Standard_E2s_v5": 0.185836,
+            "Standard_E16s_v5": 1.486228,
+            "Standard_E4s_v5": 0.371557,
+            "Standard_E8s_v5": 0.743114
+          }
+        },
+        "3yr": {
+          "linux": {
+            "Standard_D2s_v5": 0.045434,
+            "Standard_D4ps_v5": 0.069901,
+            "Standard_D4s_v5": 0.090868,
+            "Standard_D16s_v5": 0.363394,
+            "Standard_D32s_v5": 0.726788,
+            "Standard_D8s_v5": 0.181697,
+            "Standard_E2s_v5": 0.060046,
+            "Standard_D8ps_v5": 0.13984,
+            "Standard_E16s_v5": 0.480327,
+            "Standard_E4s_v5": 0.120091,
+            "Standard_E8s_v5": 0.240145
+          },
+          "windows": {
+            "Standard_D2s_v5": 0.137434,
+            "Standard_D4s_v5": 0.274868,
+            "Standard_D16s_v5": 1.099394,
+            "Standard_D32s_v5": 2.198788,
+            "Standard_D8s_v5": 0.549697,
+            "Standard_E2s_v5": 0.152046,
+            "Standard_E16s_v5": 1.216327,
+            "Standard_E4s_v5": 0.304091,
+            "Standard_E8s_v5": 0.608145
+          }
+        }
       }
     }
   },
@@ -4603,6 +4815,84 @@
             "price": 0.045
           }
         ]
+      },
+      "reserved": {
+        "1yr": {
+          "linux": {
+            "m6i.xlarge": 0.12701,
+            "m6i.2xlarge": 0.25402,
+            "r6i.xlarge": 0.1667,
+            "r6i.large": 0.08335,
+            "m6g.2xlarge": 0.1932,
+            "m6i.8xlarge": 1.01606,
+            "m6i.large": 0.0635,
+            "c6i.4xlarge": 0.44982,
+            "c6i.large": 0.05623,
+            "c6i.xlarge": 0.11246,
+            "t3.medium": 0.0261,
+            "r6i.4xlarge": 0.66679,
+            "t3.xlarge": 0.1043,
+            "m6i.4xlarge": 0.50803,
+            "c6i.2xlarge": 0.22491,
+            "r6i.2xlarge": 0.3334,
+            "m6g.xlarge": 0.0966
+          },
+          "windows": {
+            "c6i.4xlarge": 1.18582,
+            "c6i.xlarge": 0.29646,
+            "r6i.large": 0.17535,
+            "r6i.xlarge": 0.3507,
+            "r6i.2xlarge": 0.7014,
+            "c6i.2xlarge": 0.59291,
+            "t3.medium": 0.0445,
+            "m6i.2xlarge": 0.62202,
+            "m6i.4xlarge": 1.24403,
+            "m6i.large": 0.1555,
+            "r6i.4xlarge": 1.40279,
+            "m6i.8xlarge": 2.48806,
+            "m6i.xlarge": 0.31101,
+            "c6i.large": 0.14823,
+            "t3.xlarge": 0.1779
+          }
+        },
+        "3yr": {
+          "linux": {
+            "m6i.xlarge": 0.08709,
+            "m6i.2xlarge": 0.17418,
+            "r6i.xlarge": 0.11431,
+            "r6i.large": 0.05715,
+            "m6g.2xlarge": 0.1339,
+            "m6i.8xlarge": 0.69673,
+            "m6i.large": 0.04355,
+            "c6i.4xlarge": 0.29938,
+            "c6i.large": 0.03742,
+            "c6i.xlarge": 0.07484,
+            "t3.medium": 0.018,
+            "r6i.4xlarge": 0.45723,
+            "t3.xlarge": 0.0719,
+            "m6i.4xlarge": 0.34836,
+            "c6i.2xlarge": 0.14969,
+            "r6i.2xlarge": 0.22861,
+            "m6g.xlarge": 0.0669
+          },
+          "windows": {
+            "c6i.4xlarge": 1.03538,
+            "c6i.xlarge": 0.25884,
+            "r6i.large": 0.14915,
+            "r6i.xlarge": 0.29831,
+            "r6i.2xlarge": 0.59661,
+            "c6i.2xlarge": 0.51769,
+            "t3.medium": 0.0364,
+            "m6i.2xlarge": 0.54218,
+            "m6i.4xlarge": 1.08436,
+            "m6i.large": 0.13555,
+            "r6i.4xlarge": 1.19323,
+            "m6i.8xlarge": 2.16873,
+            "m6i.xlarge": 0.27109,
+            "c6i.large": 0.12942,
+            "t3.xlarge": 0.1455
+          }
+        }
       }
     },
     "us-east-2": {
@@ -5396,6 +5686,84 @@
             "price": 0.045
           }
         ]
+      },
+      "reserved": {
+        "1yr": {
+          "linux": {
+            "m6i.4xlarge": 0.50803,
+            "m6i.large": 0.0635,
+            "r6i.large": 0.08335,
+            "m6i.8xlarge": 1.01606,
+            "c6i.large": 0.05623,
+            "m6i.xlarge": 0.12701,
+            "c6i.2xlarge": 0.22491,
+            "r6i.2xlarge": 0.3334,
+            "r6i.4xlarge": 0.66679,
+            "c6i.4xlarge": 0.44982,
+            "t3.xlarge": 0.1043,
+            "r6i.xlarge": 0.1667,
+            "m6g.2xlarge": 0.1932,
+            "c6i.xlarge": 0.11246,
+            "m6i.2xlarge": 0.25402,
+            "m6g.xlarge": 0.0966,
+            "t3.medium": 0.0261
+          },
+          "windows": {
+            "m6i.4xlarge": 1.24403,
+            "c6i.4xlarge": 1.18582,
+            "m6i.xlarge": 0.31101,
+            "t3.medium": 0.0445,
+            "r6i.2xlarge": 0.7014,
+            "r6i.large": 0.17535,
+            "c6i.xlarge": 0.29646,
+            "m6i.8xlarge": 2.48806,
+            "c6i.2xlarge": 0.59291,
+            "t3.xlarge": 0.1779,
+            "m6i.2xlarge": 0.62202,
+            "c6i.large": 0.14823,
+            "m6i.large": 0.1555,
+            "r6i.xlarge": 0.3507,
+            "r6i.4xlarge": 1.40279
+          }
+        },
+        "3yr": {
+          "linux": {
+            "m6i.4xlarge": 0.34836,
+            "m6i.large": 0.04355,
+            "r6i.large": 0.05715,
+            "m6i.8xlarge": 0.69673,
+            "c6i.large": 0.03742,
+            "m6i.xlarge": 0.08709,
+            "c6i.2xlarge": 0.14969,
+            "r6i.2xlarge": 0.22861,
+            "r6i.4xlarge": 0.45723,
+            "c6i.4xlarge": 0.29938,
+            "t3.xlarge": 0.0719,
+            "r6i.xlarge": 0.11431,
+            "m6g.2xlarge": 0.1339,
+            "c6i.xlarge": 0.07484,
+            "m6i.2xlarge": 0.17418,
+            "m6g.xlarge": 0.0669,
+            "t3.medium": 0.018
+          },
+          "windows": {
+            "m6i.4xlarge": 1.08436,
+            "c6i.4xlarge": 1.03538,
+            "m6i.xlarge": 0.27109,
+            "t3.medium": 0.0364,
+            "r6i.2xlarge": 0.59661,
+            "r6i.large": 0.14915,
+            "c6i.xlarge": 0.25884,
+            "m6i.8xlarge": 2.16873,
+            "c6i.2xlarge": 0.51769,
+            "t3.xlarge": 0.1455,
+            "m6i.2xlarge": 0.54218,
+            "c6i.large": 0.12942,
+            "m6i.large": 0.13555,
+            "r6i.xlarge": 0.29831,
+            "r6i.4xlarge": 1.19323
+          }
+        }
       }
     },
     "sa-east-1": {
@@ -6173,6 +6541,84 @@
             "price": 0.093
           }
         ]
+      },
+      "reserved": {
+        "1yr": {
+          "linux": {
+            "c6i.large": 0.08652,
+            "m6i.large": 0.09482,
+            "m6g.xlarge": 0.1542,
+            "r6i.2xlarge": 0.5314,
+            "r6i.4xlarge": 1.06281,
+            "m6i.xlarge": 0.18963,
+            "t3.medium": 0.0386,
+            "t3.xlarge": 0.1544,
+            "c6i.4xlarge": 0.69216,
+            "m6i.8xlarge": 1.51704,
+            "m6g.2xlarge": 0.3084,
+            "m6i.4xlarge": 0.75852,
+            "r6i.xlarge": 0.2657,
+            "c6i.xlarge": 0.17304,
+            "r6i.large": 0.13285,
+            "m6i.2xlarge": 0.37926,
+            "c6i.2xlarge": 0.34608
+          },
+          "windows": {
+            "m6i.large": 0.18682,
+            "c6i.2xlarge": 0.71408,
+            "c6i.4xlarge": 1.42816,
+            "t3.xlarge": 0.228,
+            "m6i.4xlarge": 1.49452,
+            "r6i.4xlarge": 1.79881,
+            "c6i.large": 0.17852,
+            "r6i.xlarge": 0.4497,
+            "t3.medium": 0.057,
+            "m6i.xlarge": 0.37363,
+            "m6i.8xlarge": 2.98904,
+            "c6i.xlarge": 0.35704,
+            "r6i.2xlarge": 0.8994,
+            "r6i.large": 0.22485,
+            "m6i.2xlarge": 0.74726
+          }
+        },
+        "3yr": {
+          "linux": {
+            "c6i.large": 0.05951,
+            "m6i.large": 0.06917,
+            "m6g.xlarge": 0.1058,
+            "r6i.2xlarge": 0.36515,
+            "r6i.4xlarge": 0.7303,
+            "m6i.xlarge": 0.13835,
+            "t3.medium": 0.029,
+            "t3.xlarge": 0.1161,
+            "c6i.4xlarge": 0.47606,
+            "m6i.8xlarge": 1.10678,
+            "m6g.2xlarge": 0.2115,
+            "m6i.4xlarge": 0.55339,
+            "r6i.xlarge": 0.18257,
+            "c6i.xlarge": 0.11902,
+            "r6i.large": 0.09129,
+            "m6i.2xlarge": 0.2767,
+            "c6i.2xlarge": 0.23803
+          },
+          "windows": {
+            "m6i.large": 0.16117,
+            "c6i.2xlarge": 0.60603,
+            "c6i.4xlarge": 1.21206,
+            "t3.xlarge": 0.1897,
+            "m6i.4xlarge": 1.28939,
+            "r6i.4xlarge": 1.4663,
+            "c6i.large": 0.15151,
+            "r6i.xlarge": 0.36657,
+            "t3.medium": 0.0474,
+            "m6i.xlarge": 0.32235,
+            "m6i.8xlarge": 2.57878,
+            "c6i.xlarge": 0.30302,
+            "r6i.2xlarge": 0.73315,
+            "r6i.large": 0.18329,
+            "m6i.2xlarge": 0.6447
+          }
+        }
       }
     },
     "eu-west-1": {
@@ -6966,6 +7412,84 @@
             "price": 0.048
           }
         ]
+      },
+      "reserved": {
+        "1yr": {
+          "linux": {
+            "m6g.2xlarge": 0.2142,
+            "t3.medium": 0.0287,
+            "m6i.8xlarge": 1.13249,
+            "m6i.xlarge": 0.14156,
+            "m6i.4xlarge": 0.56624,
+            "r6i.2xlarge": 0.37309,
+            "r6i.large": 0.09327,
+            "c6i.xlarge": 0.12075,
+            "c6i.large": 0.06038,
+            "m6i.large": 0.07078,
+            "r6i.4xlarge": 0.74617,
+            "c6i.2xlarge": 0.2415,
+            "t3.xlarge": 0.1149,
+            "c6i.4xlarge": 0.483,
+            "r6i.xlarge": 0.18654,
+            "m6g.xlarge": 0.1071,
+            "m6i.2xlarge": 0.28312
+          },
+          "windows": {
+            "m6i.2xlarge": 0.65112,
+            "m6i.4xlarge": 1.30224,
+            "r6i.4xlarge": 1.48217,
+            "m6i.large": 0.16278,
+            "t3.xlarge": 0.1885,
+            "r6i.large": 0.18527,
+            "m6i.8xlarge": 2.60449,
+            "r6i.2xlarge": 0.74109,
+            "r6i.xlarge": 0.37054,
+            "c6i.4xlarge": 1.219,
+            "t3.medium": 0.0471,
+            "c6i.xlarge": 0.30475,
+            "c6i.large": 0.15238,
+            "c6i.2xlarge": 0.6095,
+            "m6i.xlarge": 0.32556
+          }
+        },
+        "3yr": {
+          "linux": {
+            "m6g.2xlarge": 0.1469,
+            "t3.medium": 0.0197,
+            "m6i.8xlarge": 0.77656,
+            "m6i.xlarge": 0.09707,
+            "m6i.4xlarge": 0.38828,
+            "r6i.2xlarge": 0.25583,
+            "r6i.large": 0.06396,
+            "c6i.xlarge": 0.08316,
+            "c6i.large": 0.04158,
+            "m6i.large": 0.04854,
+            "r6i.4xlarge": 0.51166,
+            "c6i.2xlarge": 0.16632,
+            "t3.xlarge": 0.0788,
+            "c6i.4xlarge": 0.33264,
+            "r6i.xlarge": 0.12792,
+            "m6g.xlarge": 0.0734,
+            "m6i.2xlarge": 0.19414
+          },
+          "windows": {
+            "m6i.2xlarge": 0.56214,
+            "m6i.4xlarge": 1.12428,
+            "r6i.4xlarge": 1.24766,
+            "m6i.large": 0.14054,
+            "t3.xlarge": 0.1524,
+            "r6i.large": 0.15596,
+            "m6i.8xlarge": 2.24856,
+            "r6i.2xlarge": 0.62383,
+            "r6i.xlarge": 0.31192,
+            "c6i.4xlarge": 1.06864,
+            "t3.medium": 0.0381,
+            "c6i.xlarge": 0.26716,
+            "c6i.large": 0.13358,
+            "c6i.2xlarge": 0.53432,
+            "m6i.xlarge": 0.28107
+          }
+        }
       }
     }
   }

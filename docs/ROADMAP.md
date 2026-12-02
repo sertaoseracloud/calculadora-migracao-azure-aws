@@ -156,7 +156,7 @@ Valem para todos os serviços e podem ser intercaladas com as fases acima.
 
 | Melhoria | Por quê | Esforço |
 |---|---|---|
-| Preços reservados reais (1 e 3 anos) | Hoje o desconto é um % digitado; as duas APIs publicam preços de Reserved Instances / Savings Plans | M |
+| Preços reservados reais (1 e 3 anos) ✅ | Entregue para VMs e nós de Kubernetes (Azure Reservations ⇄ EC2 Reserved Instances Standard, sem pagamento antecipado); o % digitado virou desconto adicional. Bancos de dados e Savings Plans ficam para depois | M |
 | Mais regiões | Hoje são 4 pares; cada região a mais só exige incluir o par no catálogo (a coleta AWS cresce ~1 min por região) | P |
 | Importar o ambiente atual | Ler a exportação de custos da Azure (Cost Management) ou da AWS (CUR) e montar o relatório automaticamente | G |
 | Modelos de arquitetura | Recursos pré-montados (ex.: "app web com banco e cache") para começar mais rápido | P |

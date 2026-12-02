@@ -418,4 +418,37 @@ describe('CalculatorService', () => {
       expect(swapped.items[1].values).toMatchObject({ units: 2, tUnits: 8, mode: 'glue', tMode: 'dataflow' });
     });
   });
+
+  describe('preços reservados', () => {
+    it('usa a reserva oficial do lado escolhido e mantém o desconto adicional por cima', () => {
+      const r = sampleVmResource('linux');
+      r.target.pricing = '1yr';
+      let res = calc.calculate(r);
+      expect(res.lines[0].source.monthly).toBe(280.32); // sob demanda: 0.192 × 730 × 2
+      expect(res.lines[0].target.monthly).toBe(176.66); // reserva 1 ano: 0.121 × 730 × 2
+      expect(res.lines[0].target.desc).toContain('Reserva 1 ano');
+      r.target.computeDiscount = 10;
+      res = calc.calculate(r);
+      expect(res.lines[0].target.monthly).toBe(158.99); // 176.66 × 0.9
+    });
+
+    it('Windows reservado nos dois lados e reserva ausente sinalizada', () => {
+      const r = sampleVmResource('windows');
+      Object.assign(r.source, { pricing: '1yr' });
+      Object.assign(r.target, { pricing: '3yr' });
+      const res = calc.calculate(r);
+      expect(res.lines[0].source.monthly).toBe(441.65); // 0.3025 × 730 × 2
+      expect(res.lines[0].target.monthly).toBeNull();
+      expect(res.missing).toContain('m6i.xlarge (Windows) (reserva 3 anos)');
+    });
+
+    it('recursos sem o campo continuam sob demanda e a inversão leva o modelo junto com o lado', () => {
+      const r = sampleVmResource('linux');
+      expect(calc.calculate(r).lines[0].target.monthly).toBe(280.32);
+      r.target.pricing = '1yr';
+      const swapped = calc.swapDirection(r) as VmResource;
+      expect(swapped.source.pricing).toBe('1yr');
+      expect(swapped.target.pricing).toBeUndefined();
+    });
+  });
 });

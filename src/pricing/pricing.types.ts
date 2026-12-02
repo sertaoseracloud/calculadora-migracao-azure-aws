@@ -1,6 +1,8 @@
 import { APP_SERVICE_PLANS, AWS_DB_SKUS, REDSHIFT_NODES, SYNAPSE_DWU, AWS_REDIS_SKUS, AWS_SQL_SKUS, AZURE_DB_SKUS, AZURE_REDIS_SKUS } from '../catalog/catalog.data.js';
 import type { DbSkuDef, Provider } from '../catalog/catalog.types.js';
 
+export type ReservationTerm = '1yr' | '3yr';
+
 export interface DiskTierPrice {
   tier: string;
   sizeGb: number;
@@ -14,6 +16,11 @@ export interface RegionPrices {
   instances: Record<string, number>;
   /** USD por hora, por instância (Windows, licença incluída) */
   instancesWindows: Record<string, number>;
+  /**
+   * Reservas (USD por hora equivalente). Azure: preço total do período ÷ horas, e o Windows soma a diferença de
+   * licença do sob demanda (a reserva da Azure cobre só o compute). AWS: Reserved Instance Standard sem pagamento antecipado.
+   */
+  reserved?: Partial<Record<ReservationTerm, { linux: Record<string, number>; windows: Record<string, number> }>>;
   /** Azure: faixas mensais; AWS: USD por GB-mês */
   disks: Record<string, DiskTierPrice[] | number>;
   /** USD por hora */

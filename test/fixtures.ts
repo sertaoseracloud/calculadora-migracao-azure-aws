@@ -14,6 +14,7 @@ export const PRICES_FIXTURE: PriceData = {
       tiers: { free: 0, standard: 0.1, premium: 0.6 },
       instances: { Standard_D4s_v5: 0.192, Standard_D8s_v5: 0.384, Standard_E4s_v5: 0.252 },
       instancesWindows: { Standard_D4s_v5: 0.376, Standard_D8s_v5: 0.752, Standard_E4s_v5: 0.436 },
+      reserved: { '1yr': { linux: { Standard_D4s_v5: 0.1185 }, windows: { Standard_D4s_v5: 0.3025 } } },
       disks: {
         premium_ssd: [
           { tier: 'P6', sizeGb: 64, monthly: 10 },
@@ -101,6 +102,7 @@ export const PRICES_FIXTURE: PriceData = {
       tiers: { standard: 0.1, extended: 0.6 },
       instances: { 'm6i.xlarge': 0.192, 'm6i.2xlarge': 0.384, 'r6i.xlarge': 0.252 },
       instancesWindows: { 'm6i.xlarge': 0.376, 'm6i.2xlarge': 0.752, 'r6i.xlarge': 0.436 },
+      reserved: { '1yr': { linux: { 'm6i.xlarge': 0.121 }, windows: { 'm6i.xlarge': 0.305 } } },
       disks: { gp3: 0.08, gp2: 0.1 },
       loadBalancer: 0.0225,
       usage: {
@@ -203,8 +205,8 @@ export function sampleVmResource(os: 'linux' | 'windows' = 'linux') {
     service: 'vm' as const,
     from: 'azure' as const,
     to: 'aws' as const,
-    source: { region: 'eastus', computeDiscount: 0 },
-    target: { region: 'us-east-1', computeDiscount: 0 },
+    source: { region: 'eastus', computeDiscount: 0 } as ComputeSide,
+    target: { region: 'us-east-1', computeDiscount: 0 } as ComputeSide,
     vms: [
       {
         name: 'app',
@@ -223,6 +225,7 @@ export function sampleVmResource(os: 'linux' | 'windows' = 'linux') {
 }
 
 type Values = Record<string, string | number>;
+type ComputeSide = { region: string; computeDiscount: number; pricing?: 'ondemand' | '1yr' | '3yr' };
 
 export function sampleUsageResource() {
   return {

@@ -46,7 +46,9 @@ Abra http://localhost:3000. Durante o desenvolvimento use `npm run start:dev` (c
   capacidade por execução em cada provedor).
 - Discos, armazenamento e rede: itens de uso (tipo de disco, camada de armazenamento, GB, milhões de operações,
   unidades de capacidade, GB de saída) com a opção equivalente sugerida no destino e cálculo por faixa de volume.
-- Desconto de compute (%) por lado para simular Reserved Instances / Savings Plans.
+- **Modelo de preço** por lado para VMs e nós de Kubernetes: sob demanda ou **reserva oficial de 1 ou 3 anos** (Azure
+  Reservations ⇄ AWS Reserved Instances Standard, sem pagamento antecipado), mais um desconto adicional (%) para
+  Savings Plans ou acordos negociados.
 - Moeda USD ou BRL (câmbio configurável).
 - **Relatório** salvo no servidor (`data/reports.json`) com totais mensais e anuais; exportação **CSV** (Excel pt-BR),
   **JSON** (reimportável) e página **Imprimir / PDF**.
@@ -80,6 +82,9 @@ O que é coletado:
 - **EKS**: `AmazonEKS-Hours:perCluster`; Extended support = perCluster + `extendedSupport` (cobrado adicionalmente).
 - **VMs/EC2**: sob demanda, Linux e Windows (licença incluída), tenancy compartilhada (exclui Spot, Low Priority,
   BYOL, SQL pré-instalado e Local Zones). Instâncias ARM não têm preço de Windows.
+- **Reservas de VMs/EC2 (1 e 3 anos)**: Azure Reservations (preço total do período ÷ horas; a reserva cobre só o
+  compute, então no Windows soma-se a diferença de licença do sob demanda) ⇄ EC2 Reserved Instances Standard sem
+  pagamento antecipado (preço por hora publicado), Linux e Windows.
 - **Discos**: Azure por faixa (P/E, LRS — menor faixa ≥ tamanho); AWS gp3/gp2 por GB-mês (exclui multi-AZ).
 - **Load balancer**: Azure Standard LB (regras incluídas); AWS NLB (por hora).
 - **Armazenamento**: Blob (LRS) Hot/Cool/Archive ⇄ S3 Standard/Standard-IA/Glacier Deep Archive (GB-mês por faixa,

@@ -230,4 +230,14 @@ describe('API (e2e)', () => {
     wrong.items[0].values.tSku = 'DW500c'; // nível Azure no destino AWS
     await request(http).post('/api/calculator/calculate').send(wrong).expect(400);
   });
+
+  it('aceita o modelo de preço por lado e rejeita valores fora da lista', async () => {
+    const http = app.getHttpServer();
+    const r = { ...sampleVmResource('linux'), target: { ...sampleVmResource('linux').target, pricing: '1yr' } };
+    const res = await request(http).post('/api/calculator/calculate').send(r).expect(200);
+    expect(res.body.targetTotal).toBe(197.14); // 176.66 + 20.48 do disco
+    const cat = await request(http).get('/api/catalog').expect(200);
+    expect(cat.body.pricingModels.map((m: { id: string }) => m.id)).toEqual(['ondemand', '1yr', '3yr']);
+    await request(http).post('/api/calculator/calculate').send({ ...r, target: { ...r.target, pricing: '5yr' } }).expect(400);
+  });
 });
