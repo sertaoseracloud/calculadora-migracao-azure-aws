@@ -26,6 +26,10 @@ com várias dimensões de cobrança (2+ semanas).
 | Cache Redis | Azure Cache for Redis (Standard/Premium) | ElastiCache for Redis |
 | SQL Server | Azure SQL Database (vCore) | RDS for SQL Server |
 | NoSQL | Cosmos DB (API NoSQL) | DynamoDB |
+| Containers sem cluster | Container Apps (consumo) | ECS no Fargate |
+| Registro de imagens | Container Registry | ECR |
+| Funções | Azure Functions (Flex Consumption) | Lambda |
+| Hospedagem de apps | App Service (Linux) | App Runner |
 
 ## Fase 1 — Armazenamento e rede básica ✅ entregue
 
@@ -66,7 +70,11 @@ DynamoDB e cache Redis, como itens do serviço "Bancos de dados" (mesmo modelo d
 | NoSQL ✅ | Cosmos DB (`Azure Cosmos DB`) | DynamoDB (`AmazonDynamoDB`) | RU/s ⇄ RCU/WCU ou sob demanda — não há equivalência direta de unidade | G |
 | MongoDB compatível | Cosmos DB for MongoDB | DocumentDB (`AmazonDocDB`) | Instância-hora + I/O + GB | M |
 
-## Fase 3 — Containers e serverless
+## Fase 3 — Containers e serverless ✅ entregue
+
+Itens do serviço "Containers e serverless". Container Instances e Elastic Beanstalk ficaram de fora: o par
+Container Apps ⇄ Fargate cobre containers sem cluster, e App Service ⇄ App Runner cobre hospedagem de apps.
+O App Runner não está disponível em sa-east-1.
 
 | Serviço | Azure | AWS | Como é cobrado | Esforço |
 |---|---|---|---|---|

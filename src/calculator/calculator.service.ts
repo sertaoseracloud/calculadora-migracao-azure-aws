@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import { AZURE_SQL_SKUS, CATALOG, NOSQL_UNITS } from '../catalog/catalog.data.js';
+import { ACR_INCLUDED_GB, APP_RUNNER_CONFIGS, AZURE_SQL_SKUS, CATALOG, FLEX_MEMORY_MB, NOSQL_UNITS } from '../catalog/catalog.data.js';
 import {
   otherProvider,
   targetKey,
@@ -440,7 +440,7 @@ export class CalculatorService {
       }
       const cost = CalculatorService.tiered(qty, tiers);
       const unit = qty > 0 ? cost / qty : tiers[0].price;
-      return { desc, qty: qtyLabel, unit: Math.round(unit * 1e6) / 1e6, unitLabel, monthly: round2(cost) };
+      return { desc, qty: qtyLabel, unit: Math.round(unit * 1e10) / 1e10, unitLabel, monthly: round2(cost) };
     };
     const fmt = (n: number) => n.toLocaleString('pt-BR');
     /** Preço unitário (sem faixas) de uma chave; registra a falta. */
@@ -453,7 +453,7 @@ export class CalculatorService {
     const composed = (desc: string, qtyLabel: string, cost: number | null, unit: number | null, unitLabel: string): LineSide => ({
       desc,
       qty: qtyLabel,
-      unit: cost == null || unit == null ? null : Math.round(unit * 1e6) / 1e6,
+      unit: cost == null || unit == null ? null : Math.round(unit * 1e10) / 1e10,
       unitLabel,
       monthly: cost == null ? null : round2(cost),
     });
@@ -656,6 +656,78 @@ export class CalculatorService {
           lines.push({ component: `Operações — ${label}`, source: throughput(from), target: throughput(to) });
           const storage = (p: Provider) => side(p, reg(p), 'nosql.storage', gb, product(p), `${fmt(gb)} GB`, '/GB-mês');
           lines.push({ component: `Armazenamento — ${label}`, source: storage(from), target: storage(to) });
+          break;
+        }
+        case 'containerApps': {
+          const vcpu = num('vcpu');
+          const mem = num('memGb');
+          const replicas = num('replicas');
+          const hours = Math.min(num('hours'), CATALOG.meta.hoursPerMonth);
+          const reg = (p: Provider) => (p === from ? sReg : tReg);
+          const qty = (per: number, unit: string) => `${fmt(replicas)} × ${fmt(per)} ${unit} × ${fmt(hours)} h`;
+          const cpu = (p: Provider) => side(p, reg(p), 'containers.vcpu', vcpu * replicas * hours, product(p), qty(vcpu, 'vCPU'), '/vCPU-hora');
+          const ram = (p: Provider) => side(p, reg(p), 'containers.mem', mem * replicas * hours, product(p), qty(mem, 'GB'), '/GB-hora');
+          lines.push({ component: `vCPU — ${label}`, source: cpu(from), target: cpu(to) });
+          lines.push({ component: `Memória — ${label}`, source: ram(from), target: ram(to) });
+          break;
+        }
+        case 'registry': {
+          const gb = num('gb');
+          const days = CATALOG.meta.hoursPerMonth / 24;
+          const reg = (p: Provider) => (p === from ? sReg : tReg);
+          const tier = (p: Provider) => String(v[p === from ? 'tier' : 'tTier']);
+          const name = (p: Provider) => `${product(p)} ${opt('tier', p)?.name ?? tier(p)}`;
+          const unitSide = (p: Provider): LineSide => {
+            if (p === 'aws') return { desc: `${product(p)} · sem taxa fixa`, qty: '—', unit: null, unitLabel: '', monthly: 0 };
+            const daily = flat(p, reg(p), `registry.${tier(p)}`);
+            return composed(name(p), `${fmt(round2(days))} dias`, daily == null ? null : daily * days, daily, '/dia');
+          };
+          lines.push({ component: `Registro — ${label}`, source: unitSide(from), target: unitSide(to) });
+          const storage = (p: Provider) => {
+            if (p === 'aws') return side(p, reg(p), 'registry.storage', gb, product(p), `${fmt(gb)} GB`, '/GB-mês');
+            const included = ACR_INCLUDED_GB[tier(p)] ?? 0;
+            const extra = Math.max(0, gb - included);
+            return side(p, reg(p), 'registry.storage', extra, name(p), `${fmt(extra)} GB além dos ${fmt(included)} GB incluídos`, '/GB-mês');
+          };
+          lines.push({ component: `Armazenamento — ${label}`, source: storage(from), target: storage(to) });
+          break;
+        }
+        case 'functions': {
+          const invM = num('invocationsM');
+          const seconds = num('durationMs') / 1000;
+          const memMb = num('memoryMb');
+          const reg = (p: Provider) => (p === from ? sReg : tReg);
+          // Flex Consumption cobra pela memória da instância (512, 2048 ou 4096 MB); Lambda pela memória configurada
+          const billedMb = (p: Provider) => (p === 'azure' ? (FLEX_MEMORY_MB.find((m) => m >= memMb) ?? FLEX_MEMORY_MB.at(-1)!) : memMb);
+          const exec = (p: Provider) => side(p, reg(p), 'functions.exec', invM, product(p), `${fmt(invM)} milhão(ões)`, '/milhão de execuções');
+          lines.push({ component: `Execuções — ${label}`, source: exec(from), target: exec(to) });
+          const duration = (p: Provider) => {
+            const gbs = invM * 1e6 * seconds * (billedMb(p) / 1024);
+            return side(p, reg(p), 'functions.gbs', gbs, `${product(p)} · ${fmt(billedMb(p))} MB`, `${fmt(Math.round(gbs))} GB-s`, '/GB-s');
+          };
+          lines.push({ component: `Duração — ${label}`, source: duration(from), target: duration(to) });
+          break;
+        }
+        case 'appService': {
+          const count = num('count');
+          const hours = Math.min(num('hours'), CATALOG.meta.hoursPerMonth);
+          const reg = (p: Provider) => (p === from ? sReg : tReg);
+          const plan = (p: Provider) => String(v[p === from ? 'plan' : 'tPlan']);
+          const qty = `${fmt(count)} × ${fmt(hours)} h`;
+          const instance = (p: Provider): LineSide => {
+            const desc = `${product(p)} ${opt('plan', p)?.name ?? plan(p)}`;
+            if (p === 'azure') return side(p, reg(p), `appService.${plan(p)}`, count * hours, desc, qty, '/h por instância');
+            if (CATALOG.regions.aws.find((r) => r.id === reg(p))?.unavailable?.includes('appRunner.')) {
+              missing.push(`${product(p)} indisponível em ${reg(p)}`);
+              return { desc, qty, unit: null, unitLabel: '', monthly: null };
+            }
+            // App Runner: vCPU-hora + GB-hora com a instância ativa o tempo todo
+            const cfg = APP_RUNNER_CONFIGS.find((c) => c.id === plan(p));
+            const prices = all(flat(p, reg(p), 'appRunner.vcpu'), flat(p, reg(p), 'appRunner.mem'));
+            const hourly = prices && cfg ? cfg.vcpu * prices[0] + cfg.mem * prices[1] : null;
+            return composed(desc, qty, hourly == null ? null : hourly * count * hours, hourly, '/h por instância (ativa)');
+          };
+          lines.push({ component: `Instâncias — ${label}`, source: instance(from), target: instance(to) });
           break;
         }
         case 'redis': {

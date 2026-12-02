@@ -1,4 +1,4 @@
-import { AWS_DB_SKUS, AWS_REDIS_SKUS, AWS_SQL_SKUS, AZURE_DB_SKUS, AZURE_REDIS_SKUS } from '../catalog/catalog.data.js';
+import { APP_SERVICE_PLANS, AWS_DB_SKUS, AWS_REDIS_SKUS, AWS_SQL_SKUS, AZURE_DB_SKUS, AZURE_REDIS_SKUS } from '../catalog/catalog.data.js';
 import type { DbSkuDef, Provider } from '../catalog/catalog.types.js';
 
 export interface DiskTierPrice {
@@ -60,6 +60,16 @@ const AZURE_EXTRA_KEYS: Record<string, string> = {
   'nosql.serverless': 'milhão de RU',
   'nosql.provisioned': '100 RU/s-hora',
   'nosql.storage': 'GB-mês',
+  // containers e serverless
+  'containers.vcpu': 'vCPU-hora',
+  'containers.mem': 'GB-hora',
+  'registry.basic': 'dia',
+  'registry.standard': 'dia',
+  'registry.premium': 'dia',
+  'registry.storage': 'GB-mês',
+  'functions.exec': 'milhão de execuções',
+  'functions.gbs': 'GB-segundo',
+  ...Object.fromEntries(APP_SERVICE_PLANS.map((p) => [`appService.${p.id}`, 'hora'])),
 };
 
 /** RDS for SQL Server: instância Single-AZ e Multi-AZ por edição; DynamoDB on-demand e provisionado. */
@@ -79,6 +89,13 @@ function awsExtraKeys(): Record<string, string> {
     'nosql.rcu': 'RCU-hora',
     'nosql.wcu': 'WCU-hora',
     'nosql.storage': 'GB-mês',
+    'containers.vcpu': 'vCPU-hora',
+    'containers.mem': 'GB-hora',
+    'registry.storage': 'GB-mês',
+    'functions.exec': 'milhão de execuções',
+    'functions.gbs': 'GB-segundo',
+    'appRunner.vcpu': 'vCPU-hora',
+    'appRunner.mem': 'GB-hora',
   });
   return keys;
 }

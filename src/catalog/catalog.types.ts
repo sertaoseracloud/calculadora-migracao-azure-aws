@@ -1,6 +1,6 @@
 export type Provider = 'azure' | 'aws';
 export type ComputeServiceId = 'kubernetes' | 'vm';
-export const USAGE_SERVICES = ['disk', 'storage', 'network', 'database'] as const;
+export const USAGE_SERVICES = ['disk', 'storage', 'network', 'database', 'containers'] as const;
 export type UsageServiceId = (typeof USAGE_SERVICES)[number];
 export type ServiceId = ComputeServiceId | UsageServiceId;
 export type OperatingSystem = 'linux' | 'windows';
@@ -10,6 +10,8 @@ export interface RegionDef {
   name: string;
   /** Região equivalente no outro provedor */
   pair: string;
+  /** Prefixos de chaves de preço de serviços que não existem na região (não geram aviso na coleta) */
+  unavailable?: string[];
 }
 
 export interface TierDef {

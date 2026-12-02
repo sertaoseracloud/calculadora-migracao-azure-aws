@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { AZURE_DB_SKUS, AZURE_REDIS_SKUS, CATALOG } from '../catalog/catalog.data.js';
+import { APP_SERVICE_PLANS, AZURE_DB_SKUS, AZURE_REDIS_SKUS, CATALOG } from '../catalog/catalog.data.js';
 import { fetchRetry } from './fetch-retry.js';
 import type { DiskTierPrice, PriceTier, RegionPrices } from './pricing.types.js';
 
@@ -149,7 +149,51 @@ export class AzurePricingClient {
     set('nosql.serverless', cm('Azure Cosmos DB serverless', 'RUs', '1M RUs'));
     set('nosql.provisioned', cm('Azure Cosmos DB', 'RUs', '100 RU/s'));
     set('nosql.storage', cm('Azure Cosmos DB', 'RUs', 'Data Stored'));
+
+    await this.appPlatform(region, u);
     return u;
+  }
+
+  /** Container Apps, Container Registry, Functions Flex Consumption e App Service (Linux). */
+  private async appPlatform(region: string, u: Record<string, PriceTier[]>) {
+    const flat = (key: string, price: number | undefined, mult = 1) => {
+      if (price != null) u[key] = [{ from: 0, price: Math.round(price * mult * 1e12) / 1e12 }];
+    };
+    const q = (service: string, extra = '') =>
+      this.query(`serviceName eq '${service}' and armRegionName eq '${region}' and priceType eq 'Consumption'${extra}`);
+
+    // Container Apps (consumo): vCPU-segundo e GiB-segundo ativos, convertidos para hora
+    const aca = await q('Azure Container Apps', ` and skuName eq 'Standard'`);
+    const meter = (rows: AzureItem[], name: string) => rows.find((i) => i.meterName === name)?.retailPrice;
+    flat('containers.vcpu', meter(aca, 'Standard vCPU Active Usage'), 3600);
+    flat('containers.mem', meter(aca, 'Standard Memory Active Usage'), 3600);
+
+    // Container Registry: unidade por dia em cada camada + GB armazenado além do incluído
+    const acr = await q('Container Registry');
+    for (const [id, name] of [['basic', 'Basic'], ['standard', 'Standard'], ['premium', 'Premium']]) {
+      flat(`registry.${id}`, acr.find((i) => i.skuName === name && i.meterName === `${name} Registry Unit`)?.retailPrice);
+    }
+    flat('registry.storage', acr.find((i) => i.skuName === 'Standard' && i.meterName === 'Data Stored')?.retailPrice);
+
+    // Functions Flex Consumption sob demanda; a faixa gratuita da assinatura é descartada (fica o preço pago)
+    const fx = (await q('Functions', ` and productName eq 'Flex Consumption' and skuName eq 'On Demand'`)).sort(
+      (a, b) => b.tierMinimumUnits - a.tierMinimumUnits,
+    );
+    flat('functions.gbs', meter(fx, 'On Demand Execution Time'));
+    // "Total Executions" é cobrado por 10 execuções
+    flat('functions.exec', meter(fx, 'On Demand Total Executions'), 100_000);
+
+    // App Service Linux: preço por instância do plano (skuName "P1 v3" ⇄ id "P1v3")
+    const app = await q('Azure App Service', ` and endswith(productName, 'Plan - Linux')`);
+    for (const plan of APP_SERVICE_PLANS) {
+      const row = app.find(
+        (i) =>
+          /^Azure App Service (Basic|Standard|Premium v3) Plan - Linux$/.test(i.productName) &&
+          i.skuName.replace(/\s/g, '') === plan.id &&
+          i.unitOfMeasure === '1 Hour',
+      );
+      flat(`appService.${plan.id}`, row?.retailPrice);
+    }
   }
 
   /** Azure SQL Database vCore Gen5 (single database): compute + licença por vCore, redundância de zona, armazenamento. */

@@ -4,7 +4,8 @@ Calculadora para estimar custos mensais ao migrar recursos entre **Azure** e **A
 Serviços: **Kubernetes (AKS ⇄ EKS)**, **máquinas virtuais (Azure VM ⇄ EC2)**, **discos (Managed Disks ⇄ EBS)**,
 **armazenamento (Blob ⇄ S3, Files ⇄ EFS)**, **rede (Application Gateway ⇄ ALB, saída de dados)** e
 **bancos de dados (PostgreSQL/MySQL Flexible Server ⇄ RDS, Azure SQL Database ⇄ RDS for SQL Server,
-Cosmos DB ⇄ DynamoDB, Azure Cache for Redis ⇄ ElastiCache)**. Backend em **NestJS 12**; o frontend é estático e servido pelo próprio Nest.
+Cosmos DB ⇄ DynamoDB, Azure Cache for Redis ⇄ ElastiCache)** e **containers e serverless (Container Apps ⇄ Fargate,
+Container Registry ⇄ ECR, Functions ⇄ Lambda, App Service ⇄ App Runner)**. Backend em **NestJS 12**; o frontend é estático e servido pelo próprio Nest.
 
 ## Como rodar
 
@@ -34,6 +35,8 @@ Abra http://localhost:3000. Durante o desenvolvimento use `npm run start:dev` (c
 - Bancos de dados: instância equivalente (mesma vCPU e memória), alta disponibilidade (HA ⇄ Multi-AZ),
   armazenamento e backup além da franquia; SQL Server com edição e licença incluída; NoSQL pelo volume de
   leituras/escritas (serverless/on-demand ou provisionado); cache Redis pelo tamanho de memória.
+- Containers e serverless: réplicas com vCPU e memória, registro de imagens, funções (execuções, duração e memória)
+  e planos de App Service com a configuração equivalente do App Runner.
 - Discos, armazenamento e rede: itens de uso (tipo de disco, camada de armazenamento, GB, milhões de operações,
   unidades de capacidade, GB de saída) com a opção equivalente sugerida no destino e cálculo por faixa de volume.
 - Desconto de compute (%) por lado para simular Reserved Instances / Savings Plans.
@@ -89,6 +92,15 @@ O que é coletado:
   ⇄ DynamoDB Standard (on-demand por milhão de RRU/WRU; provisionado por RCU/WCU-hora). Supõe itens de até 1 KB:
   leitura = 1 RU / 0,5 RRU (leitura eventual), escrita = 5 RU / 1 WRU. No provisionado, a capacidade é a média por
   segundo × o fator de pico informado. As franquias gratuitas por conta do DynamoDB não são aplicadas.
+- **Containers e serverless**:
+  - Container Apps (consumo: vCPU-segundo e GiB-segundo ativos, convertidos para hora) ⇄ ECS no Fargate (Linux x86,
+    vCPU-hora e GB-hora). Não inclui as requisições do Container Apps nem o armazenamento temporário do Fargate.
+  - Container Registry (unidade por dia de cada camada; GB além do incluído — 10/100/500 GB) ⇄ ECR (GB-mês).
+  - Functions Flex Consumption (execuções e GB-s sob demanda; a memória é arredondada para 512/2048/4096 MB) ⇄
+    Lambda x86 (requisições e GB-s com faixas de volume).
+  - App Service Linux (Basic, Standard e Premium v3, por instância) ⇄ App Runner (vCPU-hora + GB-hora, com a
+    instância ativa o tempo todo). O App Runner não existe em sa-east-1: a linha aparece como indisponível.
+  - As franquias gratuitas mensais por assinatura/conta (Container Apps, Functions, Lambda) não são aplicadas.
 
 Não incluídos: dados processados do LB do Kubernetes, recuperação de dados de camadas frias, snapshots, impostos e
 descontos negociados. A franquia de 100 GB/mês de saída da AWS é por conta e não aparece na API de preços, então
@@ -114,7 +126,7 @@ não é aplicada.
 | GET | `/api/prices/status` | Data da coleta, avisos, próxima execução do cron |
 | POST | `/api/prices/refresh` | Dispara a coleta (202) |
 | POST | `/api/calculator/calculate` | Comparativo mensal de um recurso |
-| GET | `/api/calculator/default?from=azure&service=vm` | Configuração inicial (`kubernetes`, `vm`, `disk`, `storage`, `network`, `database`) |
+| GET | `/api/calculator/default?from=azure&service=vm` | Configuração inicial (`kubernetes`, `vm`, `disk`, `storage`, `network`, `database`, `containers`) |
 | POST | `/api/calculator/swap` | Inverte origem ⇄ destino |
 | GET | `/api/calculator/suggest?service=&from=&instance=&targetRegion=&os=` | Instância equivalente |
 | GET | `/api/calculator/item?service=storage&kind=files&from=azure` | Item de uso com valores padrão |

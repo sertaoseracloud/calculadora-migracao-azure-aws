@@ -1,4 +1,4 @@
-import { PRICES_FIXTURE, sampleDatabaseResource, sampleNetworkResource, sampleSqlNoSqlResource, sampleResource, sampleUsageResource, sampleVmResource } from '../../test/fixtures.js';
+import { PRICES_FIXTURE, sampleDatabaseResource, sampleContainersResource, sampleNetworkResource, sampleSqlNoSqlResource, sampleResource, sampleUsageResource, sampleVmResource } from '../../test/fixtures.js';
 import { PriceStore } from '../pricing/price-store.service.js';
 import { CalculatorService } from './calculator.service.js';
 import type { K8sResource, UsageResource, VmResource } from './resource.schema.js';
@@ -257,6 +257,52 @@ describe('CalculatorService', () => {
       const r = sampleSqlNoSqlResource();
       Object.assign(r.items[0].values, { edition: 'bc', tEdition: 'enterprise' });
       expect(calc.calculate(r).missing).toEqual(expect.arrayContaining(['Azure sqlserver.bc.vcore', 'AWS sqlserver.enterprise.instance.db.m6i.xlarge']));
+    });
+  });
+
+  describe('containers e serverless', () => {
+    const by = (r = sampleContainersResource()) => Object.fromEntries(calc.calculate(r).lines.map((l) => [l.component, l]));
+
+    it('Container Apps ⇄ Fargate por vCPU-hora e GB-hora', () => {
+      const l = by();
+      expect(l['vCPU — api'].source.monthly).toBe(126.14); // 1 vCPU × 2 × 730 × 0.0864
+      expect(l['Memória — api'].source.monthly).toBe(31.54); // 2 GB × 2 × 730 × 0.0108
+      expect(l['vCPU — api'].target.monthly).toBe(59.1); // × 0.04048
+      expect(l['Memória — api'].target.monthly).toBe(12.98); // × 0.004445
+    });
+
+    it('Container Registry por dia com GB incluídos ⇄ ECR por GB', () => {
+      const l = by();
+      expect(l['Registro — imagens'].source.monthly).toBe(20.28); // 0.6666 × 730/24 dias
+      expect(l['Registro — imagens'].target.monthly).toBe(0);
+      expect(l['Armazenamento — imagens'].source.monthly).toBe(5); // (150 − 100 incluídos) × 0.10
+      expect(l['Armazenamento — imagens'].target.monthly).toBe(15); // 150 × 0.10
+    });
+
+    it('Functions Flex Consumption ⇄ Lambda por execuções e GB-s', () => {
+      const l = by();
+      expect(l['Execuções — jobs'].source.monthly).toBe(4); // 10 M × 0.40
+      expect(l['Execuções — jobs'].target.monthly).toBe(2); // 10 M × 0.20
+      expect(l['Duração — jobs'].source.monthly).toBe(104); // 4 M GB-s × 0.000026
+      expect(l['Duração — jobs'].target.monthly).toBe(66.67); // 4 M GB-s × 0.0000166667
+      const r = sampleContainersResource();
+      r.items[2].values.memoryMb = 1000; // Flex arredonda para 2048 MB; Lambda usa 1000 MB
+      const l2 = by(r);
+      expect(l2['Duração — jobs'].source.monthly).toBe(104);
+      expect(l2['Duração — jobs'].target.monthly).toBe(32.55); // 10 M × 0.2 s × 1000/1024 GB × 0.0000166667
+    });
+
+    it('App Service ⇄ App Runner (vCPU + GB por hora) e região sem App Runner', () => {
+      const l = by();
+      expect(l['Instâncias — site'].source.monthly).toBe(226.3); // 0.155 × 2 × 730
+      expect(l['Instâncias — site'].target.monthly).toBe(248.2); // (2 × 0.064 + 6 × 0.007) × 2 × 730
+      const r = { ...sampleContainersResource(), target: { region: 'sa-east-1' }, items: [sampleContainersResource().items[3]] };
+      expect(calc.calculate(r).missing).toContain('AWS App Runner indisponível em sa-east-1');
+    });
+
+    it('cria itens com o equivalente', () => {
+      expect(calc.defaultUsageItem('containers', 'appService', 'aws').values).toMatchObject({ plan: '2vcpu-6gb', tPlan: 'P1v3' });
+      expect(calc.defaultUsageItem('containers', 'registry', 'aws').values).toMatchObject({ tier: 'private', tTier: 'standard' });
     });
   });
 });
