@@ -1,6 +1,6 @@
 export type Provider = 'azure' | 'aws';
 export type ComputeServiceId = 'kubernetes' | 'vm';
-export const USAGE_SERVICES = ['disk', 'storage', 'network', 'database', 'containers', 'integration', 'operations'] as const;
+export const USAGE_SERVICES = ['disk', 'storage', 'network', 'database', 'containers', 'integration', 'operations', 'analytics'] as const;
 export type UsageServiceId = (typeof USAGE_SERVICES)[number];
 export type ServiceId = ComputeServiceId | UsageServiceId;
 export type OperatingSystem = 'linux' | 'windows';
@@ -76,8 +76,8 @@ export interface UsageFieldDef {
   sides: 'shared' | 'both';
   unit?: string;
   max?: number;
-  /** número, ou id da opção padrão por provedor */
-  default: number | Record<Provider, string>;
+  /** número, ou valor padrão por provedor (id da opção, ou número quando os lados usam unidades diferentes) */
+  default: number | Record<Provider, string | number>;
   options?: Record<Provider, OptionDef[]>;
   /** equivalência de opção entre provedores (ids são únicos entre os dois) */
   map?: Record<string, string>;

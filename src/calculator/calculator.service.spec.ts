@@ -1,4 +1,4 @@
-import { PRICES_FIXTURE, sampleDatabaseResource, sampleContainersResource, sampleIntegrationResource, sampleNetworkResource, sampleOperationsResource, sampleSqlNoSqlResource, sampleResource, sampleUsageResource, sampleVmResource } from '../../test/fixtures.js';
+import { PRICES_FIXTURE, sampleAnalyticsResource, sampleDatabaseResource, sampleContainersResource, sampleIntegrationResource, sampleNetworkResource, sampleOperationsResource, sampleSqlNoSqlResource, sampleResource, sampleUsageResource, sampleVmResource } from '../../test/fixtures.js';
 import { PriceStore } from '../pricing/price-store.service.js';
 import { CalculatorService } from './calculator.service.js';
 import type { K8sResource, UsageResource, VmResource } from './resource.schema.js';
@@ -385,6 +385,37 @@ describe('CalculatorService', () => {
 
     it('cria itens com o equivalente', () => {
       expect(calc.defaultUsageItem('operations', 'vpn', 'aws').values).toMatchObject({ sku: 'ipsec', tSku: 'VpnGw1' });
+    });
+  });
+
+  describe('dados e analytics', () => {
+    const by = (r = sampleAnalyticsResource()) => Object.fromEntries(calc.calculate(r).lines.map((l) => [l.component, l]));
+
+    it('Synapse por nível de DWU ⇄ Redshift por nó, com armazenamento por GB', () => {
+      const l = by();
+      expect(l['Computação — dw'].source.monthly).toBe(5511.5); // 7.55 × 730
+      expect(l['Computação — dw'].target.monthly).toBe(9519.2); // 4 nós × 730 × 3.26
+      expect(l['Armazenamento — dw'].source.monthly).toBe(46); // 2048 GB × 23/1024
+      expect(l['Armazenamento — dw'].target.monthly).toBe(49.15); // 2048 × 0.024
+      const paused = sampleAnalyticsResource();
+      paused.items[0].values.hours = 200;
+      expect(by(paused)['Computação — dw'].source.monthly).toBe(1510); // pausado fora das 200 h
+    });
+
+    it('Data Factory (vCore-hora + orquestração) ⇄ Glue (DPU-hora)', () => {
+      const l = by();
+      expect(l['Computação — cargas'].source.monthly).toBe(163.95); // 300 × 0,25 h × 8 vCores × 0.27325
+      expect(l['Computação — cargas'].target.monthly).toBe(66); // 300 × 0,25 h × 2 DPU × 0.44
+      expect(l['Orquestração — cargas'].source.monthly).toBe(0.9); // 900 atividades × $1/mil
+      expect(l['Orquestração — cargas'].target.monthly).toBe(0);
+    });
+
+    it('itens padrão usam a unidade de cada provedor e a inversão troca os valores', () => {
+      expect(calc.defaultUsageItem('analytics', 'etl', 'azure').values).toMatchObject({ units: 8, tUnits: 2, mode: 'dataflow', tMode: 'glue' });
+      expect(calc.defaultUsageItem('analytics', 'etl', 'aws').values).toMatchObject({ units: 2, tUnits: 8 });
+      expect(calc.defaultUsageItem('analytics', 'warehouse', 'aws').values).toMatchObject({ sku: 'ra3.4xlarge-4', tSku: 'DW500c' });
+      const swapped = calc.swapDirection(sampleAnalyticsResource()) as UsageResource;
+      expect(swapped.items[1].values).toMatchObject({ units: 2, tUnits: 8, mode: 'glue', tMode: 'dataflow' });
     });
   });
 });

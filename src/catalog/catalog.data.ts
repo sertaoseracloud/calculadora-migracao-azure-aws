@@ -188,6 +188,53 @@ export const APP_RUNNER_CONFIGS: DbSkuDef[] = [
   { id: '4vcpu-12gb', name: '4 vCPU, 12 GB', vcpu: 4, mem: 12, map: 'P2v3' },
 ];
 
+// Dados e analytics (Fase 6)
+
+/**
+ * Synapse dedicated SQL pool ⇄ Redshift RA3 provisionado. Não há equivalência oficial entre DWU e nós;
+ * o par é escolhido pela memória total (DW100c = 60 GB; o cluster AWS com memória ≥).
+ */
+export const SYNAPSE_DWU: DbSkuDef[] = [
+  { id: 'DW100c', name: 'DW100c (60 GB)', vcpu: 0, mem: 60, map: 'ra3.xlplus-2' },
+  { id: 'DW200c', name: 'DW200c (120 GB)', vcpu: 0, mem: 120, map: 'ra3.xlplus-4' },
+  { id: 'DW300c', name: 'DW300c (180 GB)', vcpu: 0, mem: 180, map: 'ra3.4xlarge-2' },
+  { id: 'DW400c', name: 'DW400c (240 GB)', vcpu: 0, mem: 240, map: 'ra3.4xlarge-3' },
+  { id: 'DW500c', name: 'DW500c (300 GB)', vcpu: 0, mem: 300, map: 'ra3.4xlarge-4' },
+  { id: 'DW1000c', name: 'DW1000c (600 GB)', vcpu: 0, mem: 600, map: 'ra3.16xlarge-2' },
+  { id: 'DW1500c', name: 'DW1500c (900 GB)', vcpu: 0, mem: 900, map: 'ra3.16xlarge-3' },
+  { id: 'DW2000c', name: 'DW2000c (1.200 GB)', vcpu: 0, mem: 1200, map: 'ra3.16xlarge-4' },
+];
+
+/** Cluster Redshift: id = `{tipo de nó}-{nós}`. */
+export interface RedshiftConfig extends DbSkuDef {
+  node: string;
+  nodes: number;
+}
+
+const redshift = (node: string, nodes: number, nodeMem: number, map: string): RedshiftConfig => ({
+  id: `${node}-${nodes}`,
+  name: `${nodes} × ${node} (${nodes * nodeMem} GB)`,
+  node,
+  nodes,
+  vcpu: 0,
+  mem: nodes * nodeMem,
+  map,
+});
+
+export const REDSHIFT_CONFIGS: RedshiftConfig[] = [
+  redshift('ra3.large', 2, 16, 'DW100c'),
+  redshift('ra3.xlplus', 2, 32, 'DW100c'),
+  redshift('ra3.xlplus', 4, 32, 'DW200c'),
+  redshift('ra3.4xlarge', 2, 96, 'DW300c'),
+  redshift('ra3.4xlarge', 3, 96, 'DW400c'),
+  redshift('ra3.4xlarge', 4, 96, 'DW500c'),
+  redshift('ra3.16xlarge', 2, 384, 'DW1000c'),
+  redshift('ra3.16xlarge', 3, 384, 'DW1500c'),
+  redshift('ra3.16xlarge', 4, 384, 'DW2000c'),
+];
+
+export const REDSHIFT_NODES = [...new Set(REDSHIFT_CONFIGS.map((c) => c.node))];
+
 const skuMap = (...lists: DbSkuDef[][]) => Object.fromEntries(lists.flat().map((s) => [s.id, s.map]));
 const skuOptions = (skus: DbSkuDef[]): OptionDef[] => skus.map(({ id, name }) => ({ id, name }));
 
@@ -232,7 +279,7 @@ export const CATALOG: Catalog = {
   meta: {
     hoursPerMonth: 730,
     note:
-      'Preços de lista sob demanda, obtidos das APIs oficiais da Azure e da AWS. A saída de dados só entra quando informada no serviço Rede (a franquia de 100 GB/mês da AWS é por conta e não consta da API de preços). Bancos: backup cobrado só além da franquia gratuita (do tamanho do armazenamento provisionado, nos dois provedores); HA/Multi-AZ dobra instância e armazenamento (no SQL Server usa os preços publicados de cada modo). NoSQL: itens de até 1 KB, leitura eventual no DynamoDB. Containers e serverless: réplicas ativas o tempo todo, sem requisições do Container Apps nem armazenamento temporário. Integração: eventos de até 64 KB (EventBridge) e 25 KB (Kinesis). Logs: retenção de 31 dias incluída no Log Analytics. Franquias gratuitas mensais por conta/assinatura não são aplicadas. Não incluem dados processados de load balancer, recuperação de dados de camadas frias, snapshots, impostos nem descontos negociados.',
+      'Preços de lista sob demanda, obtidos das APIs oficiais da Azure e da AWS. A saída de dados só entra quando informada no serviço Rede (a franquia de 100 GB/mês da AWS é por conta e não consta da API de preços). Bancos: backup cobrado só além da franquia gratuita (do tamanho do armazenamento provisionado, nos dois provedores); HA/Multi-AZ dobra instância e armazenamento (no SQL Server usa os preços publicados de cada modo). NoSQL: itens de até 1 KB, leitura eventual no DynamoDB. Containers e serverless: réplicas ativas o tempo todo, sem requisições do Container Apps nem armazenamento temporário. Integração: eventos de até 64 KB (EventBridge) e 25 KB (Kinesis). Logs: retenção de 31 dias incluída no Log Analytics. Data warehouse: par Synapse ⇄ Redshift escolhido pela memória total (não há equivalência oficial). Franquias gratuitas mensais por conta/assinatura não são aplicadas. Não incluem dados processados de load balancer, recuperação de dados de camadas frias, snapshots, impostos nem descontos negociados.',
   },
 
   providers: {
@@ -728,6 +775,65 @@ export const CATALOG: Catalog = {
           fields: [
             { key: 'gb', label: 'Ingestão', unit: 'GB/mês', type: 'number', sides: 'shared', default: 200 },
             { key: 'retentionMonths', label: 'Retenção', unit: 'meses', type: 'number', sides: 'shared', default: 3, max: 144 },
+          ],
+        },
+      ],
+    },
+
+    analytics: {
+      id: 'analytics',
+      kind: 'usage',
+      label: 'Dados e analytics (Synapse, Data Factory ⇄ Redshift, Glue)',
+      azure: { name: 'Azure Synapse / Data Factory' },
+      aws: { name: 'Amazon Redshift / AWS Glue' },
+      items: [
+        {
+          id: 'warehouse',
+          label: 'Data warehouse',
+          product: { azure: 'Synapse dedicated SQL pool', aws: 'Amazon Redshift RA3' },
+          fields: [
+            {
+              key: 'sku',
+              label: 'Capacidade',
+              type: 'option',
+              sides: 'both',
+              default: { azure: 'DW500c', aws: 'ra3.4xlarge-4' },
+              options: { azure: skuOptions(SYNAPSE_DWU), aws: skuOptions(REDSHIFT_CONFIGS) },
+              map: skuMap(SYNAPSE_DWU, REDSHIFT_CONFIGS),
+            },
+            // os dois podem ser pausados: só as horas ligadas são cobradas
+            { key: 'hours', label: 'Horas ligado/mês', type: 'number', sides: 'shared', default: 730, max: 730 },
+            { key: 'storageGb', label: 'Dados armazenados', unit: 'GB', type: 'number', sides: 'shared', default: 2048 },
+          ],
+        },
+        {
+          id: 'etl',
+          label: 'ETL / orquestração',
+          product: { azure: 'Azure Data Factory', aws: 'AWS Glue' },
+          fields: [
+            {
+              key: 'mode',
+              label: 'Tipo de execução',
+              type: 'option',
+              sides: 'both',
+              default: { azure: 'dataflow', aws: 'glue' },
+              options: {
+                azure: [
+                  { id: 'copy', name: 'Atividade de cópia (DIU)' },
+                  { id: 'dataflow', name: 'Data flow General Purpose (vCores)' },
+                ],
+                aws: [
+                  { id: 'glue', name: 'Glue ETL (Spark, DPU)' },
+                  { id: 'flex', name: 'Glue Flex (DPU)' },
+                ],
+              },
+              map: { copy: 'glue', dataflow: 'glue', glue: 'dataflow', flex: 'dataflow' },
+            },
+            { key: 'runs', label: 'Execuções', unit: 'por mês', type: 'number', sides: 'shared', default: 300 },
+            { key: 'minutes', label: 'Duração média', unit: 'minutos', type: 'number', sides: 'shared', default: 15, max: 10080 },
+            // 1 DPU = 4 vCPU e 16 GB: um data flow de 8 vCores equivale a 2 DPUs
+            { key: 'units', label: 'Capacidade por execução (DIU ou vCores ⇄ DPUs)', type: 'number', sides: 'both', default: { azure: 8, aws: 2 }, max: 1000 },
+            { key: 'activities', label: 'Atividades por execução (Azure)', type: 'number', sides: 'shared', default: 3, max: 1000 },
           ],
         },
       ],

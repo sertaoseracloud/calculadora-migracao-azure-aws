@@ -40,6 +40,8 @@ com várias dimensões de cobrança (2+ semanas).
 | DNS público | Azure DNS | Route 53 |
 | Segredos | Key Vault | Secrets Manager |
 | Logs | Log Analytics | CloudWatch Logs |
+| Data warehouse | Synapse dedicated SQL pool | Redshift RA3 |
+| ETL / orquestração | Data Factory | Glue |
 
 ## Fase 1 — Armazenamento e rede básica ✅ entregue
 
@@ -135,14 +137,18 @@ Custos "escondidos" que costumam surpreender depois da migração.
 | Logs e métricas ✅ | Azure Monitor / Log Analytics | CloudWatch (`AmazonCloudWatch`) | GB ingerido + retenção | M |
 | Backup | Azure Backup (`Backup`) | AWS Backup (`AWSBackup`) | Instância protegida + GB armazenado | M |
 
-## Fase 6 — Dados e analytics
+## Fase 6 — Dados e analytics ✅ entregue
+
+Itens do serviço "Dados e analytics". O par Synapse ⇄ Redshift é sugerido pela memória total, porque não há
+equivalência oficial entre DWU e nós; Synapse serverless e Redshift Serverless ficaram de fora (cobram por TB lido e
+por RPU-hora, modelos que não se comparam diretamente).
 
 Modelos mais heterogêneos; entram por último.
 
 | Serviço | Azure | AWS | Como é cobrado | Esforço |
 |---|---|---|---|---|
-| Data warehouse | Synapse Analytics (`Azure Synapse Analytics`) | Redshift (`AmazonRedshift`) | DWU-hora ⇄ nó-hora ou RPU | G |
-| ETL / orquestração | Data Factory (`Azure Data Factory v2`) | Glue (`AWSGlue`) | Execuções de atividade ⇄ DPU-hora | G |
+| Data warehouse ✅ | Synapse Analytics (`Azure Synapse Analytics`) | Redshift (`AmazonRedshift`) | DWU-hora ⇄ nó-hora ou RPU | G |
+| ETL / orquestração ✅ | Data Factory (`Azure Data Factory v2`) | Glue (`AWSGlue`) | Execuções de atividade ⇄ DPU-hora | G |
 
 ## Melhorias transversais
 

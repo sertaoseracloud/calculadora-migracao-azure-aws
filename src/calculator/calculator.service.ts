@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import { ACR_INCLUDED_GB, APP_RUNNER_CONFIGS, AZURE_SQL_SKUS, CATALOG, FLEX_MEMORY_MB, NOSQL_UNITS, VPN_INCLUDED_S2S } from '../catalog/catalog.data.js';
+import { ACR_INCLUDED_GB, APP_RUNNER_CONFIGS, AZURE_SQL_SKUS, CATALOG, FLEX_MEMORY_MB, NOSQL_UNITS, REDSHIFT_CONFIGS, VPN_INCLUDED_S2S } from '../catalog/catalog.data.js';
 import {
   otherProvider,
   targetKey,
@@ -872,6 +872,52 @@ export class CalculatorService {
           };
           lines.push({ component: `Ingestão — ${label}`, source: ingest(from), target: ingest(to) });
           lines.push({ component: `Retenção — ${label}`, source: storage(from), target: storage(to) });
+          break;
+        }
+        case 'warehouse': {
+          const hours = Math.min(num('hours'), CATALOG.meta.hoursPerMonth);
+          const gb = num('storageGb');
+          const reg = (p: Provider) => (p === from ? sReg : tReg);
+          const sku = (p: Provider) => String(v[p === from ? 'sku' : 'tSku']);
+          const compute = (p: Provider): LineSide => {
+            const name = `${product(p)} ${opt('sku', p)?.name ?? sku(p)}`;
+            if (p === 'azure') return side(p, reg(p), `warehouse.${sku(p)}`, hours, name, `${fmt(hours)} h`, '/h');
+            const cfg = REDSHIFT_CONFIGS.find((c) => c.id === sku(p));
+            if (!cfg) return { desc: name, qty: '—', unit: null, unitLabel: '', monthly: null };
+            return side(p, reg(p), `warehouse.node.${cfg.node}`, cfg.nodes * hours, name, `${fmt(cfg.nodes)} nós × ${fmt(hours)} h`, '/nó-hora');
+          };
+          const storage = (p: Provider) => side(p, reg(p), 'warehouse.storage', gb, product(p), `${fmt(gb)} GB`, '/GB-mês');
+          lines.push({ component: `Computação — ${label}`, source: compute(from), target: compute(to) });
+          lines.push({ component: `Armazenamento — ${label}`, source: storage(from), target: storage(to) });
+          break;
+        }
+        case 'etl': {
+          const runs = num('runs');
+          const runHours = num('minutes') / 60;
+          const reg = (p: Provider) => (p === from ? sReg : tReg);
+          const mode = (p: Provider) => String(v[p === from ? 'mode' : 'tMode']);
+          const units = (p: Provider) => num(p === from ? 'units' : 'tUnits');
+          const unitName = (p: Provider) => (p === 'aws' ? 'DPU' : mode(p) === 'copy' ? 'DIU' : 'vCore');
+          const compute = (p: Provider) => {
+            const total = runs * runHours * units(p);
+            return side(
+              p,
+              reg(p),
+              `etl.${mode(p)}`,
+              total,
+              `${product(p)} · ${opt('mode', p)?.name ?? mode(p)}`,
+              `${fmt(runs)} × ${fmt(round2(runHours * 60))} min × ${fmt(units(p))} ${unitName(p)} = ${fmt(round2(total))} ${unitName(p)}-h`,
+              `/${unitName(p)}-hora`,
+            );
+          };
+          lines.push({ component: `Computação — ${label}`, source: compute(from), target: compute(to) });
+          // Data Factory cobra a orquestração por mil execuções de atividade; no Glue, gatilhos e workflows não são cobrados
+          const orchestration = (p: Provider): LineSide => {
+            if (p === 'aws') return { desc: `${product(p)} · orquestração sem custo`, qty: '—', unit: null, unitLabel: '', monthly: 0 };
+            const thousands = (runs * num('activities')) / 1000;
+            return side(p, reg(p), 'etl.orchestration', thousands, product(p), `${fmt(round2(thousands))} mil execuções de atividade`, '/mil execuções');
+          };
+          lines.push({ component: `Orquestração — ${label}`, source: orchestration(from), target: orchestration(to) });
           break;
         }
         case 'redis': {
