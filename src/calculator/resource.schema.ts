@@ -20,7 +20,12 @@ const groupBase = {
 export const nodePoolSchema = z.object(groupBase);
 export const vmGroupSchema = z.object({ ...groupBase, os: z.enum(['linux', 'windows']).default('linux') });
 
-const sideBase = { region: z.string().min(1), computeDiscount: num(0, 100) };
+const sideBase = {
+  region: z.string().min(1),
+  computeDiscount: num(0, 100),
+  // opcional: recursos salvos antes da reserva continuam válidos (sob demanda)
+  pricing: z.enum(['ondemand', '1yr', '3yr']).optional(),
+};
 const k8sSideSchema = z.object({ ...sideBase, tier: z.string().min(1), loadBalancers: num(0, 1000) });
 const vmSideSchema = z.object(sideBase);
 

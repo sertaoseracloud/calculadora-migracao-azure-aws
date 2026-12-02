@@ -13,6 +13,8 @@ interface AzureItem {
   meterName: string;
   unitOfMeasure: string;
   retailPrice: number;
+  unitPrice: number;
+  reservationTerm?: string;
   tierMinimumUnits: number;
 }
 
@@ -74,6 +76,27 @@ export class AzurePricingClient {
         if (/Spot|Low Priority/i.test(v.skuName) || v.unitOfMeasure !== '1 Hour' || !chunk.includes(v.armSkuName)) continue;
         const target = /Windows/i.test(v.productName) ? r.instancesWindows : r.instances;
         target[v.armSkuName] = v.retailPrice;
+      }
+
+      // Reservas: unitPrice é o total do período; vira preço por hora equivalente
+      const reservations = await this.query(
+        `serviceName eq 'Virtual Machines' and armRegionName eq '${region}' and priceType eq 'Reservation' and (${or})`,
+      );
+      for (const v of reservations) {
+        const years = v.reservationTerm === '1 Year' ? 1 : v.reservationTerm === '3 Years' ? 3 : 0;
+        if (!years || !chunk.includes(v.armSkuName) || /Windows/i.test(v.productName)) continue;
+        const term = years === 1 ? '1yr' : '3yr';
+        const hourly = Math.round((v.unitPrice / (years * 8760)) * 1e6) / 1e6;
+        ((r.reserved ??= {})[term] ??= { linux: {}, windows: {} }).linux[v.armSkuName] = hourly;
+      }
+    }
+
+    // A reserva da Azure cobre só o compute: no Windows soma-se a licença (diferença do sob demanda)
+    for (const res of Object.values(r.reserved ?? {})) {
+      for (const [sku, linux] of Object.entries(res.linux)) {
+        const win = r.instancesWindows[sku];
+        const lin = r.instances[sku];
+        if (win != null && lin != null) res.windows[sku] = Math.round((linux + (win - lin)) * 1e6) / 1e6;
       }
     }
 

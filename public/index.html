@@ -65,7 +65,10 @@
             <label class="k8s-only">Control plane <select id="srcTier"></select></label>
             <div class="grid-2">
               <label class="k8s-only">Load balancers <input id="srcLb" type="number" min="0" step="1" /></label>
-              <label class="compute-only" title="Reserved Instances / Savings Plan aplicados ao compute">Desconto compute (%)
+              <label class="compute-only" title="Preço das VMs / nós: sob demanda ou reserva oficial de 1 ou 3 anos (sem pagamento antecipado)">Modelo de preço
+                <select id="srcPricing"></select>
+              </label>
+              <label class="compute-only" title="Desconto extra sobre o compute (Savings Plan, acordo negociado), aplicado depois do modelo de preço">Desconto adicional (%)
                 <input id="srcDisc" type="number" min="0" max="100" step="1" />
               </label>
             </div>
@@ -77,7 +80,10 @@
             <label class="k8s-only">Control plane <select id="tgtTier"></select></label>
             <div class="grid-2">
               <label class="k8s-only">Load balancers <input id="tgtLb" type="number" min="0" step="1" /></label>
-              <label class="compute-only" title="Reserved Instances / Savings Plan aplicados ao compute">Desconto compute (%)
+              <label class="compute-only" title="Preço das VMs / nós: sob demanda ou reserva oficial de 1 ou 3 anos (sem pagamento antecipado)">Modelo de preço
+                <select id="tgtPricing"></select>
+              </label>
+              <label class="compute-only" title="Desconto extra sobre o compute (Savings Plan, acordo negociado), aplicado depois do modelo de preço">Desconto adicional (%)
                 <input id="tgtDisc" type="number" min="0" max="100" step="1" />
               </label>
             </div>

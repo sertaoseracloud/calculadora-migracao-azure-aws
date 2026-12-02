@@ -4,6 +4,8 @@ export const USAGE_SERVICES = ['disk', 'storage', 'network', 'database', 'contai
 export type UsageServiceId = (typeof USAGE_SERVICES)[number];
 export type ServiceId = ComputeServiceId | UsageServiceId;
 export type OperatingSystem = 'linux' | 'windows';
+/** Modelo de preço do compute: sob demanda ou reserva de 1/3 anos (sem pagamento antecipado). */
+export type PricingModel = 'ondemand' | '1yr' | '3yr';
 
 export interface RegionDef {
   id: string;
@@ -112,6 +114,8 @@ export interface UsageServiceDef {
 
 export interface Catalog {
   meta: { hoursPerMonth: number; note: string };
+  /** Modelos de preço oferecidos para VMs e nós de Kubernetes */
+  pricingModels: { id: PricingModel; name: string }[];
   providers: Record<Provider, { id: Provider; name: string; short: string }>;
   regions: Record<Provider, RegionDef[]>;
   /** Azure: número da faixa de disco -> tamanho em GB */

@@ -6,6 +6,7 @@ import {
   targetKey,
   type ComputeServiceId,
   type OperatingSystem,
+  type PricingModel,
   type Provider,
   type ServiceId,
   type UsageServiceId,
@@ -67,6 +68,8 @@ interface CalcContext {
   tReg: string;
   sDisc: number;
   tDisc: number;
+  sModel: PricingModel;
+  tModel: PricingModel;
   money: (unit: number | null, mult: number, what: string) => number | null;
 }
 
@@ -97,9 +100,9 @@ export class CalculatorService {
     const v = this.prices.region(provider, region)?.tiers?.[tierId];
     return v == null ? null : Number(v);
   }
-  instancePrice(provider: Provider, region: string, id: string, os: OperatingSystem = 'linux'): number | null {
+  instancePrice(provider: Provider, region: string, id: string, os: OperatingSystem = 'linux', model: PricingModel = 'ondemand'): number | null {
     const r = this.prices.region(provider, region);
-    const v = (os === 'windows' ? r?.instancesWindows : r?.instances)?.[id];
+    const v = model === 'ondemand' ? (os === 'windows' ? r?.instancesWindows : r?.instances)?.[id] : r?.reserved?.[model]?.[os]?.[id];
     return v == null ? null : Number(v);
   }
   lbPrice(provider: Provider, region: string): number | null {
@@ -217,8 +220,8 @@ export class CalculatorService {
         service: 'vm',
         from,
         to,
-        source: { region: srcRegion, computeDiscount: 0 },
-        target: { region: tgtRegion, computeDiscount: 0 },
+        source: { region: srcRegion, computeDiscount: 0, pricing: 'ondemand' },
+        target: { region: tgtRegion, computeDiscount: 0, pricing: 'ondemand' },
         vms: [vm],
       };
     }
@@ -229,8 +232,8 @@ export class CalculatorService {
       from,
       to,
       clusters: 1,
-      source: { region: srcRegion, tier: 'standard', loadBalancers: 1, computeDiscount: 0 },
-      target: { region: tgtRegion, tier: this.pairTier('standard'), loadBalancers: 1, computeDiscount: 0 },
+      source: { region: srcRegion, tier: 'standard', loadBalancers: 1, computeDiscount: 0, pricing: 'ondemand' },
+      target: { region: tgtRegion, tier: this.pairTier('standard'), loadBalancers: 1, computeDiscount: 0, pricing: 'ondemand' },
       nodePools: [this.defaultPool(serviceId, from, instance, disk, 'system', tgtRegion)],
     };
   }
@@ -277,11 +280,15 @@ export class CalculatorService {
     const tCount = Math.max(0, Number(g.tCount) || 0);
     const sInst = this.findInstance(serviceId, from, g.instance);
     const tInst = this.findInstance(serviceId, to, g.tInstance);
-    const sP = this.instancePrice(from, sReg, g.instance, os);
-    const tP = this.instancePrice(to, tReg, g.tInstance, os);
+    const sP = this.instancePrice(from, sReg, g.instance, os, ctx.sModel);
+    const tP = this.instancePrice(to, tReg, g.tInstance, os, ctx.tModel);
     const osSuffix = isVm ? ` · ${OS_LABEL[os]}` : '';
-    const what = (id: string) => (os === 'windows' ? `${id} (Windows)` : id);
-    const desc = (inst: typeof sInst, id: string) => (inst ? `${inst.id} (${inst.vcpu} vCPU / ${inst.mem} GiB)${osSuffix}` : id);
+    const modelName = (m: PricingModel) => CATALOG.pricingModels.find((p) => p.id === m)!.name;
+    const modelSuffix = (m: PricingModel) => (m === 'ondemand' ? '' : ` · ${modelName(m)}`);
+    const what = (id: string, m: PricingModel) =>
+      [os === 'windows' ? 'Windows' : '', m === 'ondemand' ? '' : modelName(m).toLowerCase()].filter(Boolean).reduce((a, s) => `${a} (${s})`, id);
+    const desc = (inst: typeof sInst, id: string, m: PricingModel) =>
+      `${inst ? `${inst.id} (${inst.vcpu} vCPU / ${inst.mem} GiB)` : id}${osSuffix}${modelSuffix(m)}`;
 
     const gb = Math.max(0, Number(g.diskGb) || 0);
     const sDisk = this.findDisk(serviceId, from, g.diskType);
@@ -293,18 +300,18 @@ export class CalculatorService {
       {
         component: `${isVm ? 'VMs' : 'Nós'} — ${label}`,
         source: {
-          desc: desc(sInst, g.instance),
+          desc: desc(sInst, g.instance, ctx.sModel),
           qty: `${sCount} ${unitName} × ${hours} h${multLabel}`,
           unit: sP,
           unitLabel: '/h',
-          monthly: money(sP, hours * sCount * mult * ctx.sDisc, what(g.instance)),
+          monthly: money(sP, hours * sCount * mult * ctx.sDisc, what(g.instance, ctx.sModel)),
         },
         target: {
-          desc: desc(tInst, g.tInstance),
+          desc: desc(tInst, g.tInstance, ctx.tModel),
           qty: `${tCount} ${unitName} × ${hours} h${multLabel}`,
           unit: tP,
           unitLabel: '/h',
-          monthly: money(tP, hours * tCount * mult * ctx.tDisc, what(g.tInstance)),
+          monthly: money(tP, hours * tCount * mult * ctx.tDisc, what(g.tInstance, ctx.tModel)),
         },
       },
       {
@@ -341,6 +348,8 @@ export class CalculatorService {
       tReg: res.target.region,
       sDisc: 1 - clamp(Number(res.source.computeDiscount) || 0, 0, 100) / 100,
       tDisc: 1 - clamp(Number(res.target.computeDiscount) || 0, 0, 100) / 100,
+      sModel: res.source.pricing ?? 'ondemand',
+      tModel: res.target.pricing ?? 'ondemand',
       money: (unit, mult, what) => {
         if (unit == null) {
           missing.push(what);

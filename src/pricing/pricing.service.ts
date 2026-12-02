@@ -121,6 +121,11 @@ export function missingPrices(provider: Provider, data: RegionPrices, region?: s
     // Windows não é oferecido em instâncias ARM
     if (i.arch === 'x86' && data.instancesWindows?.[i.id] == null) m.push(`${i.id} (Windows)`);
   }
+  // Reservas: nem toda série tem reserva publicada (ex.: Azure B v1 e Fsv2), e a calculadora já marca a linha como
+  // "sem preço". Aqui só avisa quando um prazo inteiro sumiu da região, o que indica falha na coleta.
+  for (const term of ['1yr', '3yr'] as const) {
+    if (!Object.keys(data.reserved?.[term]?.linux ?? {}).length) m.push(`reservas ${term}`);
+  }
   for (const d of compute.disks) {
     const v = data.disks[d.id];
     if (v == null || (Array.isArray(v) && !v.length)) m.push(`disk:${d.id}`);

@@ -206,6 +206,8 @@
     if (!usage) {
       $('srcDisc').value = d.source.computeDiscount;
       $('tgtDisc').value = d.target.computeDiscount;
+      $('srcPricing').innerHTML = options(state.catalog.pricingModels, d.source.pricing || 'ondemand', (m) => m.name);
+      $('tgtPricing').innerHTML = options(state.catalog.pricingModels, d.target.pricing || 'ondemand', (m) => m.name);
     }
     renderPools();
     renderEditState();
@@ -483,6 +485,15 @@
     state.draft.target.tier = e.target.value;
     recalc(true);
   });
+  [
+    ['srcPricing', 'source'],
+    ['tgtPricing', 'target'],
+  ].forEach(([id, side]) =>
+    $(id).addEventListener('change', (e) => {
+      state.draft[side].pricing = e.target.value;
+      recalc(true);
+    }),
+  );
   [
     ['srcLb', 'source', 'loadBalancers'],
     ['tgtLb', 'target', 'loadBalancers'],
