@@ -25,7 +25,7 @@ interface AwsOffer {
 @Injectable()
 export class AwsPricingClient {
   private readonly logger = new Logger(AwsPricingClient.name);
-  private readonly k8s = CATALOG.services.kubernetes.aws;
+  private readonly compute = CATALOG.services.vm.aws;
 
   private async offer(service: string, region: string): Promise<AwsOffer> {
     return (await (await fetchRetry(`${AWS_BULK}/${service}/current/${region}/index.json`)).json()) as AwsOffer;
@@ -44,7 +44,7 @@ export class AwsPricingClient {
   }
 
   async region(region: string): Promise<{ prices: RegionPrices; versions: Record<string, string> }> {
-    const r: RegionPrices = { tiers: {}, instances: {}, disks: {}, loadBalancer: null };
+    const r: RegionPrices = { tiers: {}, instances: {}, instancesWindows: {}, disks: {}, loadBalancer: null };
     const versions: Record<string, string> = {};
     const ut = (p: AwsProduct) => p.attributes.usagetype ?? '';
 
@@ -66,8 +66,8 @@ export class AwsPricingClient {
     if (nlb) r.loadBalancer = nlb.usd;
 
     // EC2 + EBS — CSV regional grande (~200–300 MB) processado em streaming
-    const wanted = new Set(this.k8s.instances.map((i) => i.id));
-    const wantedVol = new Set(this.k8s.disks.map((d) => d.id));
+    const wanted = new Set(this.compute.instances.map((i) => i.id));
+    const wantedVol = new Set(this.compute.disks.map((d) => d.id));
     const res = await fetchRetry(`${AWS_BULK}/AmazonEC2/current/${region}/index.csv`);
     const rl = createInterface({ input: Readable.fromWeb(res.body as NodeReadableStream), crlfDelay: Infinity });
     let idx: Record<string, number> | null = null;
@@ -95,16 +95,18 @@ export class AwsPricingClient {
 
       if (isCompute && f[idx['Product Family']] === 'Compute Instance') {
         const type = f[idx['Instance Type']];
+        const os = f[idx['Operating System']];
         if (
           wanted.has(type) &&
-          f[idx['Operating System']] === 'Linux' &&
+          (os === 'Linux' || os === 'Windows') &&
           f[idx.Tenancy] === 'Shared' &&
           f[idx['Pre Installed S/W']] === 'NA' &&
           f[idx.CapacityStatus] === 'Used' &&
+          // Windows com licença incluída também aparece como 'No License required'
           f[idx['License Model']] === 'No License required' &&
           f[idx.Unit] === 'Hrs'
         ) {
-          r.instances[type] = Number(f[idx.PricePerUnit]);
+          (os === 'Windows' ? r.instancesWindows : r.instances)[type] = Number(f[idx.PricePerUnit]);
         }
       } else if (isStorage && f[idx['Product Family']] === 'Storage') {
         const vol = f[idx['Volume API Name']];

@@ -37,6 +37,10 @@ export class ReportExportService {
     return `${CATALOG.providers[r.from].short} → ${CATALOG.providers[r.to].short}`;
   }
 
+  private size(r: Resource) {
+    return r.service === 'kubernetes' ? `${r.clusters} cluster(s)` : `${r.vms.reduce((a, g) => a + Number(g.count), 0)} VM(s)`;
+  }
+
   private curLabel(cur: Currency) {
     return cur.code + (cur.code === 'BRL' ? ` (câmbio ${String(cur.rate).replace('.', ',')})` : '');
   }
@@ -117,7 +121,7 @@ export class ReportExportService {
       body += `</tbody><tfoot><tr><td colspan="4">Total mensal</td><td class="num">${m(rep.sourceTotal)}</td><td class="num">${m(rep.targetTotal)}</td><td class="num ${cls(rep.diff)}">${sign(rep.diff)}${m(rep.diff)}</td></tr></tfoot></table>`;
 
       for (const { resource: r, result } of rep.items) {
-        body += `<section class="item"><h2>${esc(r.name)} <small>${esc(this.dir(r))} · ${esc(r.clusters)} cluster(s)</small></h2>
+        body += `<section class="item"><h2>${esc(r.name)} <small>${esc(this.dir(r))} · ${esc(this.size(r))}</small></h2>
           <table><thead><tr><th>Componente</th><th>${esc(result.sourceLabel)}</th><th class="num">Mensal</th><th>${esc(result.targetLabel)}</th><th class="num">Mensal</th></tr></thead><tbody>`;
         for (const l of result.lines) {
           body += `<tr><td>${esc(l.component)}</td><td>${esc(l.source.desc)}<br><small>${esc(l.source.qty)}</small></td><td class="num">${m(l.source.monthly)}</td><td>${esc(l.target.desc)}<br><small>${esc(l.target.qty)}</small></td><td class="num">${m(l.target.monthly)}</td></tr>`;

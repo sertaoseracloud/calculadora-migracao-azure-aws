@@ -4,7 +4,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import request from 'supertest';
-import { PRICES_FIXTURE, sampleResource } from './fixtures.js';
+import { PRICES_FIXTURE, sampleResource, sampleVmResource } from './fixtures.js';
 
 describe('API (e2e)', () => {
   let app: INestApplication;
@@ -111,5 +111,28 @@ describe('API (e2e)', () => {
   it('serve o frontend em /', async () => {
     const res = await request(app.getHttpServer()).get('/').expect(200);
     expect(res.text).toContain('Calculadora de Migração');
+  });
+
+  it('calcula VMs e aceita VMs no relatório', async () => {
+    const http = app.getHttpServer();
+    const calc = await request(http).post('/api/calculator/calculate').send(sampleVmResource('windows')).expect(200);
+    expect(calc.body.sourceTotal).toBe(588.96);
+    const d = await request(http).get('/api/calculator/default?from=azure&service=vm').expect(200);
+    expect(d.body.vms).toHaveLength(1);
+    const s = await request(http)
+      .get('/api/calculator/suggest')
+      .query({ service: 'vm', from: 'aws', instance: 'r6i.xlarge', targetRegion: 'eastus', os: 'windows' })
+      .expect(200);
+    expect(s.body.instance).toBe('Standard_E4s_v5');
+
+    // sistema operacional fora de linux/windows é rejeitado
+    await request(http).post('/api/calculator/calculate').send({ ...sampleVmResource(), vms: [{ ...sampleVmResource().vms[0], os: 'mac' }] }).expect(400);
+
+    await request(http).post('/api/reports/resources').send(sampleVmResource('windows')).expect(201);
+    const csv = await request(http).get('/api/reports/export.csv').expect(200);
+    expect(csv.text).toContain('VMs — app');
+    const html = await request(http).get('/api/reports/print').expect(200);
+    expect(html.text).toContain('2 VM(s)');
+    await request(http).delete('/api/reports/resources').expect(204);
   });
 });

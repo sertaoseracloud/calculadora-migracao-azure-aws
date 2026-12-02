@@ -62,10 +62,18 @@
   const provShort = (p) => state.catalog.providers[p].short;
   const dirLabel = (r) => `${provShort(r.from)} → ${provShort(r.to)}`;
   const regionPrices = (prov, reg) => (state.prices && state.prices[prov] && state.prices[prov][reg]) || null;
-  const instPrice = (prov, reg, id) => {
+  const instPrice = (prov, reg, id, os) => {
     const r = regionPrices(prov, reg);
-    return r && r.instances[id] != null ? r.instances[id] : null;
+    const table = r && (os === 'windows' ? r.instancesWindows : r.instances);
+    return table && table[id] != null ? table[id] : null;
   };
+  const isVm = (d = state.draft) => d.service === 'vm';
+  const groupsKey = (d = state.draft) => (isVm(d) ? 'vms' : 'nodePools');
+  const groups = (d = state.draft) => d[groupsKey(d)];
+  const sizeLabel = (r) =>
+    isVm(r)
+      ? `${r.vms.reduce((a, g) => a + Number(g.count), 0)} VM(s) · ${r.vms.length} grupo(s)`
+      : `${r.clusters} cluster(s) · ${r.nodePools.length} node pool(s)`;
   const tierPrice = (prov, reg, id) => {
     const r = regionPrices(prov, reg);
     return r && r.tiers[id] != null ? r.tiers[id] : null;
@@ -78,8 +86,10 @@
       .map((o) => `<option value="${esc(o.id)}"${o.id === selected ? ' selected' : ''}>${esc(labelFn ? labelFn(o) : o.name)}</option>`)
       .join('');
   }
-  const instanceLabel = (prov, reg) => (i) =>
-    `${i.id} — ${i.vcpu} vCPU / ${i.mem} GiB${i.arch === 'arm' ? ' (ARM)' : ''} — ${instPrice(prov, reg, i.id) == null ? 'sem preço' : unitMoney(instPrice(prov, reg, i.id)) + '/h'}`;
+  const instanceLabel = (prov, reg, os) => (i) => {
+    const p = instPrice(prov, reg, i.id, os);
+    return `${i.id} — ${i.vcpu} vCPU / ${i.mem} GiB${i.arch === 'arm' ? ' (ARM)' : ''} — ${p == null ? 'sem preço' : unitMoney(p) + '/h'}`;
+  };
 
   function toast(msg, isError) {
     const t = document.createElement('div');
@@ -158,19 +168,26 @@
     const { from, to } = d;
     $('resName').value = d.name;
     $('service').value = d.service;
-    $('clusters').value = d.clusters;
+    document.querySelectorAll('.k8s-only').forEach((el) => el.classList.toggle('hidden', isVm(d)));
+    $('poolsTitle').textContent = isVm(d) ? '2. Máquinas virtuais' : '2. Node pools';
+    $('addPool').textContent = isVm(d) ? '+ Adicionar grupo de VMs' : '+ Adicionar node pool';
+    $('resName').placeholder = isVm(d) ? 'ex.: Servidores de aplicação' : 'ex.: Cluster produção';
     document.querySelectorAll('.seg-btn').forEach((b) => b.classList.toggle('active', b.dataset.dir === from));
-    $('srcPill').textContent = `Origem · ${provShort(from)} ${s[from].name}`;
-    $('tgtPill').textContent = `Destino · ${provShort(to)} ${s[to].name}`;
+    const sideName = (p) => (s[p].name.startsWith(provShort(p)) ? s[p].name : `${provShort(p)} ${s[p].name}`);
+    $('srcPill').textContent = `Origem · ${sideName(from)}`;
+    $('tgtPill').textContent = `Destino · ${sideName(to)}`;
     $('srcPill').className = `pill ${from}`;
     $('tgtPill').className = `pill ${to}`;
     $('srcRegion').innerHTML = options(state.catalog.regions[from], d.source.region, (r) => `${r.name} (${r.id})`);
     $('tgtRegion').innerHTML = options(state.catalog.regions[to], d.target.region, (r) => `${r.name} (${r.id})`);
-    const tierLabel = (prov, reg) => (t) => `${t.name} — ${tierPrice(prov, reg, t.id) == null ? 'sem preço' : unitMoney(tierPrice(prov, reg, t.id)) + '/h'}`;
-    $('srcTier').innerHTML = options(s[from].tiers, d.source.tier, tierLabel(from, d.source.region));
-    $('tgtTier').innerHTML = options(s[to].tiers, d.target.tier, tierLabel(to, d.target.region));
-    $('srcLb').value = d.source.loadBalancers;
-    $('tgtLb').value = d.target.loadBalancers;
+    if (!isVm(d)) {
+      $('clusters').value = d.clusters;
+      const tierLabel = (prov, reg) => (t) => `${t.name} — ${tierPrice(prov, reg, t.id) == null ? 'sem preço' : unitMoney(tierPrice(prov, reg, t.id)) + '/h'}`;
+      $('srcTier').innerHTML = options(s[from].tiers, d.source.tier, tierLabel(from, d.source.region));
+      $('tgtTier').innerHTML = options(s[to].tiers, d.target.tier, tierLabel(to, d.target.region));
+      $('srcLb').value = d.source.loadBalancers;
+      $('tgtLb').value = d.target.loadBalancers;
+    }
     $('srcDisc').value = d.source.computeDiscount;
     $('tgtDisc').value = d.target.computeDiscount;
     renderPools();
@@ -178,7 +195,7 @@
   }
 
   function suggestHtml(i) {
-    const p = state.draft.nodePools[i];
+    const p = groups()[i];
     const sug = state.result && state.result.suggestions ? state.result.suggestions[i] : null;
     if (!sug || sug === p.tInstance) return sug ? `<span class="tag ok">✓ sugestão automática</span>` : '';
     return `<span class="tag">Sugerido: ${esc(sug)}</span> <button type="button" class="link" data-act="suggest">usar sugestão</button>`;
@@ -188,19 +205,32 @@
     const d = state.draft;
     const s = svc();
     const { from, to } = d;
-    $('pools').innerHTML = d.nodePools
+    const vm = isVm(d);
+    const countLabel = vm ? 'VMs' : 'Nós';
+    const groupName = vm ? 'grupo de VMs' : 'node pool';
+    const list = groups(d);
+    const osOptions = (os) =>
+      `<label class="wide">Sistema operacional <select data-f="os">${options(
+        [
+          { id: 'linux', name: 'Linux' },
+          { id: 'windows', name: 'Windows (licença incluída)' },
+        ],
+        os,
+      )}</select></label>`;
+    $('pools').innerHTML = list
       .map(
         (p, i) => `
       <div class="pool" data-i="${i}">
         <div class="pool-head">
-          <input class="pool-name" data-f="name" value="${esc(p.name)}" aria-label="Nome do node pool" />
-          ${d.nodePools.length > 1 ? `<button type="button" class="btn icon" data-act="remove" title="Remover node pool">✕</button>` : ''}
+          <input class="pool-name" data-f="name" value="${esc(p.name)}" aria-label="Nome do ${groupName}" />
+          ${list.length > 1 ? `<button type="button" class="btn icon" data-act="remove" title="Remover ${groupName}">✕</button>` : ''}
         </div>
         <div class="pool-grid">
           <div class="pool-side src">
             <span class="side-title ${from}">${esc(provShort(from))}</span>
-            <label class="wide">Instância <select data-f="instance">${options(s[from].instances, p.instance, instanceLabel(from, d.source.region))}</select></label>
-            <label>Nós <input type="number" min="0" step="1" data-f="count" value="${esc(p.count)}" /></label>
+            ${vm ? osOptions(p.os) : ''}
+            <label class="wide">Instância <select data-f="instance">${options(s[from].instances, p.instance, instanceLabel(from, d.source.region, p.os))}</select></label>
+            <label>${countLabel} <input type="number" min="0" step="1" data-f="count" value="${esc(p.count)}" /></label>
             <label>Horas/mês <input type="number" min="0" max="${state.catalog.meta.hoursPerMonth}" step="1" data-f="hours" value="${esc(p.hours)}" /></label>
             <label>Disco OS <select data-f="diskType">${options(s[from].disks, p.diskType)}</select></label>
             <label>Tamanho (GB) <input type="number" min="0" step="1" data-f="diskGb" value="${esc(p.diskGb)}" /></label>
@@ -208,9 +238,9 @@
           <div class="pool-arrow">→</div>
           <div class="pool-side tgt">
             <span class="side-title ${to}">${esc(provShort(to))}</span>
-            <label class="wide">Instância equivalente <select data-f="tInstance">${options(s[to].instances, p.tInstance, instanceLabel(to, d.target.region))}</select></label>
+            <label class="wide">Instância equivalente <select data-f="tInstance">${options(s[to].instances, p.tInstance, instanceLabel(to, d.target.region, p.os))}</select></label>
             <div class="suggest wide">${suggestHtml(i)}</div>
-            <label>Nós <input type="number" min="0" step="1" data-f="tCount" value="${esc(p.tCount)}" /></label>
+            <label>${countLabel} <input type="number" min="0" step="1" data-f="tCount" value="${esc(p.tCount)}" /></label>
             <label>Disco OS <select data-f="tDiskType">${options(s[to].disks, p.tDiskType)}</select></label>
           </div>
         </div>
@@ -302,7 +332,7 @@
       .map(
         ({ resource: r, result }) => `
       <tr class="${state.editingId === r.id ? 'editing' : ''}">
-        <td><b>${esc(r.name)}</b><br><small>${esc(r.clusters)} cluster(s) · ${r.nodePools.length} node pool(s)</small></td>
+        <td><b>${esc(r.name)}</b><br><small>${esc(sizeLabel(r))}</small></td>
         <td>${esc(dirLabel(r))}</td>
         <td>${esc(result.sourceLabel)}</td>
         <td>${esc(result.targetLabel)}</td>
@@ -340,8 +370,9 @@
     $('rateWrap').classList.toggle('hidden', state.currency.code !== 'BRL');
   }
 
-  async function newDraft(from) {
-    state.draft = await api(`/api/calculator/default?from=${from || 'azure'}`);
+  async function newDraft(from, service) {
+    const q = new URLSearchParams({ from: from || 'azure', service: service || (state.draft ? state.draft.service : 'kubernetes') });
+    state.draft = await api(`/api/calculator/default?${q}`);
     state.editingId = null;
     renderConfig();
     recalc(true);
@@ -351,6 +382,7 @@
     state.draft.name = e.target.value;
     saveLocal();
   });
+  $('service').addEventListener('change', (e) => newDraft(state.draft.from, e.target.value).then(renderReport));
   $('clusters').addEventListener('input', (e) => {
     state.draft.clusters = e.target.value;
     recalc();
@@ -408,16 +440,16 @@
 
   async function suggestFor(p) {
     const d = state.draft;
-    const q = new URLSearchParams({ service: d.service, from: d.from, instance: p.instance, targetRegion: d.target.region });
+    const q = new URLSearchParams({ service: d.service, from: d.from, instance: p.instance, targetRegion: d.target.region, os: p.os || 'linux' });
     return (await api(`/api/calculator/suggest?${q}`)).instance;
   }
 
   $('addPool').addEventListener('click', async () => {
     const d = state.draft;
-    const last = d.nodePools[d.nodePools.length - 1];
-    const pool = { ...last, name: `user${d.nodePools.length}` };
+    const list = groups(d);
+    const pool = { ...list[list.length - 1], name: `${isVm(d) ? 'grupo' : 'user'}${list.length}` };
     pool.tInstance = await suggestFor(pool);
-    d.nodePools.push(pool);
+    list.push(pool);
     renderPools();
     recalc(true);
   });
@@ -427,9 +459,9 @@
     const f = el.dataset.f;
     const wrap = el.closest('.pool');
     if (!f || !wrap) return;
-    const p = state.draft.nodePools[Number(wrap.dataset.i)];
+    const p = groups()[Number(wrap.dataset.i)];
     p[f] = el.value;
-    if (f === 'instance' && e.type === 'change') {
+    if ((f === 'instance' || f === 'os') && e.type === 'change') {
       p.tInstance = await suggestFor(p);
       renderPools();
     } else if (f === 'diskType' && e.type === 'change') {
@@ -453,8 +485,8 @@
     if (!btn) return;
     const i = Number(btn.closest('.pool').dataset.i);
     const d = state.draft;
-    if (btn.dataset.act === 'remove') d.nodePools.splice(i, 1);
-    if (btn.dataset.act === 'suggest' && state.result) d.nodePools[i].tInstance = state.result.suggestions[i];
+    if (btn.dataset.act === 'remove') groups(d).splice(i, 1);
+    if (btn.dataset.act === 'suggest' && state.result) groups(d)[i].tInstance = state.result.suggestions[i];
     renderPools();
     recalc(true);
   });
@@ -468,7 +500,7 @@
       const from = state.draft.from;
       await loadSummary();
       await newDraft(from);
-      state.draft.name = `Cluster ${state.report.length + 1}`;
+      state.draft.name = `${isVm() ? 'VMs' : 'Cluster'} ${state.report.length + 1}`;
       $('resName').value = state.draft.name;
       saveLocal();
     } catch (e) {
@@ -555,6 +587,7 @@
     document.querySelector('main').innerHTML = `<p class="card">Não foi possível conectar à API: ${esc(e.message)}</p>`;
     return;
   }
+  $('service').innerHTML = options(Object.values(state.catalog.services), null, (s) => s.label);
   $('disclaimer').textContent =
     state.catalog.meta.note + ' Confira valores finais nas calculadoras oficiais (azure.microsoft.com/pricing/calculator e calculator.aws).';
 

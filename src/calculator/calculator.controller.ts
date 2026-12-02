@@ -4,12 +4,16 @@ import { CalculatorService } from './calculator.service.js';
 import { resourceSchema, type Resource } from './resource.schema.js';
 
 const providerSchema = z.enum(['azure', 'aws']);
+const serviceSchema = z.enum(['kubernetes', 'vm']);
 const suggestQuery = z.object({
-  service: z.enum(['kubernetes']).default('kubernetes'),
+  service: serviceSchema.default('kubernetes'),
+  os: z.enum(['linux', 'windows']).default('linux'),
   from: providerSchema,
   instance: z.string().min(1),
   targetRegion: z.string().optional(),
 });
+
+const defaultQuery = z.object({ from: providerSchema.default('azure'), service: serviceSchema.default('kubernetes') });
 
 @Controller('api/calculator')
 export class CalculatorController {
@@ -22,8 +26,8 @@ export class CalculatorController {
   }
 
   @Get('default')
-  default(@Query('from', { schema: providerSchema.default('azure') }) from: 'azure' | 'aws') {
-    return this.calc.defaultResource(from);
+  default(@Query({ schema: defaultQuery }) q: z.infer<typeof defaultQuery>) {
+    return this.calc.defaultResource(q.from, q.service);
   }
 
   @Post('swap')
@@ -34,6 +38,6 @@ export class CalculatorController {
 
   @Get('suggest')
   suggest(@Query({ schema: suggestQuery }) q: z.infer<typeof suggestQuery>) {
-    return { instance: this.calc.suggestInstance(q.service, q.from, q.instance, q.targetRegion) };
+    return { instance: this.calc.suggestInstance(q.service, q.from, q.instance, q.targetRegion, q.os) };
   }
 }

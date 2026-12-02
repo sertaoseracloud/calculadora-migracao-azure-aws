@@ -112,11 +112,16 @@ export class PricingService {
 }
 
 export function missingPrices(provider: Provider, data: RegionPrices): string[] {
-  const svc = CATALOG.services.kubernetes[provider];
+  const k8s = CATALOG.services.kubernetes[provider];
+  const compute = CATALOG.services.vm[provider];
   const m: string[] = [];
-  for (const t of svc.tiers) if (data.tiers[t.id] == null) m.push(`tier:${t.id}`);
-  for (const i of svc.instances) if (data.instances[i.id] == null) m.push(i.id);
-  for (const d of svc.disks) {
+  for (const t of k8s.tiers ?? []) if (data.tiers[t.id] == null) m.push(`tier:${t.id}`);
+  for (const i of compute.instances) {
+    if (data.instances[i.id] == null) m.push(i.id);
+    // Windows não é oferecido em instâncias ARM
+    if (i.arch === 'x86' && data.instancesWindows?.[i.id] == null) m.push(`${i.id} (Windows)`);
+  }
+  for (const d of compute.disks) {
     const v = data.disks[d.id];
     if (v == null || (Array.isArray(v) && !v.length)) m.push(`disk:${d.id}`);
   }

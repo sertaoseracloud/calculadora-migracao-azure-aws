@@ -20,7 +20,7 @@ interface AzureItem {
  */
 @Injectable()
 export class AzurePricingClient {
-  private readonly k8s = CATALOG.services.kubernetes.azure;
+  private readonly compute = CATALOG.services.vm.azure;
 
   async query(filter: string): Promise<AzureItem[]> {
     const items: AzureItem[] = [];
@@ -41,7 +41,7 @@ export class AzurePricingClient {
   }
 
   async region(region: string): Promise<RegionPrices> {
-    const r: RegionPrices = { tiers: {}, instances: {}, disks: {}, loadBalancer: null };
+    const r: RegionPrices = { tiers: {}, instances: {}, instancesWindows: {}, disks: {}, loadBalancer: null };
 
     const aks = await this.query(
       `serviceName eq 'Azure Kubernetes Service' and armRegionName eq '${region}' and priceType eq 'Consumption'`,
@@ -53,8 +53,8 @@ export class AzurePricingClient {
     if (std) r.tiers.standard = std.retailPrice;
     if (lts) r.tiers.premium = lts.retailPrice;
 
-    // VMs Linux sob demanda (exclui Windows, Spot e Low Priority)
-    const skus = this.k8s.instances.map((i) => i.id);
+    // VMs sob demanda, Linux e Windows (exclui Spot e Low Priority)
+    const skus = this.compute.instances.map((i) => i.id);
     for (let i = 0; i < skus.length; i += 8) {
       const chunk = skus.slice(i, i + 8);
       const or = chunk.map((s) => `armSkuName eq '${s}'`).join(' or ');
@@ -62,13 +62,14 @@ export class AzurePricingClient {
         `serviceName eq 'Virtual Machines' and armRegionName eq '${region}' and priceType eq 'Consumption' and (${or})`,
       );
       for (const v of vms) {
-        if (/Windows/i.test(v.productName) || /Spot|Low Priority/i.test(v.skuName) || v.unitOfMeasure !== '1 Hour') continue;
-        if (chunk.includes(v.armSkuName)) r.instances[v.armSkuName] = v.retailPrice;
+        if (/Spot|Low Priority/i.test(v.skuName) || v.unitOfMeasure !== '1 Hour' || !chunk.includes(v.armSkuName)) continue;
+        const target = /Windows/i.test(v.productName) ? r.instancesWindows : r.instances;
+        target[v.armSkuName] = v.retailPrice;
       }
     }
 
     // Discos gerenciados: preço mensal por faixa (LRS)
-    for (const d of this.k8s.disks) {
+    for (const d of this.compute.disks) {
       const rows = await this.query(
         `serviceName eq 'Storage' and armRegionName eq '${region}' and productName eq '${d.product}' and priceType eq 'Consumption'`,
       );
@@ -76,7 +77,7 @@ export class AzurePricingClient {
       const tiers: DiskTierPrice[] = [];
       for (const row of rows) {
         const m = row.meterName.match(re);
-        const size = m ? this.k8s.diskSizes?.[Number(m[1])] : undefined;
+        const size = m ? CATALOG.azureDiskSizes[Number(m[1])] : undefined;
         if (m && size) tiers.push({ tier: `${d.prefix}${m[1]}`, sizeGb: size, monthly: row.retailPrice });
       }
       r.disks[d.id] = tiers.sort((a, b) => a.sizeGb - b.sizeGb);

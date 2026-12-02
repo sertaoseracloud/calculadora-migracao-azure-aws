@@ -7,8 +7,10 @@ export interface DiskTierPrice {
 export interface RegionPrices {
   /** USD por hora do control plane, por camada */
   tiers: Record<string, number>;
-  /** USD por hora, por instância */
+  /** USD por hora, por instância (Linux) */
   instances: Record<string, number>;
+  /** USD por hora, por instância (Windows, licença incluída) */
+  instancesWindows: Record<string, number>;
   /** Azure: faixas mensais; AWS: USD por GB-mês */
   disks: Record<string, DiskTierPrice[] | number>;
   /** USD por hora */

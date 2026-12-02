@@ -12,7 +12,7 @@
         <span class="logo"><span class="az">Az</span>⇄<span class="aw">AWS</span></span>
         <div>
           <h1>Calculadora de Migração</h1>
-          <p class="subtitle">Estimativa de custos mensais entre Azure e AWS · MVP: Kubernetes (AKS ⇄ EKS)</p>
+          <p class="subtitle">Estimativa de custos mensais entre Azure e AWS · Kubernetes (AKS ⇄ EKS) e máquinas virtuais (VM ⇄ EC2)</p>
         </div>
       </div>
       <div class="currency">
@@ -43,9 +43,7 @@
             <input id="resName" type="text" placeholder="ex.: Cluster produção" />
           </label>
           <label>Serviço
-            <select id="service">
-              <option value="kubernetes">Kubernetes (AKS ⇄ EKS)</option>
-            </select>
+            <select id="service"></select>
           </label>
         </div>
 
@@ -55,7 +53,7 @@
             <button type="button" data-dir="azure" class="seg-btn">Azure → AWS</button>
             <button type="button" data-dir="aws" class="seg-btn">AWS → Azure</button>
           </div>
-          <label class="inline">Nº de clusters
+          <label class="inline k8s-only">Nº de clusters
             <input id="clusters" type="number" min="0" step="1" value="1" />
           </label>
         </div>
@@ -64,9 +62,9 @@
           <fieldset class="side src">
             <legend><span class="pill" id="srcPill">Origem</span></legend>
             <label>Região <select id="srcRegion"></select></label>
-            <label>Control plane <select id="srcTier"></select></label>
+            <label class="k8s-only">Control plane <select id="srcTier"></select></label>
             <div class="grid-2">
-              <label>Load balancers <input id="srcLb" type="number" min="0" step="1" /></label>
+              <label class="k8s-only">Load balancers <input id="srcLb" type="number" min="0" step="1" /></label>
               <label title="Reserved Instances / Savings Plan aplicados ao compute">Desconto compute (%)
                 <input id="srcDisc" type="number" min="0" max="100" step="1" />
               </label>
@@ -76,9 +74,9 @@
           <fieldset class="side tgt">
             <legend><span class="pill" id="tgtPill">Destino</span></legend>
             <label>Região <select id="tgtRegion"></select></label>
-            <label>Control plane <select id="tgtTier"></select></label>
+            <label class="k8s-only">Control plane <select id="tgtTier"></select></label>
             <div class="grid-2">
-              <label>Load balancers <input id="tgtLb" type="number" min="0" step="1" /></label>
+              <label class="k8s-only">Load balancers <input id="tgtLb" type="number" min="0" step="1" /></label>
               <label title="Reserved Instances / Savings Plan aplicados ao compute">Desconto compute (%)
                 <input id="tgtDisc" type="number" min="0" max="100" step="1" />
               </label>
@@ -87,7 +85,7 @@
         </div>
 
         <div class="card-head">
-          <h2>2. Node pools</h2>
+          <h2 id="poolsTitle">2. Node pools</h2>
           <button type="button" id="addPool" class="btn ghost">+ Adicionar node pool</button>
         </div>
         <div id="pools" class="pools"></div>
