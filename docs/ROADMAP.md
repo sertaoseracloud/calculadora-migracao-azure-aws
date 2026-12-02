@@ -5,7 +5,7 @@ estimado. A ordem segue dois critérios: **quanto o serviço pesa numa migraçã
 preço** (serviços cobrados por hora/GB entram antes dos cobrados por requisição ou capacidade abstrata).
 
 Todos os serviços listados têm preço nas APIs que o projeto já usa — Azure Retail Prices API (`serviceName`) e
-AWS Price List Bulk API (código do serviço) — verificado em 02/12/2026. A exceção está marcada.
+AWS Price List Bulk API (código do serviço) — verificado em 02/12/2026.
 
 **Esforço:** P = reaproveita o que existe (dias) · M = novo modelo de cálculo (1–2 semanas) · G = modelo complexo ou
 com várias dimensões de cobrança (2+ semanas).
@@ -34,6 +34,12 @@ com várias dimensões de cobrança (2+ semanas).
 | Eventos (pub/sub) | Event Grid | EventBridge |
 | Streaming | Event Hubs Standard | Kinesis Data Streams |
 | API gateway | API Management | API Gateway |
+| NAT | NAT Gateway | NAT Gateway |
+| VPN site-to-site ✅ | VPN Gateway | Site-to-Site VPN |
+| Firewall gerenciado | Azure Firewall Standard | Network Firewall |
+| DNS público | Azure DNS | Route 53 |
+| Segredos | Key Vault | Secrets Manager |
+| Logs | Log Analytics | CloudWatch Logs |
 
 ## Fase 1 — Armazenamento e rede básica ✅ entregue
 
@@ -103,20 +109,30 @@ Cobrança por volume (mensagens, eventos, chamadas). Exige que o usuário inform
 | API gateway | API Management | API Gateway (`AmazonApiGateway`) | Unidade-hora por camada ⇄ por chamada | M |
 | Mensageria gerenciada | Service Bus Premium | Amazon MQ (`AmazonMQ`) | Unidade de mensageria-hora ⇄ broker-hora | M |
 
-## Fase 5 — Rede, segurança e operação
+## Fase 5 — Rede, segurança e operação 🟡 em grande parte entregue
+
+**Entregues:** NAT, VPN site-to-site, firewall gerenciado, DNS, segredos e logs, no serviço "Rede, segurança e
+operação". O preço do NAT Gateway da Azure apareceu na Retail Prices API (região "Global").
+**Pendentes:**
+- **CDN** (Front Door ⇄ CloudFront): o preço é por zona de borda/continente de entrega, não pela região do recurso;
+  precisa de um campo de distribuição do tráfego por continente.
+- **Link dedicado** (ExpressRoute ⇄ Direct Connect): o preço depende do local de peering e da velocidade do
+  circuito/porta, que não seguem os pares de região da calculadora.
+- **Backup** (Azure Backup ⇄ AWS Backup): a Azure cobra por instância protegida em faixas de tamanho, e a AWS por GB
+  de cada tipo de recurso; precisa de um modelo próprio.
 
 Custos "escondidos" que costumam surpreender depois da migração.
 
 | Serviço | Azure | AWS | Como é cobrado | Esforço |
 |---|---|---|---|---|
-| NAT | NAT Gateway | NAT Gateway (`AmazonEC2`) | Hora + GB processado | M — **preço da Azure não encontrado na Retail Prices API; confirmar o meter antes** |
-| VPN site-to-site | VPN Gateway | Site-to-Site VPN (`AmazonVPC`) | Gateway-hora por SKU + conexão-hora | P |
+| NAT ✅ | NAT Gateway (`NAT Gateway`, região Global) | NAT Gateway (`AmazonEC2`) | Hora + GB processado | M |
+| VPN site-to-site ✅ | VPN Gateway | Site-to-Site VPN (`AmazonVPC`) | Gateway-hora por SKU + conexão-hora | P |
 | Link dedicado | ExpressRoute | Direct Connect (`AWSDirectConnect`) | Porta-hora + GB (depende do plano) | M |
-| Firewall gerenciado | Azure Firewall | Network Firewall (`AWSNetworkFirewall`) | Hora + GB processado | P |
+| Firewall gerenciado ✅ | Azure Firewall | Network Firewall (`AWSNetworkFirewall`) | Hora + GB processado | P |
 | CDN | Front Door (`Azure Front Door Service`) | CloudFront (`AmazonCloudFront`) | GB entregue + requisições, por região de borda | M |
-| DNS | Azure DNS (`Azure DNS`) | Route 53 (`AmazonRoute53`) | Zona-mês + milhões de consultas | P |
-| Segredos e chaves | Key Vault | KMS (`awskms`) / Secrets Manager (`AWSSecretsManager`) | Chave/segredo-mês + operações | P |
-| Logs e métricas | Azure Monitor / Log Analytics | CloudWatch (`AmazonCloudWatch`) | GB ingerido + retenção | M |
+| DNS ✅ | Azure DNS (`Azure DNS`) | Route 53 (`AmazonRoute53`) | Zona-mês + milhões de consultas | P |
+| Segredos e chaves ✅ | Key Vault | KMS (`awskms`) / Secrets Manager (`AWSSecretsManager`) | Chave/segredo-mês + operações | P |
+| Logs e métricas ✅ | Azure Monitor / Log Analytics | CloudWatch (`AmazonCloudWatch`) | GB ingerido + retenção | M |
 | Backup | Azure Backup (`Backup`) | AWS Backup (`AWSBackup`) | Instância protegida + GB armazenado | M |
 
 ## Fase 6 — Dados e analytics

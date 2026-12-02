@@ -235,6 +235,31 @@ export class AwsPricingClient {
     set('api.rest', this.onDemand(apigw, region, (p) => /(^|-)ApiGatewayRequest$/.test(ut(p))), 1e6);
     set('api.http', this.onDemand(apigw, region, (p) => /(^|-)ApiGatewayHttpRequest$/.test(ut(p))), 1e6);
 
+    // Rede, segurança e operação (o NAT Gateway vem do CSV do EC2, mais abaixo)
+    const vpc = await this.offer('AmazonVPC', region);
+    versions.AmazonVPC = vpc.version;
+    set('vpn.connection', this.onDemand(vpc, region, (p) => /(^|-)VPN-Usage-Hours:ipsec\.1$/.test(ut(p))));
+    const nfw = await this.offer('AWSNetworkFirewall', region);
+    versions.AWSNetworkFirewall = nfw.version;
+    set('firewall.hour', this.onDemand(nfw, region, (p) => /^([A-Z0-9]+-)?Endpoint-Hour$/.test(ut(p))));
+    set('firewall.gb', this.onDemand(nfw, region, (p) => /^([A-Z0-9]+-)?Traffic-GB-Processed$/.test(ut(p))));
+    // Route 53 tem preço global (oferta sem região)
+    const r53 = (await (await fetchRetry(`${AWS_BULK}/AmazonRoute53/current/index.json`)).json()) as AwsOffer;
+    versions.AmazonRoute53 = r53.version;
+    set('dns.zone', this.onDemand(r53, region, (p) => ut(p) === 'HostedZone'));
+    set('dns.queries', this.onDemand(r53, region, (p) => ut(p) === 'DNS-Queries'), 1e6);
+    const sm = await this.offer('AWSSecretsManager', region);
+    versions.AWSSecretsManager = sm.version;
+    set('secrets.secret', this.onDemand(sm, region, (p) => /(^|-)AWSSecretsManager-Secrets$/.test(ut(p))));
+    set('secrets.ops', this.onDemand(sm, region, (p) => /(^|-)AWSSecretsManager-?APIRequests?$/.test(ut(p))), 1e6);
+    const cw = await this.offer('AmazonCloudWatch', region);
+    versions.AmazonCloudWatch = cw.version;
+    set('logs.ingest', this.onDemand(cw, region, (p) => /(^|-)DataProcessing-Bytes$/.test(ut(p)) && p.attributes.group === 'Ingested Logs').slice(0, 1));
+    set(
+      'logs.retention',
+      this.onDemand(cw, region, (p) => p.productFamily === 'Storage Snapshot' && /^([A-Z0-9]+-)?TimedStorage-ByteHrs$/.test(ut(p)) && !/^Global-/.test(ut(p))).slice(0, 1),
+    );
+
     // ElastiCache Redis OSS por nó (exclui extended support e variantes)
     const ec = await this.offer('AmazonElastiCache', region);
     versions.AmazonElastiCache = ec.version;
@@ -302,7 +327,8 @@ export class AwsPricingClient {
       if (!line.includes('"OnDemand"')) continue; // filtro rápido
       const isCompute = line.includes('"Compute Instance"');
       const isStorage = line.includes('"Storage"');
-      if (!isCompute && !isStorage) continue;
+      const isNat = line.includes('"NAT Gateway"');
+      if (!isCompute && !isStorage && !isNat) continue;
 
       const f = parseCsvLine(line);
       if (f[idx.TermType] !== 'OnDemand') continue;
@@ -329,6 +355,12 @@ export class AwsPricingClient {
         // ignora variantes multi-AZ (preço dobrado)
         const multiAz = /multi-az/i.test(f[idx.PriceDescription]) || /multi/i.test(f[idx['EBS AZ Configuration']] ?? '');
         if (wantedVol.has(vol) && f[idx.Unit] === 'GB-Mo' && !multiAz) r.disks[vol] = Number(f[idx.PricePerUnit]);
+      } else if (isNat && f[idx['Product Family']] === 'NAT Gateway') {
+        // NAT Gateway padrão (exclui o regional e o de banda provisionada)
+        const usage = f[idx.usageType] ?? '';
+        const price = [{ from: 0, price: Number(f[idx.PricePerUnit]) }];
+        if (/(^|-)NatGateway-Hours$/.test(usage)) r.usage['nat.hour'] = price;
+        if (/(^|-)NatGateway-Bytes$/.test(usage)) r.usage['nat.gb'] = price;
       }
     }
     this.logger.log(`AWS ${region}: ${lines.toLocaleString('pt-BR')} linhas EC2 processadas`);

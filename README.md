@@ -6,7 +6,8 @@ Serviços: **Kubernetes (AKS ⇄ EKS)**, **máquinas virtuais (Azure VM ⇄ EC2)
 **bancos de dados (PostgreSQL/MySQL Flexible Server ⇄ RDS, Azure SQL Database ⇄ RDS for SQL Server,
 Cosmos DB ⇄ DynamoDB, Azure Cache for Redis ⇄ ElastiCache)** e **containers e serverless (Container Apps ⇄ Fargate,
 Container Registry ⇄ ECR, Functions ⇄ Lambda, App Service ⇄ App Runner)** e **integração e mensageria (Service Bus ⇄
-SQS, Event Grid ⇄ EventBridge, Event Hubs ⇄ Kinesis, API Management ⇄ API Gateway)**. Backend em **NestJS 12**; o frontend é estático e servido pelo próprio Nest.
+SQS, Event Grid ⇄ EventBridge, Event Hubs ⇄ Kinesis, API Management ⇄ API Gateway)** e **rede, segurança e operação (NAT, VPN, firewall, DNS,
+segredos e logs)**. Backend em **NestJS 12**; o frontend é estático e servido pelo próprio Nest.
 
 ## Como rodar
 
@@ -40,6 +41,7 @@ Abra http://localhost:3000. Durante o desenvolvimento use `npm run start:dev` (c
   e planos de App Service com a configuração equivalente do App Runner.
 - Integração e mensageria: volume mensal de operações, eventos e chamadas, com a capacidade (throughput units /
   shards, unidades do API Management) quando o serviço cobra por ela.
+- Rede, segurança e operação: NAT gateway, VPN site-to-site, firewall gerenciado, DNS público, segredos e logs.
 - Discos, armazenamento e rede: itens de uso (tipo de disco, camada de armazenamento, GB, milhões de operações,
   unidades de capacidade, GB de saída) com a opção equivalente sugerida no destino e cálculo por faixa de volume.
 - Desconto de compute (%) por lado para simular Reserved Instances / Savings Plans.
@@ -114,6 +116,17 @@ O que é coletado:
     API Gateway REST ou HTTP API (por faixa de volume).
   - As faixas gratuitas da assinatura (Event Grid, APIM Consumption) e da conta (SQS) não são aplicadas; o volume
     incluído na taxa base (Service Bus, APIM Standard v2) é.
+- **Rede, segurança e operação**:
+  - NAT Gateway (hora + GB processado) nos dois provedores; o da Azure tem preço global.
+  - VPN Gateway VpnGw1–3 (hora do gateway; 10 conexões site-to-site incluídas, as demais por conexão-hora) ⇄
+    Site-to-Site VPN (conexão-hora; o virtual private gateway não é cobrado).
+  - Azure Firewall Standard (implantação-hora + GB) ⇄ Network Firewall (endpoint-hora por zona + GB). As unidades de
+    capacidade do Azure Firewall não entram.
+  - Azure DNS ⇄ Route 53: zonas hospedadas e consultas, por faixa de volume.
+  - Key Vault Standard (operações; sem cobrança por segredo) ⇄ Secrets Manager (segredo-mês + requisições).
+  - Log Analytics (ingestão; retenção além dos 31 dias incluídos) ⇄ CloudWatch Logs Standard (ingestão; todo o volume
+    guardado). O volume guardado é a ingestão mensal × os meses de retenção. Os 5 GB gratuitos do Log Analytics não
+    são aplicados.
 
 Não incluídos: dados processados do LB do Kubernetes, recuperação de dados de camadas frias, snapshots, impostos e
 descontos negociados. A franquia de 100 GB/mês de saída da AWS é por conta e não aparece na API de preços, então
@@ -139,7 +152,7 @@ não é aplicada.
 | GET | `/api/prices/status` | Data da coleta, avisos, próxima execução do cron |
 | POST | `/api/prices/refresh` | Dispara a coleta (202) |
 | POST | `/api/calculator/calculate` | Comparativo mensal de um recurso |
-| GET | `/api/calculator/default?from=azure&service=vm` | Configuração inicial (`kubernetes`, `vm`, `disk`, `storage`, `network`, `database`, `containers`, `integration`) |
+| GET | `/api/calculator/default?from=azure&service=vm` | Configuração inicial (`kubernetes`, `vm`, `disk`, `storage`, `network`, `database`, `containers`, `integration`, `operations`) |
 | POST | `/api/calculator/swap` | Inverte origem ⇄ destino |
 | GET | `/api/calculator/suggest?service=&from=&instance=&targetRegion=&os=` | Instância equivalente |
 | GET | `/api/calculator/item?service=storage&kind=files&from=azure` | Item de uso com valores padrão |

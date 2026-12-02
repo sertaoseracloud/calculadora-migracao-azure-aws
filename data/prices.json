@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T17:17:09.561Z",
+  "generatedAt": "2026-12-02T17:27:23.538Z",
   "currency": "USD",
   "sources": {
     "azure": {
@@ -27,6 +27,11 @@
           "AWSEvents": "20261125150123",
           "AmazonKinesis": "20261125150223",
           "AmazonApiGateway": "20261123174559",
+          "AmazonVPC": "20261130182728",
+          "AWSNetworkFirewall": "20261123152858",
+          "AmazonRoute53": "20261118191548",
+          "AWSSecretsManager": "20261125150145",
+          "AmazonCloudWatch": "20261125150240",
           "AmazonElastiCache": "20261125150226",
           "AmazonEC2": "20261201195509"
         },
@@ -47,6 +52,11 @@
           "AWSEvents": "20261125150123",
           "AmazonKinesis": "20261125150223",
           "AmazonApiGateway": "20261123174559",
+          "AmazonVPC": "20261130182728",
+          "AWSNetworkFirewall": "20261123152858",
+          "AmazonRoute53": "20261118191548",
+          "AWSSecretsManager": "20261125150145",
+          "AmazonCloudWatch": "20261125150240",
           "AmazonElastiCache": "20261125150226",
           "AmazonEC2": "20261201195509"
         },
@@ -66,6 +76,11 @@
           "AWSEvents": "20261125150123",
           "AmazonKinesis": "20261125150223",
           "AmazonApiGateway": "20261123174559",
+          "AmazonVPC": "20261130182728",
+          "AWSNetworkFirewall": "20261123152858",
+          "AmazonRoute53": "20261118191548",
+          "AWSSecretsManager": "20261125150145",
+          "AmazonCloudWatch": "20261125150240",
           "AmazonElastiCache": "20261125150226",
           "AmazonEC2": "20261201195509"
         },
@@ -86,6 +101,11 @@
           "AWSEvents": "20261125150123",
           "AmazonKinesis": "20261125150223",
           "AmazonApiGateway": "20261123174559",
+          "AmazonVPC": "20261130182728",
+          "AWSNetworkFirewall": "20261123152858",
+          "AmazonRoute53": "20261118191548",
+          "AWSSecretsManager": "20261125150145",
+          "AmazonCloudWatch": "20261125150240",
           "AmazonElastiCache": "20261125150226",
           "AmazonEC2": "20261201195509"
         }
@@ -857,6 +877,92 @@
             "from": 50,
             "price": 2.5
           }
+        ],
+        "nat.hour": [
+          {
+            "from": 0,
+            "price": 0.045
+          }
+        ],
+        "nat.gb": [
+          {
+            "from": 0,
+            "price": 0.045
+          }
+        ],
+        "vpn.VpnGw1": [
+          {
+            "from": 0,
+            "price": 0.19
+          }
+        ],
+        "vpn.VpnGw2": [
+          {
+            "from": 0,
+            "price": 0.49
+          }
+        ],
+        "vpn.VpnGw3": [
+          {
+            "from": 0,
+            "price": 1.25
+          }
+        ],
+        "vpn.s2s": [
+          {
+            "from": 0,
+            "price": 0.015
+          }
+        ],
+        "firewall.hour": [
+          {
+            "from": 0,
+            "price": 1.25
+          }
+        ],
+        "firewall.gb": [
+          {
+            "from": 0,
+            "price": 0.016
+          }
+        ],
+        "dns.zone": [
+          {
+            "from": 0,
+            "price": 0.5
+          },
+          {
+            "from": 25,
+            "price": 0.1
+          }
+        ],
+        "dns.queries": [
+          {
+            "from": 0,
+            "price": 0.4
+          },
+          {
+            "from": 1000,
+            "price": 0.2
+          }
+        ],
+        "secrets.ops": [
+          {
+            "from": 0,
+            "price": 3
+          }
+        ],
+        "logs.ingest": [
+          {
+            "from": 0,
+            "price": 2.3
+          }
+        ],
+        "logs.retention": [
+          {
+            "from": 0,
+            "price": 0.1
+          }
         ]
       }
     },
@@ -1621,6 +1727,92 @@
             "from": 50,
             "price": 2.5
           }
+        ],
+        "nat.hour": [
+          {
+            "from": 0,
+            "price": 0.045
+          }
+        ],
+        "nat.gb": [
+          {
+            "from": 0,
+            "price": 0.045
+          }
+        ],
+        "vpn.VpnGw1": [
+          {
+            "from": 0,
+            "price": 0.19
+          }
+        ],
+        "vpn.VpnGw2": [
+          {
+            "from": 0,
+            "price": 0.49
+          }
+        ],
+        "vpn.VpnGw3": [
+          {
+            "from": 0,
+            "price": 1.25
+          }
+        ],
+        "vpn.s2s": [
+          {
+            "from": 0,
+            "price": 0.015
+          }
+        ],
+        "firewall.hour": [
+          {
+            "from": 0,
+            "price": 1.25
+          }
+        ],
+        "firewall.gb": [
+          {
+            "from": 0,
+            "price": 0.016
+          }
+        ],
+        "dns.zone": [
+          {
+            "from": 0,
+            "price": 0.5
+          },
+          {
+            "from": 25,
+            "price": 0.1
+          }
+        ],
+        "dns.queries": [
+          {
+            "from": 0,
+            "price": 0.4
+          },
+          {
+            "from": 1000,
+            "price": 0.2
+          }
+        ],
+        "secrets.ops": [
+          {
+            "from": 0,
+            "price": 3
+          }
+        ],
+        "logs.ingest": [
+          {
+            "from": 0,
+            "price": 2.76
+          }
+        ],
+        "logs.retention": [
+          {
+            "from": 0,
+            "price": 0.12
+          }
         ]
       }
     },
@@ -2382,6 +2574,92 @@
           {
             "from": 50,
             "price": 2.5
+          }
+        ],
+        "nat.hour": [
+          {
+            "from": 0,
+            "price": 0.045
+          }
+        ],
+        "nat.gb": [
+          {
+            "from": 0,
+            "price": 0.045
+          }
+        ],
+        "vpn.VpnGw1": [
+          {
+            "from": 0,
+            "price": 0.19
+          }
+        ],
+        "vpn.VpnGw2": [
+          {
+            "from": 0,
+            "price": 0.49
+          }
+        ],
+        "vpn.VpnGw3": [
+          {
+            "from": 0,
+            "price": 1.25
+          }
+        ],
+        "vpn.s2s": [
+          {
+            "from": 0,
+            "price": 0.015
+          }
+        ],
+        "firewall.hour": [
+          {
+            "from": 0,
+            "price": 1.25
+          }
+        ],
+        "firewall.gb": [
+          {
+            "from": 0,
+            "price": 0.016
+          }
+        ],
+        "dns.zone": [
+          {
+            "from": 0,
+            "price": 0.5
+          },
+          {
+            "from": 25,
+            "price": 0.1
+          }
+        ],
+        "dns.queries": [
+          {
+            "from": 0,
+            "price": 0.4
+          },
+          {
+            "from": 1000,
+            "price": 0.2
+          }
+        ],
+        "secrets.ops": [
+          {
+            "from": 0,
+            "price": 3
+          }
+        ],
+        "logs.ingest": [
+          {
+            "from": 0,
+            "price": 4.6
+          }
+        ],
+        "logs.retention": [
+          {
+            "from": 0,
+            "price": 0.2
           }
         ]
       }
@@ -3147,6 +3425,92 @@
             "from": 50,
             "price": 2.5
           }
+        ],
+        "nat.hour": [
+          {
+            "from": 0,
+            "price": 0.045
+          }
+        ],
+        "nat.gb": [
+          {
+            "from": 0,
+            "price": 0.045
+          }
+        ],
+        "vpn.VpnGw1": [
+          {
+            "from": 0,
+            "price": 0.19
+          }
+        ],
+        "vpn.VpnGw2": [
+          {
+            "from": 0,
+            "price": 0.49
+          }
+        ],
+        "vpn.VpnGw3": [
+          {
+            "from": 0,
+            "price": 1.25
+          }
+        ],
+        "vpn.s2s": [
+          {
+            "from": 0,
+            "price": 0.015
+          }
+        ],
+        "firewall.hour": [
+          {
+            "from": 0,
+            "price": 1.25
+          }
+        ],
+        "firewall.gb": [
+          {
+            "from": 0,
+            "price": 0.016
+          }
+        ],
+        "dns.zone": [
+          {
+            "from": 0,
+            "price": 0.5
+          },
+          {
+            "from": 25,
+            "price": 0.1
+          }
+        ],
+        "dns.queries": [
+          {
+            "from": 0,
+            "price": 0.4
+          },
+          {
+            "from": 1000,
+            "price": 0.2
+          }
+        ],
+        "secrets.ops": [
+          {
+            "from": 0,
+            "price": 3
+          }
+        ],
+        "logs.ingest": [
+          {
+            "from": 0,
+            "price": 2.99
+          }
+        ],
+        "logs.retention": [
+          {
+            "from": 0,
+            "price": 0.13
+          }
         ]
       }
     }
@@ -3779,6 +4143,68 @@
             "price": 0.9
           }
         ],
+        "vpn.connection": [
+          {
+            "from": 0,
+            "price": 0.05
+          }
+        ],
+        "firewall.hour": [
+          {
+            "from": 0,
+            "price": 0.395
+          }
+        ],
+        "firewall.gb": [
+          {
+            "from": 0,
+            "price": 0.065
+          }
+        ],
+        "dns.zone": [
+          {
+            "from": 0,
+            "price": 0.5
+          },
+          {
+            "from": 25,
+            "price": 0.1
+          }
+        ],
+        "dns.queries": [
+          {
+            "from": 0,
+            "price": 0.4
+          },
+          {
+            "from": 1000,
+            "price": 0.2
+          }
+        ],
+        "secrets.secret": [
+          {
+            "from": 0,
+            "price": 0.4
+          }
+        ],
+        "secrets.ops": [
+          {
+            "from": 0,
+            "price": 5
+          }
+        ],
+        "logs.ingest": [
+          {
+            "from": 0,
+            "price": 0.5
+          }
+        ],
+        "logs.retention": [
+          {
+            "from": 0,
+            "price": 0.03
+          }
+        ],
         "redis.cache.t4g.micro": [
           {
             "from": 0,
@@ -3825,6 +4251,18 @@
           {
             "from": 0,
             "price": 1.642
+          }
+        ],
+        "nat.gb": [
+          {
+            "from": 0,
+            "price": 0.045
+          }
+        ],
+        "nat.hour": [
+          {
+            "from": 0,
+            "price": 0.045
           }
         ]
       }
@@ -4456,6 +4894,68 @@
             "price": 0.9
           }
         ],
+        "vpn.connection": [
+          {
+            "from": 0,
+            "price": 0.05
+          }
+        ],
+        "firewall.hour": [
+          {
+            "from": 0,
+            "price": 0.395
+          }
+        ],
+        "firewall.gb": [
+          {
+            "from": 0,
+            "price": 0.065
+          }
+        ],
+        "dns.zone": [
+          {
+            "from": 0,
+            "price": 0.5
+          },
+          {
+            "from": 25,
+            "price": 0.1
+          }
+        ],
+        "dns.queries": [
+          {
+            "from": 0,
+            "price": 0.4
+          },
+          {
+            "from": 1000,
+            "price": 0.2
+          }
+        ],
+        "secrets.secret": [
+          {
+            "from": 0,
+            "price": 0.4
+          }
+        ],
+        "secrets.ops": [
+          {
+            "from": 0,
+            "price": 5
+          }
+        ],
+        "logs.ingest": [
+          {
+            "from": 0,
+            "price": 0.5
+          }
+        ],
+        "logs.retention": [
+          {
+            "from": 0,
+            "price": 0.03
+          }
+        ],
         "redis.cache.t4g.micro": [
           {
             "from": 0,
@@ -4502,6 +5002,18 @@
           {
             "from": 0,
             "price": 1.642
+          }
+        ],
+        "nat.gb": [
+          {
+            "from": 0,
+            "price": 0.045
+          }
+        ],
+        "nat.hour": [
+          {
+            "from": 0,
+            "price": 0.045
           }
         ]
       }
@@ -5117,6 +5629,68 @@
             "price": 1.43
           }
         ],
+        "vpn.connection": [
+          {
+            "from": 0,
+            "price": 0.05
+          }
+        ],
+        "firewall.hour": [
+          {
+            "from": 0,
+            "price": 0.395
+          }
+        ],
+        "firewall.gb": [
+          {
+            "from": 0,
+            "price": 0.065
+          }
+        ],
+        "dns.zone": [
+          {
+            "from": 0,
+            "price": 0.5
+          },
+          {
+            "from": 25,
+            "price": 0.1
+          }
+        ],
+        "dns.queries": [
+          {
+            "from": 0,
+            "price": 0.4
+          },
+          {
+            "from": 1000,
+            "price": 0.2
+          }
+        ],
+        "secrets.secret": [
+          {
+            "from": 0,
+            "price": 0.4
+          }
+        ],
+        "secrets.ops": [
+          {
+            "from": 0,
+            "price": 5
+          }
+        ],
+        "logs.ingest": [
+          {
+            "from": 0,
+            "price": 0.9
+          }
+        ],
+        "logs.retention": [
+          {
+            "from": 0,
+            "price": 0.0408
+          }
+        ],
         "redis.cache.t4g.micro": [
           {
             "from": 0,
@@ -5163,6 +5737,18 @@
           {
             "from": 0,
             "price": 3.283
+          }
+        ],
+        "nat.hour": [
+          {
+            "from": 0,
+            "price": 0.093
+          }
+        ],
+        "nat.gb": [
+          {
+            "from": 0,
+            "price": 0.093
           }
         ]
       }
@@ -5794,6 +6380,62 @@
             "price": 1
           }
         ],
+        "vpn.connection": [
+          {
+            "from": 0,
+            "price": 0.05
+          }
+        ],
+        "firewall.hour": [
+          {
+            "from": 0,
+            "price": 0.395
+          }
+        ],
+        "firewall.gb": [
+          {
+            "from": 0,
+            "price": 0.065
+          }
+        ],
+        "dns.zone": [
+          {
+            "from": 0,
+            "price": 0.5
+          },
+          {
+            "from": 25,
+            "price": 0.1
+          }
+        ],
+        "dns.queries": [
+          {
+            "from": 0,
+            "price": 0.4
+          },
+          {
+            "from": 1000,
+            "price": 0.2
+          }
+        ],
+        "secrets.secret": [
+          {
+            "from": 0,
+            "price": 0.4
+          }
+        ],
+        "logs.ingest": [
+          {
+            "from": 0,
+            "price": 0.57
+          }
+        ],
+        "logs.retention": [
+          {
+            "from": 0,
+            "price": 0.03
+          }
+        ],
         "redis.cache.t4g.micro": [
           {
             "from": 0,
@@ -5840,6 +6482,24 @@
           {
             "from": 0,
             "price": 1.832
+          }
+        ],
+        "nat.gb": [
+          {
+            "from": 0,
+            "price": 0.048
+          }
+        ],
+        "nat.hour": [
+          {
+            "from": 0,
+            "price": 0.048
+          }
+        ],
+        "secrets.ops": [
+          {
+            "from": 0,
+            "price": 5
           }
         ]
       }

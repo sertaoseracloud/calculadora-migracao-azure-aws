@@ -7,6 +7,7 @@ export const AZURE_API = 'https://prices.azure.com/api/retail/prices';
 
 interface AzureItem {
   productName: string;
+  armRegionName: string;
   skuName: string;
   armSkuName: string;
   meterName: string;
@@ -152,7 +153,44 @@ export class AzurePricingClient {
 
     await this.appPlatform(region, u);
     await this.integration(region, u);
+    await this.operations(region, u);
     return u;
+  }
+
+  /** NAT Gateway, VPN Gateway, Azure Firewall, Azure DNS, Key Vault e Log Analytics. */
+  private async operations(region: string, u: Record<string, PriceTier[]>) {
+    const pick = (list: AzureItem[], sku: string, meter: string) => list.filter((i) => i.skuName === sku && i.meterName === meter);
+    const set = (key: string, tiers: PriceTier[]) => {
+      if (tiers.length) u[key] = tiers;
+    };
+    const q = (filter: string) => this.query(`priceType eq 'Consumption' and ${filter}`);
+
+    // NAT Gateway e Azure DNS têm preço único (região "Global" / sem região)
+    const nat = await q(`serviceName eq 'NAT Gateway' and armRegionName eq 'Global'`);
+    set('nat.hour', toTiers(pick(nat, 'Standard', 'Standard Gateway')));
+    set('nat.gb', toTiers(pick(nat, 'Standard', 'Standard Data Processed')));
+
+    const vpn = await q(`serviceName eq 'VPN Gateway' and armRegionName eq '${region}'`);
+    for (const sku of ['VpnGw1', 'VpnGw2', 'VpnGw3']) set(`vpn.${sku}`, toTiers(pick(vpn, sku, sku)));
+    set('vpn.s2s', toTiers(pick(vpn, 'VpnGw1', 'S2S Connection')));
+
+    const fw = await q(`serviceName eq 'Azure Firewall' and armRegionName eq '${region}'`);
+    set('firewall.hour', toTiers(pick(fw, 'Standard', 'Standard Deployment')));
+    set('firewall.gb', toTiers(pick(fw, 'Standard', 'Standard Data Processed')));
+
+    const dns = (await q(`serviceName eq 'Azure DNS' and skuName eq 'Public'`)).filter((i) => i.armRegionName === '');
+    set('dns.zone', toTiers(pick(dns, 'Public', 'Public Zone')));
+    set('dns.queries', toTiers(pick(dns, 'Public', 'Public Queries')));
+
+    // Key Vault: operações por 10 mil -> por milhão; sem cobrança por segredo armazenado
+    const kv = await q(`serviceName eq 'Key Vault' and armRegionName eq '${region}'`);
+    set('secrets.ops', toTiers(pick(kv, 'Standard', 'Operations')).map((t) => ({ ...t, price: Math.round(t.price * 100 * 1e12) / 1e12 })));
+
+    // Log Analytics: a faixa gratuita (5 GB por conta de cobrança) é descartada; 31 dias de retenção estão incluídos
+    const la = await q(`serviceName eq 'Log Analytics' and armRegionName eq '${region}'`);
+    const ingest = toTiers(pick(la, 'Analytics Logs', 'Analytics Logs Data Ingestion')).filter((t) => t.price > 0);
+    set('logs.ingest', ingest.slice(0, 1).map((t) => ({ ...t, from: 0 })));
+    set('logs.retention', toTiers(pick(la, 'Analytics Logs', 'Analytics Logs Data Retention')));
   }
 
   /**

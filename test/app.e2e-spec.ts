@@ -4,7 +4,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import request from 'supertest';
-import { PRICES_FIXTURE, sampleDatabaseResource, sampleContainersResource, sampleIntegrationResource, sampleNetworkResource, sampleSqlNoSqlResource, sampleResource, sampleUsageResource, sampleVmResource } from './fixtures.js';
+import { PRICES_FIXTURE, sampleDatabaseResource, sampleContainersResource, sampleIntegrationResource, sampleNetworkResource, sampleOperationsResource, sampleSqlNoSqlResource, sampleResource, sampleUsageResource, sampleVmResource } from './fixtures.js';
 
 describe('API (e2e)', () => {
   let app: INestApplication;
@@ -210,6 +210,15 @@ describe('API (e2e)', () => {
     expect(res.body.targetTotal).toBe(173.9); // 0 + 20 + 20 + 21.9 + 7 + 0 + 105
     const wrong = sampleIntegrationResource();
     wrong.items[3].values.tier = 'rest'; // tipo AWS na origem Azure
+    await request(http).post('/api/calculator/calculate').send(wrong).expect(400);
+  });
+
+  it('calcula rede, segurança e operação e valida o gateway por provedor', async () => {
+    const http = app.getHttpServer();
+    const res = await request(http).post('/api/calculator/calculate').send(sampleOperationsResource()).expect(200);
+    expect(res.body.missing).toEqual([]);
+    const wrong = sampleOperationsResource();
+    wrong.items[1].values.tSku = 'VpnGw2'; // gateway Azure no destino AWS
     await request(http).post('/api/calculator/calculate').send(wrong).expect(400);
   });
 });
