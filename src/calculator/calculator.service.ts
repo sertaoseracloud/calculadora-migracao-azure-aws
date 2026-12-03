@@ -11,7 +11,7 @@ import {
   type ServiceId,
   type UsageServiceId,
 } from '../catalog/catalog.types.js';
-import { TEMPLATES, type TemplateValue } from '../catalog/templates.data.js';
+import { TEMPLATES, templateServices, type TemplateValue } from '../catalog/templates.data.js';
 import { PriceStore } from '../pricing/price-store.service.js';
 import type { PriceTier } from '../pricing/pricing.types.js';
 import { groupsOf, isUsage, type NodePool, type Resource, type UsageItem, type UsageResource, type VmGroup } from './resource.schema.js';
@@ -237,6 +237,16 @@ export class CalculatorService {
       target: { region: tgtRegion, tier: this.pairTier('standard'), loadBalancers: 1, computeDiscount: 0, pricing: 'ondemand' },
       nodePools: [this.defaultPool(serviceId, from, instance, disk, 'system', tgtRegion)],
     };
+  }
+
+  listTemplates() {
+    return TEMPLATES.map((t) => ({
+      id: t.id,
+      name: t.name,
+      description: t.description,
+      services: templateServices(t).map((s) => CATALOG.services[s].label.split(' (')[0]),
+      resources: t.resources.length,
+    }));
   }
 
   /** Monta os recursos de um modelo de arquitetura para a direção e a região de origem escolhidas. */

@@ -1,6 +1,6 @@
 /*
- * Frontend da calculadora — consome a API NestJS (/api/*).
- * Cálculos, preços e relatórios ficam no backend; o rascunho em edição fica no localStorage.
+ * Frontend da calculadora. Consome a API NestJS (/api/*) ou, no site estático (GitHub Pages), a mesma API
+ * empacotada para o navegador em js/static-api.js, com o relatório no localStorage.
  */
 (async function () {
   const DRAFT_KEY = 'calc-migracao-draft-v2';
@@ -11,7 +11,10 @@
   const esc = (s) =>
     String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
+  const staticApi = window.CALC_STATIC ? await import('./static-api.js').then((m) => m.createStaticApi('data')) : null;
+
   async function api(path, opts = {}) {
+    if (staticApi) return staticApi.request(opts.method || 'GET', path, opts.body);
     const res = await fetch(path, {
       ...opts,
       headers: opts.body !== undefined ? { 'Content-Type': 'application/json' } : undefined,
@@ -149,7 +152,7 @@
   function renderPriceStatus() {
     const el = $('priceStatus');
     const s = state.status;
-    const refreshBtn = `<button type="button" class="btn small" id="refreshPrices"${s && s.refreshing ? ' disabled' : ''}>${s && s.refreshing ? 'Atualizando…' : 'Atualizar agora'}</button>`;
+    const refreshBtn = staticApi ? '' : `<button type="button" class="btn small" id="refreshPrices"${s && s.refreshing ? ' disabled' : ''}>${s && s.refreshing ? 'Atualizando…' : 'Atualizar agora'}</button>`;
     if (!s || !s.generatedAt) {
       el.className = 'price-status error';
       el.innerHTML = `<span class="dot"></span> ${s && s.refreshing ? 'Coletando preços das APIs oficiais (pode levar alguns minutos)…' : 'Preços ainda não coletados.'} ${refreshBtn}`;
@@ -165,6 +168,7 @@
         ` ${refreshBtn}` +
         (warns.length ? ` <details><summary>${warns.length} aviso(s)</summary><ul>${warns.map((w) => `<li>${esc(w)}</li>`).join('')}</ul></details>` : '');
     }
+    if (staticApi) return;
     $('refreshPrices').addEventListener('click', async () => {
       try {
         await api('/api/prices/refresh', { method: 'POST' });
@@ -461,10 +465,24 @@
     loadSummary();
   });
 
-  function exportUrl(kind) {
-    const q = new URLSearchParams({ currency: state.currency.code, rate: String(state.currency.rate) });
-    if (kind === 'print') q.set('autoprint', '1');
-    return `/api/reports/${kind}?${q}`;
+  async function exportReport(kind) {
+    if (!staticApi) {
+      const q = new URLSearchParams({ currency: state.currency.code, rate: String(state.currency.rate) });
+      if (kind === 'print') return window.open(`/api/reports/print?${q}&autoprint=1`, '_blank');
+      return (window.location.href = `/api/reports/export.${kind}?${q}`);
+    }
+    const win = kind === 'print' ? window.open('', '_blank') : null;
+    const file = await staticApi.exportReport(kind, state.currency);
+    if (win) {
+      win.document.write(file.content);
+      win.document.close();
+      return;
+    }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([file.content], { type: file.type }));
+    a.download = file.filename;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
 
   function renderReport() {
@@ -731,9 +749,9 @@
     }
   });
 
-  $('exportCsv').addEventListener('click', () => (window.location.href = exportUrl('export.csv')));
-  $('exportJson').addEventListener('click', () => (window.location.href = exportUrl('export.json')));
-  $('printBtn').addEventListener('click', () => window.open(exportUrl('print'), '_blank'));
+  $('exportCsv').addEventListener('click', () => exportReport('csv').catch((e) => toast('Não foi possível exportar: ' + e.message, true)));
+  $('exportJson').addEventListener('click', () => exportReport('json').catch((e) => toast('Não foi possível exportar: ' + e.message, true)));
+  $('printBtn').addEventListener('click', () => exportReport('print').catch((e) => toast('Não foi possível exportar: ' + e.message, true)));
   $('importJson').addEventListener('change', async (e) => {
     const file = e.target.files[0];
     e.target.value = '';
@@ -804,21 +822,23 @@
       }
     });
   }
+  async function uploadCosts(file) {
+    const res = await fetch('/api/reports/cost-import', {
+      method: 'POST',
+      headers: { 'Content-Type': /\.gz$/i.test(file.name) ? 'application/gzip' : 'text/csv' },
+      body: file,
+    });
+    const data = await res.json().catch(() => null);
+    if (!res.ok) throw new Error((data && data.message) || `HTTP ${res.status}`);
+    return data;
+  }
   $('importCosts').addEventListener('change', async (e) => {
     const file = e.target.files[0];
     e.target.value = '';
     if (!file) return;
     toast(`Lendo ${file.name}…`);
     try {
-      const gz = /\.gz$/i.test(file.name);
-      const res = await fetch('/api/reports/cost-import', {
-        method: 'POST',
-        headers: { 'Content-Type': gz ? 'application/gzip' : 'text/csv' },
-        body: file,
-      });
-      const data = await res.json().catch(() => null);
-      if (!res.ok) throw new Error((data && data.message) || `HTTP ${res.status}`);
-      state.costImport = data;
+      state.costImport = staticApi ? await staticApi.costImport(file) : await uploadCosts(file);
       renderCostImport();
       $('costImport').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     } catch (err) {

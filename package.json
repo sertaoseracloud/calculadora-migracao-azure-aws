@@ -12,7 +12,8 @@
     "start:prod": "node dist/main",
     "update-prices": "node dist/cli/update-prices.js",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "build:pages": "node scripts/build-pages.mjs"
   },
   "engines": {
     "node": ">=22"
