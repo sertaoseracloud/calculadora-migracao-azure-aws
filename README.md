@@ -34,6 +34,19 @@ npm run start:prod
 
 Abra http://localhost:3000. Durante o desenvolvimento use `npm run start:dev` (com recarga automática).
 
+### Site estático (GitHub Pages)
+
+Publicado em https://sertaoseracloud.github.io/calculadora-migracao-azure-aws/ pelo workflow
+`.github/workflows/pages.yml`, a cada push no `main` e depois da atualização diária de preços.
+
+`npm run build:pages` monta o site em `site/`: o frontend de `public/`, os preços de `data/` e
+`js/static-api.js`, que roda os mesmos serviços do backend no navegador (`src/browser/static-api.ts`, empacotado
+com o Vite). Diferenças em relação ao servidor:
+
+- O relatório fica no `localStorage` do navegador.
+- Os preços são os da última publicação; não há o botão **Atualizar agora**.
+- A importação de custos é lida no próprio navegador.
+
 ## Funcionalidades
 
 - Direção da migração: Azure → AWS ou AWS → Azure (o botão inverte e espelha a configuração).
@@ -313,6 +326,7 @@ src/
   importer/                  leitura da exportação de custos (Azure Cost Management / AWS CUR)
   reports/                   repositório em arquivo, exportação CSV/JSON/HTML, /api/reports
   cli/update-prices.ts       coleta sem servidor (Agendador de Tarefas / CI)
+  browser/                   API no navegador para o site estático (GitHub Pages)
 public/                      frontend (HTML/CSS/JS) que consome a API
 data/prices.json             preços coletados
 data/price-history.json      mudanças de preço entre coletas

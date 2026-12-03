@@ -1,8 +1,6 @@
 import { Body, Controller, Get, HttpCode, Post, Query } from '@nestjs/common';
 import { z } from 'zod';
-import { CATALOG } from '../catalog/catalog.data.js';
 import { USAGE_SERVICES } from '../catalog/catalog.types.js';
-import { TEMPLATES, templateServices } from '../catalog/templates.data.js';
 import { CalculatorService } from './calculator.service.js';
 import { resourceSchema, type Resource } from './resource.schema.js';
 
@@ -55,12 +53,6 @@ export class CalculatorController {
   /** Modelos de arquitetura disponíveis (os recursos são montados em POST /api/reports/templates/:id). */
   @Get('templates')
   templates() {
-    return TEMPLATES.map((t) => ({
-      id: t.id,
-      name: t.name,
-      description: t.description,
-      services: templateServices(t).map((s) => CATALOG.services[s].label.split(' (')[0]),
-      resources: t.resources.length,
-    }));
+    return this.calc.listTemplates();
   }
 }
