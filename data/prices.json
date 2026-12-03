@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T19:12:16.742Z",
+  "generatedAt": "2026-12-03T10:23:48.960Z",
   "currency": "USD",
   "sources": {
     "azure": {
@@ -130,6 +130,32 @@
           "AmazonECR": "20261127152812",
           "AWSLambda": "20261125205755",
           "AWSAppRunner": "20260911124525",
+          "AWSQueueService": "20261125150123",
+          "AWSEvents": "20261125150123",
+          "AmazonKinesis": "20261125150223",
+          "AmazonApiGateway": "20261123174559",
+          "AmazonVPC": "20261130182728",
+          "AWSNetworkFirewall": "20261123152858",
+          "AmazonRoute53": "20261118191548",
+          "AWSSecretsManager": "20261125150145",
+          "AmazonCloudWatch": "20261125150240",
+          "AmazonRedshift": "20261125150152",
+          "AWSGlue": "20261201094712",
+          "AmazonElastiCache": "20261125150226",
+          "AmazonEC2": "20261201195509"
+        },
+        "ca-central-1": {
+          "AmazonEKS": "20261111153557",
+          "AWSELB": "20261125185832",
+          "AmazonS3": "20261129213300",
+          "AmazonS3GlacierDeepArchive": "20261120174133",
+          "AmazonEFS": "20261125150151",
+          "AWSDataTransfer": "20261119105841",
+          "AmazonRDS": "20261202142257",
+          "AmazonDynamoDB": "20261125150209",
+          "AmazonECS": "20261125150250",
+          "AmazonECR": "20261127152812",
+          "AWSLambda": "20261125205755",
           "AWSQueueService": "20261125150123",
           "AWSEvents": "20261125150123",
           "AmazonKinesis": "20261125150223",
@@ -292,32 +318,6 @@
           "AmazonECR": "20261127152812",
           "AWSLambda": "20261125205755",
           "AWSAppRunner": "20260911124525",
-          "AWSQueueService": "20261125150123",
-          "AWSEvents": "20261125150123",
-          "AmazonKinesis": "20261125150223",
-          "AmazonApiGateway": "20261123174559",
-          "AmazonVPC": "20261130182728",
-          "AWSNetworkFirewall": "20261123152858",
-          "AmazonRoute53": "20261118191548",
-          "AWSSecretsManager": "20261125150145",
-          "AmazonCloudWatch": "20261125150240",
-          "AmazonRedshift": "20261125150152",
-          "AWSGlue": "20261201094712",
-          "AmazonElastiCache": "20261125150226",
-          "AmazonEC2": "20261201195509"
-        },
-        "ca-central-1": {
-          "AmazonEKS": "20261111153557",
-          "AWSELB": "20261125185832",
-          "AmazonS3": "20261129213300",
-          "AmazonS3GlacierDeepArchive": "20261120174133",
-          "AmazonEFS": "20261125150151",
-          "AWSDataTransfer": "20261119105841",
-          "AmazonRDS": "20261202142257",
-          "AmazonDynamoDB": "20261125150209",
-          "AmazonECS": "20261125150250",
-          "AmazonECR": "20261127152812",
-          "AWSLambda": "20261125205755",
           "AWSQueueService": "20261125150123",
           "AWSEvents": "20261125150123",
           "AmazonKinesis": "20261125150223",
@@ -16386,6 +16386,865 @@
         }
       }
     },
+    "ca-central-1": {
+      "tiers": {
+        "standard": 0.1,
+        "extended": 0.6
+      },
+      "instances": {
+        "r6i.4xlarge": 1.104,
+        "t3.xlarge": 0.1856,
+        "m6i.large": 0.107,
+        "m6i.xlarge": 0.214,
+        "m6g.2xlarge": 0.3424,
+        "c6i.4xlarge": 0.744,
+        "t3.medium": 0.0464,
+        "c6i.large": 0.093,
+        "r6i.large": 0.138,
+        "m6i.8xlarge": 1.712,
+        "m6g.xlarge": 0.1712,
+        "r6i.xlarge": 0.276,
+        "m6i.2xlarge": 0.428,
+        "c6i.2xlarge": 0.372,
+        "c6i.xlarge": 0.186,
+        "m6i.4xlarge": 0.856,
+        "r6i.2xlarge": 0.552
+      },
+      "instancesWindows": {
+        "r6i.xlarge": 0.46,
+        "r6i.2xlarge": 0.92,
+        "r6i.large": 0.23,
+        "m6i.2xlarge": 0.796,
+        "m6i.8xlarge": 3.184,
+        "m6i.4xlarge": 1.592,
+        "c6i.xlarge": 0.37,
+        "m6i.large": 0.199,
+        "r6i.4xlarge": 1.84,
+        "c6i.4xlarge": 1.48,
+        "m6i.xlarge": 0.398,
+        "t3.xlarge": 0.2592,
+        "t3.medium": 0.0648,
+        "c6i.2xlarge": 0.74,
+        "c6i.large": 0.185
+      },
+      "disks": {
+        "gp3": 0.088,
+        "gp2": 0.11
+      },
+      "loadBalancer": 0.02475,
+      "usage": {
+        "objects.standard.storage": [
+          {
+            "from": 0,
+            "price": 0.025
+          },
+          {
+            "from": 51200,
+            "price": 0.024
+          },
+          {
+            "from": 512000,
+            "price": 0.023
+          }
+        ],
+        "objects.standard.write": [
+          {
+            "from": 0,
+            "price": 0.055
+          }
+        ],
+        "objects.standard.read": [
+          {
+            "from": 0,
+            "price": 0.0044
+          }
+        ],
+        "objects.standard_ia.storage": [
+          {
+            "from": 0,
+            "price": 0.0138
+          }
+        ],
+        "objects.standard_ia.write": [
+          {
+            "from": 0,
+            "price": 0.1
+          }
+        ],
+        "objects.standard_ia.read": [
+          {
+            "from": 0,
+            "price": 0.01
+          }
+        ],
+        "objects.deep_archive.storage": [
+          {
+            "from": 0,
+            "price": 0.0018
+          }
+        ],
+        "objects.deep_archive.write": [
+          {
+            "from": 0,
+            "price": 0.6
+          }
+        ],
+        "objects.deep_archive.read": [
+          {
+            "from": 0,
+            "price": 1.1
+          }
+        ],
+        "files.standard.storage": [
+          {
+            "from": 0,
+            "price": 0.33
+          }
+        ],
+        "files.ia.storage": [
+          {
+            "from": 0,
+            "price": 0.0272
+          }
+        ],
+        "appGateway.fixed": [
+          {
+            "from": 0,
+            "price": 0.02475
+          }
+        ],
+        "appGateway.unit": [
+          {
+            "from": 0,
+            "price": 0.0088
+          }
+        ],
+        "egress": [
+          {
+            "from": 0,
+            "price": 0.09
+          },
+          {
+            "from": 10240,
+            "price": 0.085
+          },
+          {
+            "from": 51200,
+            "price": 0.07
+          },
+          {
+            "from": 153600,
+            "price": 0.05
+          }
+        ],
+        "postgresql.instance.db.t3.small": [
+          {
+            "from": 0,
+            "price": 0.04
+          }
+        ],
+        "postgresql.instance.db.t3.medium": [
+          {
+            "from": 0,
+            "price": 0.08
+          }
+        ],
+        "postgresql.instance.db.t3.large": [
+          {
+            "from": 0,
+            "price": 0.16
+          }
+        ],
+        "postgresql.instance.db.m6i.large": [
+          {
+            "from": 0,
+            "price": 0.196
+          }
+        ],
+        "postgresql.instance.db.m6i.xlarge": [
+          {
+            "from": 0,
+            "price": 0.392
+          }
+        ],
+        "postgresql.instance.db.m6i.2xlarge": [
+          {
+            "from": 0,
+            "price": 0.784
+          }
+        ],
+        "postgresql.instance.db.m6i.4xlarge": [
+          {
+            "from": 0,
+            "price": 1.568
+          }
+        ],
+        "postgresql.instance.db.r6i.large": [
+          {
+            "from": 0,
+            "price": 0.27
+          }
+        ],
+        "postgresql.instance.db.r6i.xlarge": [
+          {
+            "from": 0,
+            "price": 0.541
+          }
+        ],
+        "postgresql.instance.db.r6i.2xlarge": [
+          {
+            "from": 0,
+            "price": 1.081
+          }
+        ],
+        "postgresql.instance.db.r6i.4xlarge": [
+          {
+            "from": 0,
+            "price": 2.162
+          }
+        ],
+        "postgresql.storage": [
+          {
+            "from": 0,
+            "price": 0.127
+          }
+        ],
+        "postgresql.backup": [
+          {
+            "from": 0,
+            "price": 0.105
+          }
+        ],
+        "mysql.instance.db.t3.small": [
+          {
+            "from": 0,
+            "price": 0.037
+          }
+        ],
+        "mysql.instance.db.t3.medium": [
+          {
+            "from": 0,
+            "price": 0.074
+          }
+        ],
+        "mysql.instance.db.t3.large": [
+          {
+            "from": 0,
+            "price": 0.148
+          }
+        ],
+        "mysql.instance.db.m6i.large": [
+          {
+            "from": 0,
+            "price": 0.189
+          }
+        ],
+        "mysql.instance.db.m6i.xlarge": [
+          {
+            "from": 0,
+            "price": 0.378
+          }
+        ],
+        "mysql.instance.db.m6i.2xlarge": [
+          {
+            "from": 0,
+            "price": 0.756
+          }
+        ],
+        "mysql.instance.db.m6i.4xlarge": [
+          {
+            "from": 0,
+            "price": 1.512
+          }
+        ],
+        "mysql.instance.db.r6i.large": [
+          {
+            "from": 0,
+            "price": 0.26
+          }
+        ],
+        "mysql.instance.db.r6i.xlarge": [
+          {
+            "from": 0,
+            "price": 0.52
+          }
+        ],
+        "mysql.instance.db.r6i.2xlarge": [
+          {
+            "from": 0,
+            "price": 1.04
+          }
+        ],
+        "mysql.instance.db.r6i.4xlarge": [
+          {
+            "from": 0,
+            "price": 2.08
+          }
+        ],
+        "mysql.storage": [
+          {
+            "from": 0,
+            "price": 0.127
+          }
+        ],
+        "mysql.backup": [
+          {
+            "from": 0,
+            "price": 0.105
+          }
+        ],
+        "sqlserver.standard.instance.db.m6i.large": [
+          {
+            "from": 0,
+            "price": 1.075
+          }
+        ],
+        "sqlserver.standard.multiAz.db.m6i.large": [
+          {
+            "from": 0,
+            "price": 2.15
+          }
+        ],
+        "sqlserver.standard.instance.db.m6i.xlarge": [
+          {
+            "from": 0,
+            "price": 1.346
+          }
+        ],
+        "sqlserver.standard.multiAz.db.m6i.xlarge": [
+          {
+            "from": 0,
+            "price": 2.692
+          }
+        ],
+        "sqlserver.standard.instance.db.m6i.2xlarge": [
+          {
+            "from": 0,
+            "price": 2.803
+          }
+        ],
+        "sqlserver.standard.multiAz.db.m6i.2xlarge": [
+          {
+            "from": 0,
+            "price": 5.606
+          }
+        ],
+        "sqlserver.standard.instance.db.m6i.4xlarge": [
+          {
+            "from": 0,
+            "price": 5.552
+          }
+        ],
+        "sqlserver.standard.multiAz.db.m6i.4xlarge": [
+          {
+            "from": 0,
+            "price": 11.104
+          }
+        ],
+        "sqlserver.standard.instance.db.r6i.large": [
+          {
+            "from": 0,
+            "price": 1.11
+          }
+        ],
+        "sqlserver.standard.multiAz.db.r6i.large": [
+          {
+            "from": 0,
+            "price": 2.22
+          }
+        ],
+        "sqlserver.standard.instance.db.r6i.xlarge": [
+          {
+            "from": 0,
+            "price": 1.558
+          }
+        ],
+        "sqlserver.standard.multiAz.db.r6i.xlarge": [
+          {
+            "from": 0,
+            "price": 3.116
+          }
+        ],
+        "sqlserver.standard.instance.db.r6i.2xlarge": [
+          {
+            "from": 0,
+            "price": 3.116
+          }
+        ],
+        "sqlserver.standard.multiAz.db.r6i.2xlarge": [
+          {
+            "from": 0,
+            "price": 6.232
+          }
+        ],
+        "sqlserver.standard.instance.db.r6i.4xlarge": [
+          {
+            "from": 0,
+            "price": 6.232
+          }
+        ],
+        "sqlserver.standard.multiAz.db.r6i.4xlarge": [
+          {
+            "from": 0,
+            "price": 12.464
+          }
+        ],
+        "sqlserver.enterprise.instance.db.m6i.xlarge": [
+          {
+            "from": 0,
+            "price": 2.363
+          }
+        ],
+        "sqlserver.enterprise.multiAz.db.m6i.xlarge": [
+          {
+            "from": 0,
+            "price": 3.41
+          }
+        ],
+        "sqlserver.enterprise.instance.db.m6i.2xlarge": [
+          {
+            "from": 0,
+            "price": 4.727
+          }
+        ],
+        "sqlserver.enterprise.multiAz.db.m6i.2xlarge": [
+          {
+            "from": 0,
+            "price": 6.82
+          }
+        ],
+        "sqlserver.enterprise.instance.db.m6i.4xlarge": [
+          {
+            "from": 0,
+            "price": 9.454
+          }
+        ],
+        "sqlserver.enterprise.multiAz.db.m6i.4xlarge": [
+          {
+            "from": 0,
+            "price": 13.639
+          }
+        ],
+        "sqlserver.enterprise.instance.db.r6i.xlarge": [
+          {
+            "from": 0,
+            "price": 2.558
+          }
+        ],
+        "sqlserver.enterprise.multiAz.db.r6i.xlarge": [
+          {
+            "from": 0,
+            "price": 3.694
+          }
+        ],
+        "sqlserver.enterprise.instance.db.r6i.2xlarge": [
+          {
+            "from": 0,
+            "price": 5.116
+          }
+        ],
+        "sqlserver.enterprise.multiAz.db.r6i.2xlarge": [
+          {
+            "from": 0,
+            "price": 7.389
+          }
+        ],
+        "sqlserver.enterprise.instance.db.r6i.4xlarge": [
+          {
+            "from": 0,
+            "price": 10.232
+          }
+        ],
+        "sqlserver.enterprise.multiAz.db.r6i.4xlarge": [
+          {
+            "from": 0,
+            "price": 14.778
+          }
+        ],
+        "sqlserver.storage": [
+          {
+            "from": 0,
+            "price": 0.127
+          }
+        ],
+        "sqlserver.backup": [
+          {
+            "from": 0,
+            "price": 0.105
+          }
+        ],
+        "nosql.read": [
+          {
+            "from": 0,
+            "price": 0.1375
+          }
+        ],
+        "nosql.write": [
+          {
+            "from": 0,
+            "price": 0.6875
+          }
+        ],
+        "nosql.rcu": [
+          {
+            "from": 0,
+            "price": 0.000143
+          }
+        ],
+        "nosql.wcu": [
+          {
+            "from": 0,
+            "price": 0.000715
+          }
+        ],
+        "nosql.storage": [
+          {
+            "from": 0,
+            "price": 0.275
+          }
+        ],
+        "containers.vcpu": [
+          {
+            "from": 0,
+            "price": 0.04456
+          }
+        ],
+        "containers.mem": [
+          {
+            "from": 0,
+            "price": 0.004865
+          }
+        ],
+        "registry.storage": [
+          {
+            "from": 0,
+            "price": 0.1
+          }
+        ],
+        "functions.exec": [
+          {
+            "from": 0,
+            "price": 0.2
+          }
+        ],
+        "functions.gbs": [
+          {
+            "from": 0,
+            "price": 0.0000166667
+          },
+          {
+            "from": 6000000000,
+            "price": 0.000015
+          },
+          {
+            "from": 15000000000,
+            "price": 0.0000133334
+          }
+        ],
+        "queues.ops": [
+          {
+            "from": 0,
+            "price": 0.4
+          },
+          {
+            "from": 100000,
+            "price": 0.34
+          },
+          {
+            "from": 200000,
+            "price": 0.31
+          }
+        ],
+        "events.ops": [
+          {
+            "from": 0,
+            "price": 1
+          }
+        ],
+        "streaming.unit": [
+          {
+            "from": 0,
+            "price": 0.0165
+          }
+        ],
+        "streaming.ingress": [
+          {
+            "from": 0,
+            "price": 0.0154
+          }
+        ],
+        "api.rest": [
+          {
+            "from": 0,
+            "price": 3.5
+          },
+          {
+            "from": 333,
+            "price": 3.08
+          },
+          {
+            "from": 1000,
+            "price": 2.62
+          },
+          {
+            "from": 20000,
+            "price": 1.66
+          }
+        ],
+        "api.http": [
+          {
+            "from": 0,
+            "price": 1.11
+          },
+          {
+            "from": 300,
+            "price": 1
+          }
+        ],
+        "vpn.connection": [
+          {
+            "from": 0,
+            "price": 0.05
+          }
+        ],
+        "firewall.hour": [
+          {
+            "from": 0,
+            "price": 0.395
+          }
+        ],
+        "firewall.gb": [
+          {
+            "from": 0,
+            "price": 0.065
+          }
+        ],
+        "dns.zone": [
+          {
+            "from": 0,
+            "price": 0.5
+          },
+          {
+            "from": 25,
+            "price": 0.1
+          }
+        ],
+        "dns.queries": [
+          {
+            "from": 0,
+            "price": 0.4
+          },
+          {
+            "from": 1000,
+            "price": 0.2
+          }
+        ],
+        "secrets.secret": [
+          {
+            "from": 0,
+            "price": 0.4
+          }
+        ],
+        "secrets.ops": [
+          {
+            "from": 0,
+            "price": 5
+          }
+        ],
+        "logs.ingest": [
+          {
+            "from": 0,
+            "price": 0.55
+          }
+        ],
+        "logs.retention": [
+          {
+            "from": 0,
+            "price": 0.033
+          }
+        ],
+        "warehouse.node.ra3.large": [
+          {
+            "from": 0,
+            "price": 0.601
+          }
+        ],
+        "warehouse.node.ra3.xlplus": [
+          {
+            "from": 0,
+            "price": 1.202
+          }
+        ],
+        "warehouse.node.ra3.4xlarge": [
+          {
+            "from": 0,
+            "price": 3.607
+          }
+        ],
+        "warehouse.node.ra3.16xlarge": [
+          {
+            "from": 0,
+            "price": 14.43
+          }
+        ],
+        "warehouse.storage": [
+          {
+            "from": 0,
+            "price": 0.0261
+          }
+        ],
+        "etl.glue": [
+          {
+            "from": 0,
+            "price": 0.44
+          }
+        ],
+        "etl.flex": [
+          {
+            "from": 0,
+            "price": 0.29
+          }
+        ],
+        "redis.cache.t4g.micro": [
+          {
+            "from": 0,
+            "price": 0.018
+          }
+        ],
+        "redis.cache.t4g.small": [
+          {
+            "from": 0,
+            "price": 0.035
+          }
+        ],
+        "redis.cache.t4g.medium": [
+          {
+            "from": 0,
+            "price": 0.07
+          }
+        ],
+        "redis.cache.m6g.large": [
+          {
+            "from": 0,
+            "price": 0.162
+          }
+        ],
+        "redis.cache.r6g.large": [
+          {
+            "from": 0,
+            "price": 0.224
+          }
+        ],
+        "redis.cache.r6g.xlarge": [
+          {
+            "from": 0,
+            "price": 0.448
+          }
+        ],
+        "redis.cache.r6g.2xlarge": [
+          {
+            "from": 0,
+            "price": 0.897
+          }
+        ],
+        "redis.cache.r6g.4xlarge": [
+          {
+            "from": 0,
+            "price": 1.794
+          }
+        ],
+        "nat.gb": [
+          {
+            "from": 0,
+            "price": 0.05
+          }
+        ],
+        "nat.hour": [
+          {
+            "from": 0,
+            "price": 0.05
+          }
+        ]
+      },
+      "reserved": {
+        "1yr": {
+          "linux": {
+            "r6i.4xlarge": 0.73206,
+            "t3.xlarge": 0.1169,
+            "m6i.large": 0.07056,
+            "m6i.xlarge": 0.14112,
+            "m6g.2xlarge": 0.2157,
+            "c6i.4xlarge": 0.49392,
+            "t3.medium": 0.0292,
+            "c6i.large": 0.06174,
+            "r6i.large": 0.09151,
+            "m6i.8xlarge": 1.12896,
+            "m6g.xlarge": 0.1079,
+            "r6i.xlarge": 0.18302,
+            "m6i.2xlarge": 0.28224,
+            "c6i.2xlarge": 0.24696,
+            "c6i.xlarge": 0.12348,
+            "m6i.4xlarge": 0.56448,
+            "r6i.2xlarge": 0.36603
+          },
+          "windows": {
+            "r6i.xlarge": 0.36702,
+            "r6i.2xlarge": 0.73403,
+            "r6i.large": 0.18351,
+            "m6i.2xlarge": 0.65024,
+            "m6i.8xlarge": 2.60096,
+            "m6i.4xlarge": 1.30048,
+            "c6i.xlarge": 0.30748,
+            "m6i.large": 0.16256,
+            "r6i.4xlarge": 1.46806,
+            "c6i.4xlarge": 1.22992,
+            "m6i.xlarge": 0.32512,
+            "t3.xlarge": 0.1905,
+            "t3.medium": 0.0476,
+            "c6i.2xlarge": 0.61496,
+            "c6i.large": 0.15374
+          }
+        },
+        "3yr": {
+          "linux": {
+            "r6i.4xlarge": 0.49896,
+            "t3.xlarge": 0.0802,
+            "m6i.large": 0.04876,
+            "m6i.xlarge": 0.09752,
+            "m6g.2xlarge": 0.1479,
+            "c6i.4xlarge": 0.32659,
+            "t3.medium": 0.02,
+            "c6i.large": 0.04082,
+            "r6i.large": 0.06237,
+            "m6i.8xlarge": 0.78019,
+            "m6g.xlarge": 0.074,
+            "r6i.xlarge": 0.12474,
+            "m6i.2xlarge": 0.19505,
+            "c6i.2xlarge": 0.1633,
+            "c6i.xlarge": 0.08165,
+            "m6i.4xlarge": 0.3901,
+            "r6i.2xlarge": 0.24948
+          },
+          "windows": {
+            "r6i.xlarge": 0.30874,
+            "r6i.2xlarge": 0.61748,
+            "r6i.large": 0.15437,
+            "m6i.2xlarge": 0.56305,
+            "m6i.8xlarge": 2.25219,
+            "m6i.4xlarge": 1.1261,
+            "c6i.xlarge": 0.26565,
+            "m6i.large": 0.14076,
+            "r6i.4xlarge": 1.23496,
+            "c6i.4xlarge": 1.06259,
+            "m6i.xlarge": 0.28152,
+            "t3.xlarge": 0.1538,
+            "t3.medium": 0.0384,
+            "c6i.2xlarge": 0.5313,
+            "c6i.large": 0.13282
+          }
+        }
+      }
+    },
     "eu-west-2": {
       "tiers": {
         "standard": 0.1,
@@ -21604,865 +22463,6 @@
             "t3.xlarge": 0.1648,
             "c6i.4xlarge": 1.13949,
             "c6i.large": 0.14244
-          }
-        }
-      }
-    },
-    "ca-central-1": {
-      "tiers": {
-        "standard": 0.1,
-        "extended": 0.6
-      },
-      "instances": {
-        "r6i.4xlarge": 1.104,
-        "t3.xlarge": 0.1856,
-        "m6i.large": 0.107,
-        "m6i.xlarge": 0.214,
-        "m6g.2xlarge": 0.3424,
-        "c6i.4xlarge": 0.744,
-        "t3.medium": 0.0464,
-        "c6i.large": 0.093,
-        "r6i.large": 0.138,
-        "m6i.8xlarge": 1.712,
-        "m6g.xlarge": 0.1712,
-        "r6i.xlarge": 0.276,
-        "m6i.2xlarge": 0.428,
-        "c6i.2xlarge": 0.372,
-        "c6i.xlarge": 0.186,
-        "m6i.4xlarge": 0.856,
-        "r6i.2xlarge": 0.552
-      },
-      "instancesWindows": {
-        "r6i.xlarge": 0.46,
-        "r6i.2xlarge": 0.92,
-        "r6i.large": 0.23,
-        "m6i.2xlarge": 0.796,
-        "m6i.8xlarge": 3.184,
-        "m6i.4xlarge": 1.592,
-        "c6i.xlarge": 0.37,
-        "m6i.large": 0.199,
-        "r6i.4xlarge": 1.84,
-        "c6i.4xlarge": 1.48,
-        "m6i.xlarge": 0.398,
-        "t3.xlarge": 0.2592,
-        "t3.medium": 0.0648,
-        "c6i.2xlarge": 0.74,
-        "c6i.large": 0.185
-      },
-      "disks": {
-        "gp3": 0.088,
-        "gp2": 0.11
-      },
-      "loadBalancer": 0.02475,
-      "usage": {
-        "objects.standard.storage": [
-          {
-            "from": 0,
-            "price": 0.025
-          },
-          {
-            "from": 51200,
-            "price": 0.024
-          },
-          {
-            "from": 512000,
-            "price": 0.023
-          }
-        ],
-        "objects.standard.write": [
-          {
-            "from": 0,
-            "price": 0.055
-          }
-        ],
-        "objects.standard.read": [
-          {
-            "from": 0,
-            "price": 0.0044
-          }
-        ],
-        "objects.standard_ia.storage": [
-          {
-            "from": 0,
-            "price": 0.0138
-          }
-        ],
-        "objects.standard_ia.write": [
-          {
-            "from": 0,
-            "price": 0.1
-          }
-        ],
-        "objects.standard_ia.read": [
-          {
-            "from": 0,
-            "price": 0.01
-          }
-        ],
-        "objects.deep_archive.storage": [
-          {
-            "from": 0,
-            "price": 0.0018
-          }
-        ],
-        "objects.deep_archive.write": [
-          {
-            "from": 0,
-            "price": 0.6
-          }
-        ],
-        "objects.deep_archive.read": [
-          {
-            "from": 0,
-            "price": 1.1
-          }
-        ],
-        "files.standard.storage": [
-          {
-            "from": 0,
-            "price": 0.33
-          }
-        ],
-        "files.ia.storage": [
-          {
-            "from": 0,
-            "price": 0.0272
-          }
-        ],
-        "appGateway.fixed": [
-          {
-            "from": 0,
-            "price": 0.02475
-          }
-        ],
-        "appGateway.unit": [
-          {
-            "from": 0,
-            "price": 0.0088
-          }
-        ],
-        "egress": [
-          {
-            "from": 0,
-            "price": 0.09
-          },
-          {
-            "from": 10240,
-            "price": 0.085
-          },
-          {
-            "from": 51200,
-            "price": 0.07
-          },
-          {
-            "from": 153600,
-            "price": 0.05
-          }
-        ],
-        "postgresql.instance.db.t3.small": [
-          {
-            "from": 0,
-            "price": 0.04
-          }
-        ],
-        "postgresql.instance.db.t3.medium": [
-          {
-            "from": 0,
-            "price": 0.08
-          }
-        ],
-        "postgresql.instance.db.t3.large": [
-          {
-            "from": 0,
-            "price": 0.16
-          }
-        ],
-        "postgresql.instance.db.m6i.large": [
-          {
-            "from": 0,
-            "price": 0.196
-          }
-        ],
-        "postgresql.instance.db.m6i.xlarge": [
-          {
-            "from": 0,
-            "price": 0.392
-          }
-        ],
-        "postgresql.instance.db.m6i.2xlarge": [
-          {
-            "from": 0,
-            "price": 0.784
-          }
-        ],
-        "postgresql.instance.db.m6i.4xlarge": [
-          {
-            "from": 0,
-            "price": 1.568
-          }
-        ],
-        "postgresql.instance.db.r6i.large": [
-          {
-            "from": 0,
-            "price": 0.27
-          }
-        ],
-        "postgresql.instance.db.r6i.xlarge": [
-          {
-            "from": 0,
-            "price": 0.541
-          }
-        ],
-        "postgresql.instance.db.r6i.2xlarge": [
-          {
-            "from": 0,
-            "price": 1.081
-          }
-        ],
-        "postgresql.instance.db.r6i.4xlarge": [
-          {
-            "from": 0,
-            "price": 2.162
-          }
-        ],
-        "postgresql.storage": [
-          {
-            "from": 0,
-            "price": 0.127
-          }
-        ],
-        "postgresql.backup": [
-          {
-            "from": 0,
-            "price": 0.105
-          }
-        ],
-        "mysql.instance.db.t3.small": [
-          {
-            "from": 0,
-            "price": 0.037
-          }
-        ],
-        "mysql.instance.db.t3.medium": [
-          {
-            "from": 0,
-            "price": 0.074
-          }
-        ],
-        "mysql.instance.db.t3.large": [
-          {
-            "from": 0,
-            "price": 0.148
-          }
-        ],
-        "mysql.instance.db.m6i.large": [
-          {
-            "from": 0,
-            "price": 0.189
-          }
-        ],
-        "mysql.instance.db.m6i.xlarge": [
-          {
-            "from": 0,
-            "price": 0.378
-          }
-        ],
-        "mysql.instance.db.m6i.2xlarge": [
-          {
-            "from": 0,
-            "price": 0.756
-          }
-        ],
-        "mysql.instance.db.m6i.4xlarge": [
-          {
-            "from": 0,
-            "price": 1.512
-          }
-        ],
-        "mysql.instance.db.r6i.large": [
-          {
-            "from": 0,
-            "price": 0.26
-          }
-        ],
-        "mysql.instance.db.r6i.xlarge": [
-          {
-            "from": 0,
-            "price": 0.52
-          }
-        ],
-        "mysql.instance.db.r6i.2xlarge": [
-          {
-            "from": 0,
-            "price": 1.04
-          }
-        ],
-        "mysql.instance.db.r6i.4xlarge": [
-          {
-            "from": 0,
-            "price": 2.08
-          }
-        ],
-        "mysql.storage": [
-          {
-            "from": 0,
-            "price": 0.127
-          }
-        ],
-        "mysql.backup": [
-          {
-            "from": 0,
-            "price": 0.105
-          }
-        ],
-        "sqlserver.standard.instance.db.m6i.large": [
-          {
-            "from": 0,
-            "price": 1.075
-          }
-        ],
-        "sqlserver.standard.multiAz.db.m6i.large": [
-          {
-            "from": 0,
-            "price": 2.15
-          }
-        ],
-        "sqlserver.standard.instance.db.m6i.xlarge": [
-          {
-            "from": 0,
-            "price": 1.346
-          }
-        ],
-        "sqlserver.standard.multiAz.db.m6i.xlarge": [
-          {
-            "from": 0,
-            "price": 2.692
-          }
-        ],
-        "sqlserver.standard.instance.db.m6i.2xlarge": [
-          {
-            "from": 0,
-            "price": 2.803
-          }
-        ],
-        "sqlserver.standard.multiAz.db.m6i.2xlarge": [
-          {
-            "from": 0,
-            "price": 5.606
-          }
-        ],
-        "sqlserver.standard.instance.db.m6i.4xlarge": [
-          {
-            "from": 0,
-            "price": 5.552
-          }
-        ],
-        "sqlserver.standard.multiAz.db.m6i.4xlarge": [
-          {
-            "from": 0,
-            "price": 11.104
-          }
-        ],
-        "sqlserver.standard.instance.db.r6i.large": [
-          {
-            "from": 0,
-            "price": 1.11
-          }
-        ],
-        "sqlserver.standard.multiAz.db.r6i.large": [
-          {
-            "from": 0,
-            "price": 2.22
-          }
-        ],
-        "sqlserver.standard.instance.db.r6i.xlarge": [
-          {
-            "from": 0,
-            "price": 1.558
-          }
-        ],
-        "sqlserver.standard.multiAz.db.r6i.xlarge": [
-          {
-            "from": 0,
-            "price": 3.116
-          }
-        ],
-        "sqlserver.standard.instance.db.r6i.2xlarge": [
-          {
-            "from": 0,
-            "price": 3.116
-          }
-        ],
-        "sqlserver.standard.multiAz.db.r6i.2xlarge": [
-          {
-            "from": 0,
-            "price": 6.232
-          }
-        ],
-        "sqlserver.standard.instance.db.r6i.4xlarge": [
-          {
-            "from": 0,
-            "price": 6.232
-          }
-        ],
-        "sqlserver.standard.multiAz.db.r6i.4xlarge": [
-          {
-            "from": 0,
-            "price": 12.464
-          }
-        ],
-        "sqlserver.enterprise.instance.db.m6i.xlarge": [
-          {
-            "from": 0,
-            "price": 2.363
-          }
-        ],
-        "sqlserver.enterprise.multiAz.db.m6i.xlarge": [
-          {
-            "from": 0,
-            "price": 3.41
-          }
-        ],
-        "sqlserver.enterprise.instance.db.m6i.2xlarge": [
-          {
-            "from": 0,
-            "price": 4.727
-          }
-        ],
-        "sqlserver.enterprise.multiAz.db.m6i.2xlarge": [
-          {
-            "from": 0,
-            "price": 6.82
-          }
-        ],
-        "sqlserver.enterprise.instance.db.m6i.4xlarge": [
-          {
-            "from": 0,
-            "price": 9.454
-          }
-        ],
-        "sqlserver.enterprise.multiAz.db.m6i.4xlarge": [
-          {
-            "from": 0,
-            "price": 13.639
-          }
-        ],
-        "sqlserver.enterprise.instance.db.r6i.xlarge": [
-          {
-            "from": 0,
-            "price": 2.558
-          }
-        ],
-        "sqlserver.enterprise.multiAz.db.r6i.xlarge": [
-          {
-            "from": 0,
-            "price": 3.694
-          }
-        ],
-        "sqlserver.enterprise.instance.db.r6i.2xlarge": [
-          {
-            "from": 0,
-            "price": 5.116
-          }
-        ],
-        "sqlserver.enterprise.multiAz.db.r6i.2xlarge": [
-          {
-            "from": 0,
-            "price": 7.389
-          }
-        ],
-        "sqlserver.enterprise.instance.db.r6i.4xlarge": [
-          {
-            "from": 0,
-            "price": 10.232
-          }
-        ],
-        "sqlserver.enterprise.multiAz.db.r6i.4xlarge": [
-          {
-            "from": 0,
-            "price": 14.778
-          }
-        ],
-        "sqlserver.storage": [
-          {
-            "from": 0,
-            "price": 0.127
-          }
-        ],
-        "sqlserver.backup": [
-          {
-            "from": 0,
-            "price": 0.105
-          }
-        ],
-        "nosql.read": [
-          {
-            "from": 0,
-            "price": 0.1375
-          }
-        ],
-        "nosql.write": [
-          {
-            "from": 0,
-            "price": 0.6875
-          }
-        ],
-        "nosql.rcu": [
-          {
-            "from": 0,
-            "price": 0.000143
-          }
-        ],
-        "nosql.wcu": [
-          {
-            "from": 0,
-            "price": 0.000715
-          }
-        ],
-        "nosql.storage": [
-          {
-            "from": 0,
-            "price": 0.275
-          }
-        ],
-        "containers.vcpu": [
-          {
-            "from": 0,
-            "price": 0.04456
-          }
-        ],
-        "containers.mem": [
-          {
-            "from": 0,
-            "price": 0.004865
-          }
-        ],
-        "registry.storage": [
-          {
-            "from": 0,
-            "price": 0.1
-          }
-        ],
-        "functions.exec": [
-          {
-            "from": 0,
-            "price": 0.2
-          }
-        ],
-        "functions.gbs": [
-          {
-            "from": 0,
-            "price": 0.0000166667
-          },
-          {
-            "from": 6000000000,
-            "price": 0.000015
-          },
-          {
-            "from": 15000000000,
-            "price": 0.0000133334
-          }
-        ],
-        "queues.ops": [
-          {
-            "from": 0,
-            "price": 0.4
-          },
-          {
-            "from": 100000,
-            "price": 0.34
-          },
-          {
-            "from": 200000,
-            "price": 0.31
-          }
-        ],
-        "events.ops": [
-          {
-            "from": 0,
-            "price": 1
-          }
-        ],
-        "streaming.unit": [
-          {
-            "from": 0,
-            "price": 0.0165
-          }
-        ],
-        "streaming.ingress": [
-          {
-            "from": 0,
-            "price": 0.0154
-          }
-        ],
-        "api.rest": [
-          {
-            "from": 0,
-            "price": 3.5
-          },
-          {
-            "from": 333,
-            "price": 3.08
-          },
-          {
-            "from": 1000,
-            "price": 2.62
-          },
-          {
-            "from": 20000,
-            "price": 1.66
-          }
-        ],
-        "api.http": [
-          {
-            "from": 0,
-            "price": 1.11
-          },
-          {
-            "from": 300,
-            "price": 1
-          }
-        ],
-        "vpn.connection": [
-          {
-            "from": 0,
-            "price": 0.05
-          }
-        ],
-        "firewall.hour": [
-          {
-            "from": 0,
-            "price": 0.395
-          }
-        ],
-        "firewall.gb": [
-          {
-            "from": 0,
-            "price": 0.065
-          }
-        ],
-        "dns.zone": [
-          {
-            "from": 0,
-            "price": 0.5
-          },
-          {
-            "from": 25,
-            "price": 0.1
-          }
-        ],
-        "dns.queries": [
-          {
-            "from": 0,
-            "price": 0.4
-          },
-          {
-            "from": 1000,
-            "price": 0.2
-          }
-        ],
-        "secrets.secret": [
-          {
-            "from": 0,
-            "price": 0.4
-          }
-        ],
-        "secrets.ops": [
-          {
-            "from": 0,
-            "price": 5
-          }
-        ],
-        "logs.ingest": [
-          {
-            "from": 0,
-            "price": 0.55
-          }
-        ],
-        "logs.retention": [
-          {
-            "from": 0,
-            "price": 0.033
-          }
-        ],
-        "warehouse.node.ra3.large": [
-          {
-            "from": 0,
-            "price": 0.601
-          }
-        ],
-        "warehouse.node.ra3.xlplus": [
-          {
-            "from": 0,
-            "price": 1.202
-          }
-        ],
-        "warehouse.node.ra3.4xlarge": [
-          {
-            "from": 0,
-            "price": 3.607
-          }
-        ],
-        "warehouse.node.ra3.16xlarge": [
-          {
-            "from": 0,
-            "price": 14.43
-          }
-        ],
-        "warehouse.storage": [
-          {
-            "from": 0,
-            "price": 0.0261
-          }
-        ],
-        "etl.glue": [
-          {
-            "from": 0,
-            "price": 0.44
-          }
-        ],
-        "etl.flex": [
-          {
-            "from": 0,
-            "price": 0.29
-          }
-        ],
-        "redis.cache.t4g.micro": [
-          {
-            "from": 0,
-            "price": 0.018
-          }
-        ],
-        "redis.cache.t4g.small": [
-          {
-            "from": 0,
-            "price": 0.035
-          }
-        ],
-        "redis.cache.t4g.medium": [
-          {
-            "from": 0,
-            "price": 0.07
-          }
-        ],
-        "redis.cache.m6g.large": [
-          {
-            "from": 0,
-            "price": 0.162
-          }
-        ],
-        "redis.cache.r6g.large": [
-          {
-            "from": 0,
-            "price": 0.224
-          }
-        ],
-        "redis.cache.r6g.xlarge": [
-          {
-            "from": 0,
-            "price": 0.448
-          }
-        ],
-        "redis.cache.r6g.2xlarge": [
-          {
-            "from": 0,
-            "price": 0.897
-          }
-        ],
-        "redis.cache.r6g.4xlarge": [
-          {
-            "from": 0,
-            "price": 1.794
-          }
-        ],
-        "nat.gb": [
-          {
-            "from": 0,
-            "price": 0.05
-          }
-        ],
-        "nat.hour": [
-          {
-            "from": 0,
-            "price": 0.05
-          }
-        ]
-      },
-      "reserved": {
-        "1yr": {
-          "linux": {
-            "r6i.4xlarge": 0.73206,
-            "t3.xlarge": 0.1169,
-            "m6i.large": 0.07056,
-            "m6i.xlarge": 0.14112,
-            "m6g.2xlarge": 0.2157,
-            "c6i.4xlarge": 0.49392,
-            "t3.medium": 0.0292,
-            "c6i.large": 0.06174,
-            "r6i.large": 0.09151,
-            "m6i.8xlarge": 1.12896,
-            "m6g.xlarge": 0.1079,
-            "r6i.xlarge": 0.18302,
-            "m6i.2xlarge": 0.28224,
-            "c6i.2xlarge": 0.24696,
-            "c6i.xlarge": 0.12348,
-            "m6i.4xlarge": 0.56448,
-            "r6i.2xlarge": 0.36603
-          },
-          "windows": {
-            "r6i.xlarge": 0.36702,
-            "r6i.2xlarge": 0.73403,
-            "r6i.large": 0.18351,
-            "m6i.2xlarge": 0.65024,
-            "m6i.8xlarge": 2.60096,
-            "m6i.4xlarge": 1.30048,
-            "c6i.xlarge": 0.30748,
-            "m6i.large": 0.16256,
-            "r6i.4xlarge": 1.46806,
-            "c6i.4xlarge": 1.22992,
-            "m6i.xlarge": 0.32512,
-            "t3.xlarge": 0.1905,
-            "t3.medium": 0.0476,
-            "c6i.2xlarge": 0.61496,
-            "c6i.large": 0.15374
-          }
-        },
-        "3yr": {
-          "linux": {
-            "r6i.4xlarge": 0.49896,
-            "t3.xlarge": 0.0802,
-            "m6i.large": 0.04876,
-            "m6i.xlarge": 0.09752,
-            "m6g.2xlarge": 0.1479,
-            "c6i.4xlarge": 0.32659,
-            "t3.medium": 0.02,
-            "c6i.large": 0.04082,
-            "r6i.large": 0.06237,
-            "m6i.8xlarge": 0.78019,
-            "m6g.xlarge": 0.074,
-            "r6i.xlarge": 0.12474,
-            "m6i.2xlarge": 0.19505,
-            "c6i.2xlarge": 0.1633,
-            "c6i.xlarge": 0.08165,
-            "m6i.4xlarge": 0.3901,
-            "r6i.2xlarge": 0.24948
-          },
-          "windows": {
-            "r6i.xlarge": 0.30874,
-            "r6i.2xlarge": 0.61748,
-            "r6i.large": 0.15437,
-            "m6i.2xlarge": 0.56305,
-            "m6i.8xlarge": 2.25219,
-            "m6i.4xlarge": 1.1261,
-            "c6i.xlarge": 0.26565,
-            "m6i.large": 0.14076,
-            "r6i.4xlarge": 1.23496,
-            "c6i.4xlarge": 1.06259,
-            "m6i.xlarge": 0.28152,
-            "t3.xlarge": 0.1538,
-            "t3.medium": 0.0384,
-            "c6i.2xlarge": 0.5313,
-            "c6i.large": 0.13282
           }
         }
       }
