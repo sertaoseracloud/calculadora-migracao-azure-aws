@@ -444,6 +444,22 @@ describe('CalculatorService', () => {
       expect(res.missing).toContain('m6i.xlarge (Windows) (reserva 3 anos)');
     });
 
+    it('savings plan de compute nos dois lados, Linux e Windows', () => {
+      const r = sampleVmResource('linux');
+      Object.assign(r.source, { pricing: 'sp1yr' });
+      Object.assign(r.target, { pricing: 'sp1yr' });
+      let res = calc.calculate(r);
+      expect(res.lines[0].source.monthly).toBe(192.28); // 0.1317 × 730 × 2
+      expect(res.lines[0].target.monthly).toBe(204.4); // 0.14 × 730 × 2
+      expect(res.lines[0].target.desc).toContain('Savings plan 1 ano');
+      const w = sampleVmResource('windows');
+      Object.assign(w.source, { pricing: 'sp1yr' });
+      Object.assign(w.target, { pricing: 'sp3yr' });
+      res = calc.calculate(w);
+      expect(res.lines[0].source.monthly).toBe(460.92); // 0.3157 × 730 × 2
+      expect(res.missing).toContain('m6i.xlarge (Windows) (savings plan 3 anos)');
+    });
+
     it('recursos sem o campo continuam sob demanda e a inversão leva o modelo junto com o lado', () => {
       const r = sampleVmResource('linux');
       expect(calc.calculate(r).lines[0].target.monthly).toBe(280.32);
@@ -733,6 +749,36 @@ describe('CalculatorService', () => {
       expect(line(res, 'Computação').source.monthly).toBeCloseTo(32 * 730 * 0.375, 2);
       expect(line(res, 'Computação').target.monthly).toBe(10);
       expect(res.missing).toEqual([]);
+    });
+  });
+  describe('reservas de bancos de dados', () => {
+    const item = (kind: string, values: Record<string, number | string> = {}) => {
+      const r = calc.defaultResource('azure', 'database') as UsageResource;
+      const def = calc.defaultUsageItem('database', kind, 'azure');
+      return calc.calculate({ ...r, items: [{ ...def, values: { ...def.values, ...values } }] });
+    };
+    const line = (res: ReturnType<typeof item>, c: string) => res.lines.find((l) => l.component.startsWith(c))!;
+
+    it('PostgreSQL com reserva por lado (e HA em dobro); padrão continua sob demanda', () => {
+      expect(line(item('postgresql'), 'Instância').source.monthly).toBeCloseTo(0.356 * 730, 2);
+      const res = item('postgresql', { pricing: '1yr', tPricing: '3yr' });
+      expect(line(res, 'Instância').source.monthly).toBeCloseTo(0.2137 * 730, 2);
+      expect(line(res, 'Instância').source.desc).toContain('Reserva 1 ano');
+      expect(line(res, 'Instância').target.monthly).toBeCloseTo(0.1825 * 730, 2);
+      expect(res.missing).toEqual([]);
+      const ha = item('postgresql', { pricing: '1yr', ha: 'zone', tHa: 'multi', tPricing: '1yr' });
+      expect(line(ha, 'Instância').target.monthly).toBeCloseTo(0.228 * 730 * 2, 2);
+    });
+
+    it('tamanho sem reserva cai no sob demanda e avisa; Redis Premium e ElastiCache reservados', () => {
+      const b = item('postgresql', { sku: 'B2s', pricing: '1yr' });
+      expect(line(b, 'Instância').source.desc).toContain('sem reserva para este tamanho');
+      const redis = item('redis', { sku: 'P1', pricing: '1yr', tPricing: '1yr' });
+      expect(line(redis, 'Cache').source.monthly).toBeCloseTo(0.3546 * 730, 2);
+      expect(line(redis, 'Cache').target.monthly).toBeCloseTo(0.102 * 730 * 2, 2);
+      const standard = item('redis', { pricing: '1yr' });
+      expect(line(standard, 'Cache').source.desc).toContain('sob demanda');
+      expect(line(standard, 'Cache').source.monthly).toBeCloseTo(0.45 * 730, 2);
     });
   });
 });

@@ -14,7 +14,10 @@ export const PRICES_FIXTURE: PriceData = {
       tiers: { free: 0, standard: 0.1, premium: 0.6 },
       instances: { Standard_D4s_v5: 0.192, Standard_D8s_v5: 0.384, Standard_E4s_v5: 0.252 },
       instancesWindows: { Standard_D4s_v5: 0.376, Standard_D8s_v5: 0.752, Standard_E4s_v5: 0.436 },
-      reserved: { '1yr': { linux: { Standard_D4s_v5: 0.1185 }, windows: { Standard_D4s_v5: 0.3025 } } },
+      reserved: {
+        '1yr': { linux: { Standard_D4s_v5: 0.1185 }, windows: { Standard_D4s_v5: 0.3025 } },
+        sp1yr: { linux: { Standard_D4s_v5: 0.1317 }, windows: { Standard_D4s_v5: 0.3157 } },
+      },
       disks: {
         premium_ssd: [
           { tier: 'P6', sizeGb: 64, monthly: 10 },
@@ -38,6 +41,9 @@ export const PRICES_FIXTURE: PriceData = {
           { from: 100, price: 0.08 },
         ],
         'postgresql.instance.D4ds_v5': [{ from: 0, price: 0.356 }],
+        'postgresql.reserved.1yr.D4ds_v5': [{ from: 0, price: 0.2137 }],
+        'postgresql.reserved.3yr.D4ds_v5': [{ from: 0, price: 0.1425 }],
+        'redis.reserved.1yr.P1': [{ from: 0, price: 0.3546 }],
         'postgresql.storage': [{ from: 0, price: 0.115 }],
         'postgresql.backup': [{ from: 0, price: 0.095 }],
         'redis.C3': [{ from: 0, price: 0.45 }],
@@ -129,7 +135,10 @@ export const PRICES_FIXTURE: PriceData = {
       tiers: { standard: 0.1, extended: 0.6 },
       instances: { 'm6i.xlarge': 0.192, 'm6i.2xlarge': 0.384, 'r6i.xlarge': 0.252 },
       instancesWindows: { 'm6i.xlarge': 0.376, 'm6i.2xlarge': 0.752, 'r6i.xlarge': 0.436 },
-      reserved: { '1yr': { linux: { 'm6i.xlarge': 0.121 }, windows: { 'm6i.xlarge': 0.305 } } },
+      reserved: {
+        '1yr': { linux: { 'm6i.xlarge': 0.121 }, windows: { 'm6i.xlarge': 0.305 } },
+        sp1yr: { linux: { 'm6i.xlarge': 0.14 }, windows: { 'm6i.xlarge': 0.324 } },
+      },
       disks: { gp3: 0.08, gp2: 0.1 },
       loadBalancer: 0.0225,
       usage: {
@@ -141,6 +150,9 @@ export const PRICES_FIXTURE: PriceData = {
         'appGateway.unit': [{ from: 0, price: 0.008 }],
         egress: [{ from: 0, price: 0.09 }],
         'postgresql.instance.db.m6i.xlarge': [{ from: 0, price: 0.356 }],
+        'postgresql.reserved.1yr.db.m6i.xlarge': [{ from: 0, price: 0.228 }],
+        'postgresql.reserved.3yr.db.m6i.xlarge': [{ from: 0, price: 0.1825 }],
+        'redis.reserved.1yr.cache.m6g.large': [{ from: 0, price: 0.102 }],
         'postgresql.storage': [{ from: 0, price: 0.115 }],
         'postgresql.backup': [{ from: 0, price: 0.095 }],
         'redis.cache.m6g.large': [{ from: 0, price: 0.149 }],
@@ -284,7 +296,7 @@ export function sampleVmResource(os: 'linux' | 'windows' = 'linux') {
 }
 
 type Values = Record<string, string | number>;
-type ComputeSide = { region: string; computeDiscount: number; pricing?: 'ondemand' | '1yr' | '3yr' };
+type ComputeSide = { region: string; computeDiscount: number; pricing?: 'ondemand' | '1yr' | '3yr' | 'sp1yr' | 'sp3yr' };
 
 export function sampleUsageResource() {
   return {

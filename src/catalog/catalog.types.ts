@@ -5,7 +5,7 @@ export type UsageServiceId = (typeof USAGE_SERVICES)[number];
 export type ServiceId = ComputeServiceId | UsageServiceId;
 export type OperatingSystem = 'linux' | 'windows';
 /** Modelo de preço do compute: sob demanda ou reserva de 1/3 anos (sem pagamento antecipado). */
-export type PricingModel = 'ondemand' | '1yr' | '3yr';
+export type PricingModel = 'ondemand' | '1yr' | '3yr' | 'sp1yr' | 'sp3yr';
 
 export interface RegionDef {
   id: string;

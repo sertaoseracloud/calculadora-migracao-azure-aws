@@ -386,6 +386,32 @@ const haField = (): UsageFieldDef => ({
 });
 
 /** Campos de um banco relacional (iguais para PostgreSQL e MySQL). */
+/** Reservas de banco: sob demanda ou reserva de 1/3 anos (Azure Reservations ⇄ RDS/ElastiCache Reserved Instances). */
+export const DB_TERMS = ['1yr', '3yr'] as const;
+const reservationField = (): UsageFieldDef => ({
+  key: 'pricing',
+  label: 'Modelo de preço',
+  type: 'option',
+  sides: 'both',
+  default: { azure: 'ondemand', aws: 'ondemand' },
+  options: {
+    azure: [
+      { id: 'ondemand', name: 'Sob demanda' },
+      { id: '1yr', name: 'Reserva 1 ano' },
+      { id: '3yr', name: 'Reserva 3 anos' },
+    ],
+    aws: [
+      { id: 'ondemand', name: 'Sob demanda' },
+      { id: '1yr', name: 'Reserva 1 ano' },
+      { id: '3yr', name: 'Reserva 3 anos' },
+    ],
+  },
+  map: { ondemand: 'ondemand', '1yr': '1yr', '3yr': '3yr' },
+});
+/** SKUs do Azure com reserva publicada: Flexible Server só D/E (Burstable não tem); Redis só Premium. */
+export const azureDbReservable = (sku: DbSkuDef) => sku.family === 'D' || sku.family === 'E';
+export const azureRedisReservable = (sku: DbSkuDef) => sku.id.startsWith('P');
+
 const dbFields = (): UsageFieldDef[] => [
   {
     key: 'sku',
@@ -397,6 +423,7 @@ const dbFields = (): UsageFieldDef[] => [
     map: skuMap(AZURE_DB_SKUS, AWS_DB_SKUS),
   },
   haField(),
+  reservationField(),
   { key: 'count', label: 'Servidores', type: 'number', sides: 'shared', default: 1, max: 1000 },
   { key: 'storageGb', label: 'Armazenamento', unit: 'GB', type: 'number', sides: 'shared', default: 128, max: 65536 },
   { key: 'backupGb', label: 'Backup além da franquia', unit: 'GB', type: 'number', sides: 'shared', default: 0 },
@@ -406,13 +433,15 @@ export const CATALOG: Catalog = {
   meta: {
     hoursPerMonth: 730,
     note:
-      'Preços de lista obtidos das APIs oficiais da Azure e da AWS: sob demanda, ou reserva de 1/3 anos para VMs e nós (Azure Reservations; AWS Reserved Instances Standard, sem pagamento antecipado). A saída de dados só entra quando informada no serviço Rede (a franquia de 100 GB/mês da AWS é por conta e não consta da API de preços). Bancos: backup cobrado só além da franquia gratuita (do tamanho do armazenamento provisionado, nos dois provedores); HA/Multi-AZ dobra instância e armazenamento (no SQL Server usa os preços publicados de cada modo). NoSQL: itens de até 1 KB, leitura eventual no DynamoDB. MongoDB: um shard por cluster; na Azure o armazenamento é provisionado por nó (dobra com HA) e na AWS é do cluster, compartilhado pelas réplicas. Containers e serverless: réplicas ativas o tempo todo, sem requisições do Container Apps nem armazenamento temporário. Integração: eventos de até 64 KB (EventBridge) e 25 KB (Kinesis). Mensageria gerenciada e Kafka: sem equivalência oficial de capacidade (o par padrão é uma aproximação); MSK com 3 brokers por cluster e 3 réplicas dos dados retidos; SNS sem as franquias gratuitas. Logs: retenção de 31 dias incluída no Log Analytics. Link dedicado: ExpressRoute Standard (sem Premium, Local nem Direct) com o peering na geografia da região; Direct Connect com 2 conexões por circuito e preço mais comum entre os locais da região; sem custos do parceiro de conectividade nem cross-connect. Backup de VMs: instância protegida da Azure por faixa de tamanho (até 50 GB = meia instância; depois, uma a cada 500 GB); na AWS só o armazenamento dos snapshots do EBS, sem cópia entre regiões. CDN: preço pela geografia de entrega (zona do Front Door / região de preço do CloudFront), sem a franquia gratuita do CloudFront nem regras extras do Front Door. Data warehouse: par Synapse ⇄ Redshift escolhido pela memória total (não há equivalência oficial). Data warehouse serverless: Synapse cobra por TB lido e o Redshift Serverless por RPU-hora da capacidade base enquanto há consultas (mínimo de 60 s por consulta); os dois modelos não se convertem, então informe os dois volumes. Franquias gratuitas mensais por conta/assinatura não são aplicadas. Não incluem dados processados de load balancer, recuperação de dados de camadas frias, snapshots, impostos nem descontos negociados.',
+      'Preços de lista obtidos das APIs oficiais da Azure e da AWS: sob demanda, reserva de 1/3 anos para VMs, nós e bancos (Azure Reservations; AWS Reserved Instances Standard sem pagamento antecipado, ou parcial amortizado quando a AWS não oferece esse prazo sem entrada, como no RDS de 3 anos) ou savings plan de 1/3 anos para VMs e nós (Azure savings plan for compute ⇄ AWS Compute Savings Plans sem pagamento antecipado). No Windows, a reserva e o savings plan da Azure cobrem só o compute: a licença é somada pelo preço sob demanda. A saída de dados só entra quando informada no serviço Rede (a franquia de 100 GB/mês da AWS é por conta e não consta da API de preços). Bancos: backup cobrado só além da franquia gratuita (do tamanho do armazenamento provisionado, nos dois provedores); HA/Multi-AZ dobra instância e armazenamento (no SQL Server usa os preços publicados de cada modo). NoSQL: itens de até 1 KB, leitura eventual no DynamoDB. MongoDB: um shard por cluster; na Azure o armazenamento é provisionado por nó (dobra com HA) e na AWS é do cluster, compartilhado pelas réplicas. Containers e serverless: réplicas ativas o tempo todo, sem requisições do Container Apps nem armazenamento temporário. Integração: eventos de até 64 KB (EventBridge) e 25 KB (Kinesis). Mensageria gerenciada e Kafka: sem equivalência oficial de capacidade (o par padrão é uma aproximação); MSK com 3 brokers por cluster e 3 réplicas dos dados retidos; SNS sem as franquias gratuitas. Logs: retenção de 31 dias incluída no Log Analytics. Link dedicado: ExpressRoute Standard (sem Premium, Local nem Direct) com o peering na geografia da região; Direct Connect com 2 conexões por circuito e preço mais comum entre os locais da região; sem custos do parceiro de conectividade nem cross-connect. Backup de VMs: instância protegida da Azure por faixa de tamanho (até 50 GB = meia instância; depois, uma a cada 500 GB); na AWS só o armazenamento dos snapshots do EBS, sem cópia entre regiões. CDN: preço pela geografia de entrega (zona do Front Door / região de preço do CloudFront), sem a franquia gratuita do CloudFront nem regras extras do Front Door. Data warehouse: par Synapse ⇄ Redshift escolhido pela memória total (não há equivalência oficial). Data warehouse serverless: Synapse cobra por TB lido e o Redshift Serverless por RPU-hora da capacidade base enquanto há consultas (mínimo de 60 s por consulta); os dois modelos não se convertem, então informe os dois volumes. Franquias gratuitas mensais por conta/assinatura não são aplicadas. Não incluem dados processados de load balancer, recuperação de dados de camadas frias, snapshots, impostos nem descontos negociados.',
   },
 
   pricingModels: [
     { id: 'ondemand', name: 'Sob demanda' },
     { id: '1yr', name: 'Reserva 1 ano' },
     { id: '3yr', name: 'Reserva 3 anos' },
+    { id: 'sp1yr', name: 'Savings plan 1 ano' },
+    { id: 'sp3yr', name: 'Savings plan 3 anos' },
   ],
 
   providers: {
@@ -740,6 +769,7 @@ export const CATALOG: Catalog = {
               options: { azure: skuOptions(AZURE_REDIS_SKUS), aws: skuOptions(AWS_REDIS_SKUS) },
               map: skuMap(AZURE_REDIS_SKUS, AWS_REDIS_SKUS),
             },
+            reservationField(),
             // Azure Standard/Premium já inclui a réplica; na AWS cada cache vira 2 nós (primário + réplica)
             { key: 'count', label: 'Caches (primário + réplica)', type: 'number', sides: 'shared', default: 1, max: 1000 },
           ],

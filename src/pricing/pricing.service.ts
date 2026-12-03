@@ -127,7 +127,7 @@ export function missingPrices(provider: Provider, data: RegionPrices, region?: s
   }
   // Reservas: nem toda série tem reserva publicada (ex.: Azure B v1 e Fsv2), e a calculadora já marca a linha como
   // "sem preço". Aqui só avisa quando um prazo inteiro sumiu da região, o que indica falha na coleta.
-  for (const term of ['1yr', '3yr'] as const) {
+  for (const term of ['1yr', '3yr', 'sp1yr', 'sp3yr'] as const) {
     if (!Object.keys(data.reserved?.[term]?.linux ?? {}).length) m.push(`reservas ${term}`);
   }
   for (const d of compute.disks) {

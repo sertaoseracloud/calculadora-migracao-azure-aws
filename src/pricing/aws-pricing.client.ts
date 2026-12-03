@@ -2,11 +2,12 @@ import { Injectable, Logger } from '@nestjs/common';
 import { createInterface } from 'node:readline';
 import { Readable } from 'node:stream';
 import type { ReadableStream as NodeReadableStream } from 'node:stream/web';
-import { LINK_DEDICATED_PORTS, LINK_SPEEDS, AWS_DB_SKUS, AWS_DOCDB_SKUS, AWS_REDIS_SKUS, AWS_SQL_SKUS, CATALOG, CDN_AWS_GEOS, MQ_BROKERS, MSK_BROKERS, REDSHIFT_NODES } from '../catalog/catalog.data.js';
+import { LINK_DEDICATED_PORTS, LINK_SPEEDS, AWS_DB_SKUS, AWS_DOCDB_SKUS, AWS_REDIS_SKUS, AWS_SQL_SKUS, CATALOG, CDN_AWS_GEOS, DB_TERMS, MQ_BROKERS, MSK_BROKERS, REDSHIFT_NODES } from '../catalog/catalog.data.js';
 import { fetchRetry } from './fetch-retry.js';
 import type { PriceTier, RegionPrices } from './pricing.types.js';
 
 export const AWS_BULK = 'https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws';
+const AWS_SP = 'https://pricing.us-east-1.amazonaws.com/savingsPlan/v1.0/aws/AWSComputeSavingsPlan/current/region_index.json';
 
 interface AwsProduct {
   productFamily?: string;
@@ -19,6 +20,10 @@ interface AwsOffer {
     OnDemand?: Record<
       string,
       Record<string, { priceDimensions: Record<string, { unit: string; beginRange?: string; description?: string; pricePerUnit: { USD: string } }> }>
+    >;
+    Reserved?: Record<
+      string,
+      Record<string, { termAttributes: Record<string, string>; priceDimensions: Record<string, { unit: string; pricePerUnit: { USD: string } }> }>
     >;
   };
 }
@@ -47,6 +52,69 @@ export class AwsPricingClient {
         }
       }
     }
+    return out;
+  }
+
+  /**
+   * Compute Savings Plans sem pagamento antecipado (1 e 3 anos) para as instâncias do catálogo, Linux e Windows com
+   * licença incluída. O arquivo regional (~450 MB, JSON indentado) é lido em streaming, linha a linha: a descrição abre
+   * cada plano e cada taxa traz o tipo de uso, a operação e o preço, nessa ordem.
+   */
+  private async savingsPlans(region: string, r: RegionPrices, wanted: Set<string>, versions: Record<string, string>) {
+    const index = (await (await fetchRetry(AWS_SP)).json()) as { regions: { regionCode: string; versionUrl: string }[] };
+    const entry = index.regions.find((x) => x.regionCode === region);
+    if (!entry) return;
+    versions.AWSComputeSavingsPlan = entry.versionUrl.split('/').at(-3) ?? '';
+    const res = await fetchRetry(new URL(entry.versionUrl, AWS_SP).href);
+    const rl = createInterface({ input: Readable.fromWeb(res.body as NodeReadableStream), crlfDelay: Infinity });
+    const value = (line: string) => /:\s*"([^"]*)"/.exec(line)?.[1] ?? '';
+    let term: 'sp1yr' | 'sp3yr' | null = null;
+    let usage = '';
+    let operation = '';
+    for await (const raw of rl) {
+      const line = raw.trimStart();
+      if (line.startsWith('"description"')) {
+        const m = /"([13]) year No Upfront Compute Savings Plan"/.exec(line);
+        term = m ? (m[1] === '1' ? 'sp1yr' : 'sp3yr') : null;
+      } else if (!term) {
+        continue;
+      } else if (line.startsWith('"discountedUsageType"')) {
+        usage = value(line);
+      } else if (line.startsWith('"discountedOperation"')) {
+        operation = value(line);
+      } else if (line.startsWith('"price"')) {
+        // Linux = RunInstances; Windows com licença incluída = RunInstances:0002; só tenancy compartilhada (BoxUsage)
+        const type = /^(?:[A-Z0-9]+-)?BoxUsage:(.+)$/.exec(usage)?.[1];
+        const os = operation === 'RunInstances' ? 'linux' : operation === 'RunInstances:0002' ? 'windows' : null;
+        if (type && os && wanted.has(type)) ((r.reserved ??= {})[term] ??= { linux: {}, windows: {} })[os][type] = Number(value(line));
+        usage = operation = '';
+      }
+    }
+  }
+
+  /**
+   * Reserva Standard por prazo (USD por hora equivalente): sem pagamento antecipado quando existe; senão, parcial com a
+   * entrada amortizada nas horas do período (o RDS não vende 3 anos sem entrada).
+   */
+  private reserved(offer: AwsOffer, region: string, predicate: (p: AwsProduct) => boolean) {
+    const out: Partial<Record<'1yr' | '3yr', { usd: number; from: number }[]>> = {};
+    const best: Partial<Record<'1yr' | '3yr', { usd: number; rank: number }>> = {};
+    for (const [sku, p] of Object.entries(offer.products)) {
+      if (p.attributes.regionCode && p.attributes.regionCode !== region) continue;
+      if (!predicate(p)) continue;
+      for (const t of Object.values(offer.terms.Reserved?.[sku] ?? {})) {
+        const lease = t.termAttributes.LeaseContractLength;
+        if ((lease !== '1yr' && lease !== '3yr') || (t.termAttributes.OfferingClass ?? 'standard') !== 'standard') continue;
+        const rank = { 'No Upfront': 1, 'Partial Upfront': 2 }[t.termAttributes.PurchaseOption];
+        if (!rank || (best[lease] && best[lease]!.rank <= rank)) continue;
+        const dims = Object.values(t.priceDimensions);
+        const hourly = Number(dims.find((d) => d.unit === 'Hrs')?.pricePerUnit.USD ?? 0);
+        const upfront = Number(dims.find((d) => d.unit === 'Quantity')?.pricePerUnit.USD ?? 0);
+        const years = lease === '1yr' ? 1 : 3;
+        best[lease] = { usd: Math.round((hourly + upfront / (years * 8760)) * 1e6) / 1e6, rank };
+      }
+    }
+    for (const lease of ['1yr', '3yr'] as const) if (best[lease]) out[lease] = [{ usd: best[lease]!.usd, from: 0 }];
     return out;
   }
 
@@ -114,19 +182,15 @@ export class AwsPricingClient {
       // o arquivo regional também traz Local Zones e Outposts
       const of = (p: AwsProduct) => p.attributes.databaseEngine === engine && (p.attributes.locationType ?? 'AWS Region') === 'AWS Region';
       for (const s of AWS_DB_SKUS) {
-        set(
-          `${key}.instance.${s.id}`,
-          this.onDemand(
-            rds,
-            region,
-            (p) =>
-              p.productFamily === 'Database Instance' &&
-              of(p) &&
-              p.attributes.instanceType === s.id &&
-              p.attributes.deploymentOption === 'Single-AZ' &&
-              /(^|-)InstanceUsage:/.test(ut(p)),
-          ),
-        );
+        const instance = (p: AwsProduct) =>
+          p.productFamily === 'Database Instance' &&
+          of(p) &&
+          p.attributes.instanceType === s.id &&
+          p.attributes.deploymentOption === 'Single-AZ' &&
+          /(^|-)InstanceUsage:/.test(ut(p));
+        set(`${key}.instance.${s.id}`, this.onDemand(rds, region, instance));
+        const ri = this.reserved(rds, region, instance);
+        for (const term of DB_TERMS) set(`${key}.reserved.${term}.${s.id}`, ri[term] ?? []);
       }
       set(
         `${key}.storage`,
@@ -342,20 +406,16 @@ export class AwsPricingClient {
     const ec = await this.offer('AmazonElastiCache', region);
     versions.AmazonElastiCache = ec.version;
     for (const s of AWS_REDIS_SKUS) {
-      set(
-        `redis.${s.id}`,
-        this.onDemand(
-          ec,
-          region,
-          (p) =>
-            p.productFamily === 'Cache Instance' &&
-            p.attributes.cacheEngine === 'Redis' &&
-            (p.attributes.locationType ?? 'AWS Region') === 'AWS Region' &&
-            p.attributes.instanceType === s.id &&
-            /(^|-)NodeUsage:/.test(ut(p)) &&
-            !/ExtendedSupport|SyncDurability/.test(ut(p)),
-        ),
-      );
+      const node = (p: AwsProduct) =>
+        p.productFamily === 'Cache Instance' &&
+        p.attributes.cacheEngine === 'Redis' &&
+        (p.attributes.locationType ?? 'AWS Region') === 'AWS Region' &&
+        p.attributes.instanceType === s.id &&
+        /(^|-)NodeUsage:/.test(ut(p)) &&
+        !/ExtendedSupport|SyncDurability/.test(ut(p));
+      set(`redis.${s.id}`, this.onDemand(ec, region, node));
+      const ri = this.reserved(ec, region, node);
+      for (const term of DB_TERMS) set(`redis.reserved.${term}.${s.id}`, ri[term] ?? []);
     }
     return u;
   }
@@ -458,6 +518,7 @@ export class AwsPricingClient {
       }
     }
     this.logger.log(`AWS ${region}: ${lines.toLocaleString('pt-BR')} linhas EC2 processadas`);
+    await this.savingsPlans(region, r, wanted, versions);
     return { prices: r, versions };
   }
 }

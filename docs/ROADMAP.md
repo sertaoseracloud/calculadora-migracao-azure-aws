@@ -176,7 +176,7 @@ Valem para todos os serviços e podem ser intercaladas com as fases acima.
 
 | Melhoria | Por quê | Esforço |
 |---|---|---|
-| Preços reservados reais (1 e 3 anos) ✅ | Entregue para VMs e nós de Kubernetes (Azure Reservations ⇄ EC2 Reserved Instances Standard, sem pagamento antecipado); o % digitado virou desconto adicional. Bancos de dados e Savings Plans ficam para depois | M |
+| Preços reservados reais (1 e 3 anos) ✅ | Entregue para VMs e nós de Kubernetes (Azure Reservations ⇄ EC2 Reserved Instances Standard, sem pagamento antecipado), para bancos (PostgreSQL, MySQL e Redis: Azure Reservations ⇄ RDS/ElastiCache Reserved Instances) e savings plans de compute de 1 e 3 anos para VMs e nós (Azure savings plan for compute ⇄ AWS Compute Savings Plans); o % digitado virou desconto adicional. SQL Server reservado fica de fora (licença cobrada à parte na Azure) | M |
 | Mais regiões ✅ | Entregue: 12 pares (América do Norte, Brasil, Europa, Índia, Sudeste Asiático, Japão e Austrália), todos com preços reais. Outros pares só exigem incluí-los no catálogo (a coleta cresce ~1 min por região) | P |
 | Importar o ambiente atual ✅ | Entregue: exportação de custos detalhados da Azure ou CUR/CUR 2.0 da AWS (CSV ou CSV.gz) vira VMs, Kubernetes, discos, armazenamento e saída de dados, com prévia do que foi reconhecido e do custo não mapeado. Bancos, load balancers e demais serviços ficam como não mapeados por enquanto | G |
 | Modelos de arquitetura ✅ | Entregue: 5 modelos (app web com banco e cache, microsserviços em Kubernetes, serverless, plataforma de dados, lift-and-shift Windows com SQL Server) adicionados ao relatório num clique, nas duas direções | P |

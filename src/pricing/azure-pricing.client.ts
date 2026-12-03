@@ -1,9 +1,15 @@
 import { Injectable } from '@nestjs/common';
-import { ER_GATEWAYS, ER_ZONE, LINK_SPEEDS, APP_SERVICE_PLANS, AZURE_DB_SKUS, AZURE_DOCDB_METERS, AZURE_DOCDB_TIERS, CDN_AZURE_ZONES, SYNAPSE_DWU, AZURE_REDIS_SKUS, CATALOG } from '../catalog/catalog.data.js';
+import { ER_GATEWAYS, ER_ZONE, LINK_SPEEDS, APP_SERVICE_PLANS, AZURE_DB_SKUS, AZURE_DOCDB_METERS, AZURE_DOCDB_TIERS, CDN_AZURE_ZONES, SYNAPSE_DWU, AZURE_REDIS_SKUS, CATALOG, azureDbReservable, azureRedisReservable } from '../catalog/catalog.data.js';
 import { fetchRetry } from './fetch-retry.js';
 import type { DiskTierPrice, PriceTier, RegionPrices } from './pricing.types.js';
 
 export const AZURE_API = 'https://prices.azure.com/api/retail/prices';
+
+/** Prazos de reserva e o nome que a API usa em `reservationTerm`. */
+const RESERVATION_YEARS = [['1yr', 1], ['3yr', 3]] as const;
+const termName = (years: number) => (years === 1 ? '1 Year' : '3 Years');
+/** Reserva: `unitPrice` é o total do período; vira preço por hora equivalente (× unidades, ex.: vCores ou nós). */
+const perHour = (total: number, years: number, units = 1) => Math.round(((total * units) / (years * 8760)) * 1e6) / 1e6;
 
 interface AzureItem {
   productName: string;
@@ -16,6 +22,8 @@ interface AzureItem {
   unitPrice: number;
   reservationTerm?: string;
   tierMinimumUnits: number;
+  /** só com `api-version=2023-01-01-preview`: preço por hora do savings plan for compute */
+  savingsPlan?: { retailPrice: number; term: string }[];
 }
 
 /** Linhas da Retail Prices API -> faixas ordenadas (tierMinimumUnits = início da faixa). */
@@ -33,9 +41,9 @@ function toTiers(rows: AzureItem[]): PriceTier[] {
 export class AzurePricingClient {
   private readonly compute = CATALOG.services.vm.azure;
 
-  async query(filter: string): Promise<AzureItem[]> {
+  async query(filter: string, apiVersion?: string): Promise<AzureItem[]> {
     const items: AzureItem[] = [];
-    let url: string | null = `${AZURE_API}?$filter=${encodeURIComponent(filter)}`;
+    let url: string | null = `${AZURE_API}?${apiVersion ? `api-version=${apiVersion}&` : ''}$filter=${encodeURIComponent(filter)}`;
     while (url) {
       const data = (await (await fetchRetry(url)).json()) as { Items: AzureItem[]; NextPageLink: string | null };
       items.push(...data.Items);
@@ -69,13 +77,20 @@ export class AzurePricingClient {
     for (let i = 0; i < skus.length; i += 8) {
       const chunk = skus.slice(i, i + 8);
       const or = chunk.map((s) => `armSkuName eq '${s}'`).join(' or ');
+      // a versão preview traz o savings plan for compute (só nos medidores Linux; o Windows soma a licença abaixo)
       const vms = await this.query(
         `serviceName eq 'Virtual Machines' and armRegionName eq '${region}' and priceType eq 'Consumption' and (${or})`,
+        '2023-01-01-preview',
       );
       for (const v of vms) {
         if (/Spot|Low Priority/i.test(v.skuName) || v.unitOfMeasure !== '1 Hour' || !chunk.includes(v.armSkuName)) continue;
-        const target = /Windows/i.test(v.productName) ? r.instancesWindows : r.instances;
-        target[v.armSkuName] = v.retailPrice;
+        const windows = /Windows/i.test(v.productName);
+        (windows ? r.instancesWindows : r.instances)[v.armSkuName] = v.retailPrice;
+        if (windows) continue;
+        for (const sp of v.savingsPlan ?? []) {
+          const term = sp.term === '1 Year' ? 'sp1yr' : sp.term === '3 Years' ? 'sp3yr' : null;
+          if (term) ((r.reserved ??= {})[term] ??= { linux: {}, windows: {} }).linux[v.armSkuName] = sp.retailPrice;
+        }
       }
 
       // Reservas: unitPrice é o total do período; vira preço por hora equivalente
@@ -91,7 +106,7 @@ export class AzurePricingClient {
       }
     }
 
-    // A reserva da Azure cobre só o compute: no Windows soma-se a licença (diferença do sob demanda)
+    // A reserva e o savings plan da Azure cobrem só o compute: no Windows soma-se a licença (diferença do sob demanda)
     for (const res of Object.values(r.reserved ?? {})) {
       for (const [sku, linux] of Object.entries(res.linux)) {
         const win = r.instancesWindows[sku];
@@ -179,6 +194,16 @@ export class AzurePricingClient {
       `serviceName eq 'Redis Cache' and armRegionName eq '${region}' and priceType eq 'Consumption' and (productName eq 'Azure Redis Cache Standard' or productName eq 'Azure Redis Cache Premium')`,
     );
     for (const s of AZURE_REDIS_SKUS) set(`redis.${s.id}`, redis.filter((i) => i.skuName === s.id && i.meterName === `${s.id} Cache`));
+    // Reserva do Redis Premium: o preço publicado é por nó ("Cache Instance"); o cache Premium tem 2 nós (primário + réplica)
+    const redisRes = await this.query(
+      `serviceName eq 'Redis Cache' and armRegionName eq '${region}' and priceType eq 'Reservation' and productName eq 'Azure Redis Cache Premium'`,
+    );
+    for (const s of AZURE_REDIS_SKUS.filter(azureRedisReservable)) {
+      for (const [term, years] of RESERVATION_YEARS) {
+        const row = redisRes.find((i) => i.skuName === s.id && i.meterName === `${s.id} Cache Instance` && i.reservationTerm === termName(years));
+        if (row) u[`redis.reserved.${term}.${s.id}`] = [{ from: 0, price: perHour(row.unitPrice, years, 2) }];
+      }
+    }
 
     await this.sqlDatabase(region, u);
 
@@ -421,5 +446,22 @@ export class AzurePricingClient {
     if (storage) u[`${key}.storage`] = [{ from: 0, price: storage.retailPrice }];
     const backup = product('Backup Storage').find((i) => i.meterName === 'Backup Storage LRS Data Stored');
     if (backup) u[`${key}.backup`] = [{ from: 0, price: backup.retailPrice }];
+
+    // Reservas por vCore (só D/E; Burstable não tem). O MySQL publica a reserva sem a série ("General Purpose Series").
+    const res = await this.query(
+      `armRegionName eq '${region}' and priceType eq 'Reservation' and contains(productName, 'Database for ${engine} Flexible Server')`,
+    );
+    const resProduct = (name: string) => res.filter((i) => i.productName === `Azure Database for ${engine} Flexible Server ${name}`);
+    const reserved = {
+      D: [resProduct('General Purpose Ddsv5 Series Compute'), resProduct('General Purpose Series Compute')],
+      E: [resProduct('Memory Optimized Edsv5 Series Compute'), resProduct('Memory Optimized Series Compute')],
+    };
+    for (const s of AZURE_DB_SKUS.filter(azureDbReservable)) {
+      for (const [term, years] of RESERVATION_YEARS) {
+        const pick = (rows: AzureItem[]) => rows.find((i) => i.meterName === 'vCore' && i.reservationTerm === termName(years));
+        const row = pick(reserved[s.family as 'D' | 'E'][0]) ?? pick(reserved[s.family as 'D' | 'E'][1]);
+        if (row) u[`${key}.reserved.${term}.${s.id}`] = [{ from: 0, price: perHour(row.unitPrice, years, s.vcpu) }];
+      }
+    }
   }
 }

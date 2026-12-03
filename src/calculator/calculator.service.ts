@@ -522,6 +522,19 @@ export class CalculatorService {
       const opt = (key: string, p: Provider) => def.fields.find((f) => f.key === key)!.options![p].find((o) => o.id === v[p === from ? key : targetKey(key)]);
       const label = item.name || `${def.label} ${idx + 1}`;
       const product = (p: Provider) => def.product[p];
+      /**
+       * Bancos e cache com reserva: chave `{engine}.reserved.{prazo}.{sku}` quando o lado escolheu reserva e ela existe
+       * na região; sem reserva publicada para o SKU (ex.: Burstable, Redis Standard), cai no sob demanda e avisa.
+       */
+      const reservedKey = (p: Provider, region: string, engine: string, sku: string) => {
+        const term = String(v[p === from ? 'pricing' : 'tPricing'] ?? 'ondemand');
+        const onDemand = engine === 'redis' ? `redis.${sku}` : `${engine}.instance.${sku}`;
+        if (term !== '1yr' && term !== '3yr') return { key: onDemand, note: '' };
+        const key = `${engine}.reserved.${term}.${sku}`;
+        const name = term === '1yr' ? 'Reserva 1 ano' : 'Reserva 3 anos';
+        if (this.usagePrice(p, region, key)) return { key, note: ` · ${name}` };
+        return { key: onDemand, note: ` · sem reserva para este tamanho (sob demanda)` };
+      };
 
       switch (item.kind) {
         case 'disk': {
@@ -621,16 +634,18 @@ export class CalculatorService {
           // HA (Azure) / Multi-AZ (AWS) mantém uma instância standby igual: instância e armazenamento em dobro
           const ha = (p: Provider) => (['zone', 'multi'].includes(val('ha', p)) ? 2 : 1);
           const haLabel = (p: Provider) => (ha(p) > 1 ? ` · ${opt('ha', p)?.name}` : '');
-          const instance = (p: Provider) =>
-            side(
+          const instance = (p: Provider) => {
+            const { key, note } = reservedKey(p, reg(p), item.kind, val('sku', p));
+            return side(
               p,
               reg(p),
-              `${item.kind}.instance.${val('sku', p)}`,
+              key,
               count * hours * ha(p),
-              `${opt('sku', p)?.name ?? val('sku', p)}${haLabel(p)}`,
+              `${opt('sku', p)?.name ?? val('sku', p)}${haLabel(p)}${note}`,
               `${fmt(count)} × ${fmt(hours)} h${ha(p) > 1 ? ' × 2' : ''}`,
               '/h',
             );
+          };
           lines.push({ component: `Instância — ${label}`, source: instance(from), target: instance(to) });
           const storage = (p: Provider) =>
             side(
@@ -1221,12 +1236,13 @@ export class CalculatorService {
           // Azure cobra o cache (primário + réplica); a AWS cobra por nó, então são 2 nós por cache
           const cache = (p: Provider, region: string, sku: string) => {
             const nodes = p === 'aws' ? 2 : 1;
+            const { key, note } = reservedKey(p, region, 'redis', sku);
             return side(
               p,
               region,
-              `redis.${sku}`,
+              key,
               count * nodes * hours,
-              `${product(p)} ${opt('sku', p)?.name ?? sku}`,
+              `${product(p)} ${opt('sku', p)?.name ?? sku}${note}`,
               p === 'aws' ? `${fmt(count)} × 2 nós × ${fmt(hours)} h` : `${fmt(count)} × ${fmt(hours)} h`,
               p === 'aws' ? '/h por nó' : '/h por cache',
             );
