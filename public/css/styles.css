@@ -199,6 +199,12 @@ td.down { color: var(--down); }
 .templates { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line); }
 .templates label { flex: 1 1 280px; }
 .templates .hint { flex-basis: 100%; margin: 0; color: var(--muted); font-size: 12px; }
+.cost-import { margin-top: 14px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--soft, #f7f9fc); font-size: 13px; }
+.cost-import h3 { margin: 0 0 6px; font-size: 15px; }
+.cost-import ul { margin: 6px 0; padding-left: 18px; }
+.cost-import .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 8px 0; }
+.cost-import .muted { color: var(--muted); }
+.cost-import .btn-row { margin-top: 8px; }
 .variation { margin: 10px 0 0; font-size: 13px; color: var(--muted); }
 .variation b.up { color: var(--up); }
 .variation b.down { color: var(--down); }

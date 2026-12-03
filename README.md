@@ -57,6 +57,10 @@ Abra http://localhost:3000. Durante o desenvolvimento use `npm run start:dev` (c
 - **Modelos de arquitetura**: conjuntos prontos (app web com banco e cache, microsserviços em Kubernetes, serverless
   orientado a eventos, plataforma de dados, lift-and-shift Windows com SQL Server) adicionados ao relatório num clique,
   na direção e região escolhidas; cada recurso continua editável. Definidos em `src/catalog/templates.data.ts`.
+- **Importar o ambiente atual**: envie a exportação de custos detalhados da Azure (Cost Management, EA/MCA) ou o
+  Cost and Usage Report da AWS (CUR legado ou CUR 2.0), em CSV ou CSV.gz. A calculadora monta os recursos
+  equivalentes e mostra uma prévia (custo mensal da exportação, quanto foi reconhecido e o que ficou de fora) antes
+  de adicionar ao relatório. Detalhes em [Importação do ambiente atual](#importação-do-ambiente-atual).
 - **Histórico de preços**: cada coleta grava em `data/price-history.json` só os preços que mudaram. A seção
   "Histórico de preços" lista as mudanças (filtro por provedor, região e período) e o relatório mostra quanto os
   totais variaram só por preço desde a coleta de referência (7, 30, 90 dias ou 1 ano).
@@ -176,6 +180,37 @@ não é aplicada.
 | `PRICES_REFRESH_ON_BOOT` | `true` | `false` desativa a atualização ao iniciar |
 | `ADMIN_TOKEN` | — | Se definido, `POST /api/prices/refresh` exige o header `x-admin-token` |
 
+## Importação do ambiente atual
+
+Como exportar:
+
+- **Azure**: Cost Management → Exportações → "Custos detalhados" (custo real ou amortizado) em CSV; ou
+  Cost analysis → Download → "Usage details". Colunas usadas: `MeterCategory`, `MeterSubCategory`, `MeterName`,
+  `Quantity`, `UnitOfMeasure`, `CostInBillingCurrency`, `ResourceLocation`, `ResourceId`, `AdditionalInfo`, `Date`,
+  `ChargeType` (nomes EA ou MCA, sem diferença de maiúsculas).
+- **AWS**: Billing → Data Exports (CUR 2.0) ou Cost and Usage Reports (legado), formato CSV (Parquet não é lido).
+  Colunas usadas: `line_item_product_code`/`lineItem/ProductCode`, tipo de uso, quantidade, custo não mesclado,
+  tipo da linha, recurso, datas, `product_instance_type`, `product_region_code` e as tags `eks:cluster-name` e
+  `eks:nodegroup-name` (para separar os nós do EKS).
+
+O que vira recurso (por região, quantidades convertidas para um mês de 730 h):
+
+| Uso na exportação | Recurso na calculadora |
+|---|---|
+| Horas de VM (Azure Virtual Machines / EC2 BoxUsage), com SO | VMs, agrupadas por instância e SO; VMs que rodaram parte do período ficam com menos horas |
+| VM scale sets `aks-*` (Azure) / EC2 com tag do EKS | Kubernetes: node pools com a média de nós; camada do AKS (Uptime SLA / LTS) ou EKS (extended support) |
+| Managed Disks P/E/S (Azure) / EBS `VolumeUsage` | Discos, por tipo e tamanho (o disco das VMs e node pools fica em 0 GB para não contar duas vezes) |
+| Blob Hot/Cool/Cold/Archive, Files / S3 `TimedStorage`, requisições Tier1/Tier2, EFS | Armazenamento de objetos (GB, gravações e leituras) e de arquivos |
+| `Data Transfer Out` / `DataTransfer-Out-Bytes` | Saída de dados para a internet |
+
+- Instâncias fora do catálogo são aproximadas pela instância do catálogo da mesma categoria e arquitetura com
+  vCPU e memória suficientes (ex.: `Standard_E8as_v5` → `Standard_E8s_v5`, `m5.xlarge` → `m6i.xlarge`).
+- Regiões fora do catálogo são estimadas na região do catálogo com mais custo na exportação.
+- O resto (bancos de dados, load balancers, compras de reserva, impostos, créditos…) aparece como **custo não
+  mapeado** por categoria, para ser adicionado à mão se fizer sentido.
+- Os recursos usam preços de lista sob demanda: descontos, reservas e Savings Plans da fatura não entram.
+- A prévia não grava nada; "Adicionar ao relatório" usa `POST /api/reports/import`. Limite de 300 MB por arquivo.
+
 ## API
 
 | Método | Rota | Descrição |
@@ -197,6 +232,7 @@ não é aplicada.
 | POST | `/api/reports/resources/:id/duplicate` | Duplica |
 | DELETE | `/api/reports/resources` | Limpa o relatório |
 | POST | `/api/reports/import` | Importa JSON exportado |
+| POST | `/api/reports/cost-import` | Prévia do ambiente atual a partir da exportação de custos (corpo `text/csv` ou `application/gzip`) |
 | GET | `/api/reports/summary` | Totais do relatório |
 | GET | `/api/reports/variation?days=30` | Variação dos totais só por preço desde a coleta de referência |
 | GET | `/api/reports/export.csv?currency=BRL&rate=5.5` | CSV |
@@ -222,6 +258,7 @@ src/
   catalog/                   especificações e equivalências (sem preços)
   pricing/                   clients Azure/AWS, PriceStore, histórico, PricingService, cron diário, /api/prices
   calculator/                CalculatorService (cálculo, sugestões), schemas Zod, /api/calculator
+  importer/                  leitura da exportação de custos (Azure Cost Management / AWS CUR)
   reports/                   repositório em arquivo, exportação CSV/JSON/HTML, /api/reports
   cli/update-prices.ts       coleta sem servidor (Agendador de Tarefas / CI)
 public/                      frontend (HTML/CSS/JS) que consome a API

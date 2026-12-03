@@ -744,6 +744,85 @@
       toast('Não foi possível importar: ' + err.message, true);
     }
   });
+  // Importação do ambiente atual: exportação de custos da Azure (Cost Management) ou da AWS (CUR)
+  const FORMAT_NAME = { 'azure-cost-details': 'Azure Cost Management (custos detalhados)', 'aws-cur': 'AWS Cost and Usage Report' };
+  const exportMoney = (v, code) => {
+    try {
+      return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: code || 'USD' }).format(v);
+    } catch {
+      return `${v.toLocaleString('pt-BR', { maximumFractionDigits: 2 })} ${code}`;
+    }
+  };
+  function renderCostImport() {
+    const el = $('costImport');
+    const p = state.costImport;
+    if (!p) {
+      el.classList.add('hidden');
+      el.innerHTML = '';
+      return;
+    }
+    el.classList.remove('hidden');
+    const pct = p.monthly.total ? Math.round((p.monthly.mapped / p.monthly.total) * 100) : 0;
+    const utcDay = (t) => new Date(t).toLocaleDateString('pt-BR', { timeZone: 'UTC' });
+    const period = p.period.start ? `${utcDay(p.period.start)} a ${utcDay(Date.parse(p.period.end) - 1)} (${p.period.days.toLocaleString('pt-BR')} dias)` : 'período não informado';
+    const resources = p.resources.length
+      ? `<ul>${p.resources.map((r) => `<li><b>${esc(r.name)}</b> <span class="muted">· ${esc(sizeLabel(r))} · ${esc(dirLabel(r))}</span></li>`).join('')}</ul>`
+      : '<p class="muted">Nenhum recurso reconhecido nesta exportação.</p>';
+    const unmapped = p.unmapped.length
+      ? `<ul>${p.unmapped.slice(0, 12).map((u) => `<li>${esc(u.name)}: ${esc(exportMoney(u.monthly, p.currency))}/mês</li>`).join('')}${p.unmapped.length > 12 ? `<li class="muted">+ ${p.unmapped.length - 12} categoria(s)</li>` : ''}</ul>`
+      : '<p class="muted">Tudo foi reconhecido.</p>';
+    el.innerHTML = `
+      <h3>Ambiente atual — ${esc(FORMAT_NAME[p.format] || p.format)}</h3>
+      <p>${esc(p.rows.toLocaleString('pt-BR'))} linha(s) · ${esc(period)} · custo mensal na exportação: <b>${esc(exportMoney(p.monthly.total, p.currency))}</b>,
+        dos quais <b>${esc(exportMoney(p.monthly.mapped, p.currency))}</b> (${pct}%) viraram recursos da calculadora.</p>
+      <div class="cols">
+        <div><b>Recursos que serão adicionados (${p.resources.length})</b>${resources}</div>
+        <div><b>Custos não mapeados</b> <span class="muted">(fora da estimativa; adicione manualmente se quiser)</span>${unmapped}</div>
+      </div>
+      ${p.notes.length ? `<p class="muted">${p.notes.map(esc).join(' ')}</p>` : ''}
+      <p class="muted">Os recursos usam preços de lista sob demanda da calculadora; descontos, reservas e Savings Plans da fatura não são considerados. Confira quantidades e instâncias antes de decidir.</p>
+      <div class="btn-row">
+        <button type="button" class="btn primary" id="costImportAdd"${p.resources.length ? '' : ' disabled'}>Adicionar ${p.resources.length} recurso(s) ao relatório</button>
+        <button type="button" class="btn ghost" id="costImportCancel">Descartar</button>
+      </div>`;
+    $('costImportCancel').addEventListener('click', () => {
+      state.costImport = null;
+      renderCostImport();
+    });
+    $('costImportAdd').addEventListener('click', async () => {
+      try {
+        const r = await api('/api/reports/import', { method: 'POST', body: { resources: p.resources } });
+        state.costImport = null;
+        renderCostImport();
+        await loadSummary();
+        toast(`${r.imported} recurso(s) do ambiente atual adicionados ao relatório.`);
+      } catch (err) {
+        toast('Não foi possível adicionar: ' + err.message, true);
+      }
+    });
+  }
+  $('importCosts').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    toast(`Lendo ${file.name}…`);
+    try {
+      const gz = /\.gz$/i.test(file.name);
+      const res = await fetch('/api/reports/cost-import', {
+        method: 'POST',
+        headers: { 'Content-Type': gz ? 'application/gzip' : 'text/csv' },
+        body: file,
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) throw new Error((data && data.message) || `HTTP ${res.status}`);
+      state.costImport = data;
+      renderCostImport();
+      $('costImport').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    } catch (err) {
+      toast('Não foi possível ler a exportação: ' + err.message, true);
+    }
+  });
+
   // Modelos de arquitetura: montados na direção e na região de origem do formulário
   function describeTemplate() {
     if (!state.templates.length) return;
