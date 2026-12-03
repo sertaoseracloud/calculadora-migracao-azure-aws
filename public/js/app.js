@@ -35,6 +35,9 @@
     result: null,
     report: [],
     summary: null,
+    variation: null,
+    history: null,
+    costImport: null,
     editingId: null,
     currency: { code: 'USD', rate: 5.5 },
   };

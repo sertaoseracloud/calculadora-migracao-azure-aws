@@ -433,7 +433,7 @@ export const CATALOG: Catalog = {
   meta: {
     hoursPerMonth: 730,
     note:
-      'Preços de lista obtidos das APIs oficiais da Azure e da AWS: sob demanda, reserva de 1/3 anos para VMs, nós e bancos (Azure Reservations; AWS Reserved Instances Standard sem pagamento antecipado, ou parcial amortizado quando a AWS não oferece esse prazo sem entrada, como no RDS de 3 anos) ou savings plan de 1/3 anos para VMs e nós (Azure savings plan for compute ⇄ AWS Compute Savings Plans sem pagamento antecipado). No Windows, a reserva e o savings plan da Azure cobrem só o compute: a licença é somada pelo preço sob demanda. A saída de dados só entra quando informada no serviço Rede (a franquia de 100 GB/mês da AWS é por conta e não consta da API de preços). Bancos: backup cobrado só além da franquia gratuita (do tamanho do armazenamento provisionado, nos dois provedores); HA/Multi-AZ dobra instância e armazenamento (no SQL Server usa os preços publicados de cada modo). NoSQL: itens de até 1 KB, leitura eventual no DynamoDB. MongoDB: um shard por cluster; na Azure o armazenamento é provisionado por nó (dobra com HA) e na AWS é do cluster, compartilhado pelas réplicas. Containers e serverless: réplicas ativas o tempo todo, sem requisições do Container Apps nem armazenamento temporário. Integração: eventos de até 64 KB (EventBridge) e 25 KB (Kinesis). Mensageria gerenciada e Kafka: sem equivalência oficial de capacidade (o par padrão é uma aproximação); MSK com 3 brokers por cluster e 3 réplicas dos dados retidos; SNS sem as franquias gratuitas. Logs: retenção de 31 dias incluída no Log Analytics. Link dedicado: ExpressRoute Standard (sem Premium, Local nem Direct) com o peering na geografia da região; Direct Connect com 2 conexões por circuito e preço mais comum entre os locais da região; sem custos do parceiro de conectividade nem cross-connect. Backup de VMs: instância protegida da Azure por faixa de tamanho (até 50 GB = meia instância; depois, uma a cada 500 GB); na AWS só o armazenamento dos snapshots do EBS, sem cópia entre regiões. CDN: preço pela geografia de entrega (zona do Front Door / região de preço do CloudFront), sem a franquia gratuita do CloudFront nem regras extras do Front Door. Data warehouse: par Synapse ⇄ Redshift escolhido pela memória total (não há equivalência oficial). Data warehouse serverless: Synapse cobra por TB lido e o Redshift Serverless por RPU-hora da capacidade base enquanto há consultas (mínimo de 60 s por consulta); os dois modelos não se convertem, então informe os dois volumes. Franquias gratuitas mensais por conta/assinatura não são aplicadas. Não incluem dados processados de load balancer, recuperação de dados de camadas frias, snapshots, impostos nem descontos negociados.',
+      'Preços de lista em USD, das APIs oficiais da Azure e da AWS. Reservas e savings plans sem pagamento antecipado (parcial amortizado quando a AWS não vende o prazo sem entrada). No Windows, a reserva da Azure cobre só o compute e a licença entra pelo preço sob demanda. Franquias gratuitas por conta ou assinatura, impostos, dados processados de load balancer e recuperação de camadas frias não entram. Onde não há equivalência oficial de capacidade (mensageria, Kafka, data warehouse), o par sugerido é uma aproximação. As premissas de cada serviço estão no README.',
   },
 
   pricingModels: [
@@ -680,7 +680,7 @@ export const CATALOG: Catalog = {
     database: {
       id: 'database',
       kind: 'usage',
-      label: 'Bancos de dados (PostgreSQL, MySQL, SQL Server, NoSQL, MongoDB e Redis)',
+      label: 'Bancos de dados',
       azure: { name: 'Azure Database' },
       aws: { name: 'RDS / DynamoDB / DocumentDB / ElastiCache' },
       items: [
@@ -833,7 +833,7 @@ export const CATALOG: Catalog = {
     containers: {
       id: 'containers',
       kind: 'usage',
-      label: 'Containers e serverless (Container Apps, Functions, App Service ⇄ Fargate, Lambda, App Runner)',
+      label: 'Containers e serverless',
       azure: { name: 'Azure App Platform' },
       aws: { name: 'AWS Containers / Serverless' },
       items: [
@@ -906,7 +906,7 @@ export const CATALOG: Catalog = {
     integration: {
       id: 'integration',
       kind: 'usage',
-      label: 'Integração e mensageria (Service Bus, Event Grid, Event Hubs, API Management ⇄ SQS, EventBridge, SNS, Kinesis, Amazon MQ, MSK, API Gateway)',
+      label: 'Integração e mensageria',
       azure: { name: 'Azure Integration' },
       aws: { name: 'AWS Application Integration' },
       items: [
@@ -1047,7 +1047,7 @@ export const CATALOG: Catalog = {
     operations: {
       id: 'operations',
       kind: 'usage',
-      label: 'Rede, segurança e operação (NAT, VPN, link dedicado, backup, firewall, DNS, segredos e logs)',
+      label: 'Rede, segurança e operação',
       azure: { name: 'Azure Networking / Security / Monitor' },
       aws: { name: 'AWS Networking / Security / CloudWatch' },
       items: [
@@ -1214,7 +1214,7 @@ export const CATALOG: Catalog = {
     analytics: {
       id: 'analytics',
       kind: 'usage',
-      label: 'Dados e analytics (Synapse, Data Factory ⇄ Redshift, Redshift Serverless, Glue)',
+      label: 'Dados e analytics',
       azure: { name: 'Azure Synapse / Data Factory' },
       aws: { name: 'Amazon Redshift / AWS Glue' },
       items: [
