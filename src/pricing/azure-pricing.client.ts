@@ -301,6 +301,7 @@ export class AzurePricingClient {
     const sb = await q('Service Bus');
     set('queues.base', toTiers(rows(sb, 'Standard', 'Standard Base Unit').filter((i) => i.unitOfMeasure === '1/Hour')));
     set('queues.ops', perMillion(rows(sb, 'Standard', 'Standard Messaging Operations'), 1e6));
+    set('broker.unit', toTiers(rows(sb, 'Premium', 'Premium Messaging Unit').filter((i) => i.unitOfMeasure === '1 Hour' || i.unitOfMeasure === '1/Hour')));
 
     const eg = await q('Event Grid');
     set('events.ops', perMillion(rows(eg, 'Standard', 'Standard Operations'), 1e5, true));
@@ -308,6 +309,8 @@ export class AzurePricingClient {
     const eh = await q('Event Hubs');
     set('streaming.unit', toTiers(rows(eh, 'Standard', 'Standard Throughput Unit')));
     set('streaming.ingress', perMillion(rows(eh, 'Standard', 'Standard Ingress Events'), 1e6));
+    set('kafka.unit', toTiers(rows(eh, 'Premium', 'Premium Processing Unit').filter((i) => i.unitOfMeasure === '1 Hour' || i.unitOfMeasure === '1/Hour')));
+    set('kafka.storage', toTiers(rows(eh, 'Premium', 'Premium Extended Retention')));
 
     const apim = await q('API Management');
     set('api.consumption', perMillion(rows(apim, 'Consumption', 'Consumption Calls'), 1e4, true));

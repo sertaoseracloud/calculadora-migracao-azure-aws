@@ -651,4 +651,62 @@ describe('CalculatorService', () => {
       expect(line('Armazenamento').target.monthly).toBeCloseTo(12.5, 2);
     });
   });
+  describe('Mensageria (SNS, Amazon MQ e MSK)', () => {
+    const item = (kind: string, values: Record<string, number | string> = {}, from: 'azure' | 'aws' = 'azure') => {
+      const r = calc.defaultResource(from, 'integration') as UsageResource;
+      const def = calc.defaultUsageItem('integration', kind, from);
+      return calc.calculate({ ...r, items: [{ ...def, values: { ...def.values, ...values } }] });
+    };
+    const line = (res: ReturnType<typeof item>, c: string) => res.lines.find((l) => l.component.startsWith(c))!;
+
+    it('notificações: Event Grid cobra publicação e entrega; SNS não cobra entregas para filas', () => {
+      const res = item('notifications');
+      // 10 M publicações e 3 assinantes = 30 M entregas; Event Grid 0,6/M ⇄ SNS 0,5/M
+      expect(line(res, 'Publicações').source.monthly).toBeCloseTo(6, 2);
+      expect(line(res, 'Publicações').target.monthly).toBeCloseTo(5, 2);
+      expect(line(res, 'Entregas').source.monthly).toBeCloseTo(18, 2);
+      expect(line(res, 'Entregas').target.monthly).toBe(0);
+      expect(res.missing).toEqual([]);
+      const http = item('notifications', { target: 'http' });
+      expect(line(http, 'Entregas').target.monthly).toBeCloseTo(18, 2);
+      expect(line(http, 'Entregas').target.desc).toContain('Webhooks HTTP/S');
+    });
+
+    it('broker: unidades de mensageria ⇄ cluster RabbitMQ de 3 nós com armazenamento por nó', () => {
+      const res = item('broker');
+      expect(line(res, 'Capacidade').source.monthly).toBeCloseTo(730 * 0.9275, 2);
+      expect(line(res, 'Capacidade').target.monthly).toBeCloseTo(730 * 0.8201, 2);
+      expect(line(res, 'Armazenamento').source.monthly).toBe(0);
+      expect(line(res, 'Armazenamento').target.monthly).toBeCloseTo(3 * 100 * 0.1, 2);
+      expect(res.missing).toEqual([]);
+      const big = item('broker', { size: 'mu4', tSize: 'mq.m7g.2xlarge', count: 2 });
+      expect(line(big, 'Capacidade').source.monthly).toBeCloseTo(2 * 4 * 730 * 0.9275, 2);
+      expect(line(big, 'Capacidade').target.monthly).toBeCloseTo(2 * 730 * 3.2803, 2);
+      const single = item('broker', { tDeploy: 'single' });
+      expect(line(single, 'Capacidade').target.monthly).toBeCloseTo(730 * 0.2734, 2);
+      expect(line(single, 'Armazenamento').target.monthly).toBeCloseTo(10, 2);
+    });
+
+    it('kafka: unidades de processamento ⇄ 3 brokers MSK; retenção além de 1 TB por unidade e 3 réplicas', () => {
+      const res = item('kafka');
+      expect(line(res, 'Capacidade').source.monthly).toBeCloseTo(730 * 1.027, 2);
+      expect(line(res, 'Capacidade').target.monthly).toBeCloseTo(3 * 730 * 0.204, 2);
+      expect(line(res, 'Armazenamento').source.monthly).toBe(0);
+      expect(line(res, 'Armazenamento').target.monthly).toBeCloseTo(3 * 500 * 0.1, 2);
+      expect(res.missing).toEqual([]);
+      const big = item('kafka', { storageGb: 1500 });
+      expect(line(big, 'Armazenamento').source.monthly).toBeCloseTo(476 * 0.1, 2);
+    });
+
+    it('padrões espelhados por direção e troca de direção', () => {
+      expect(calc.defaultUsageItem('integration', 'kafka', 'aws').values).toMatchObject({ size: 'kafka.m7g.large', tSize: 'pu1' });
+      expect(calc.defaultUsageItem('integration', 'broker', 'aws').values).toMatchObject({ size: 'mq.m7g.large', tSize: 'mu1', deploy: 'cluster', tDeploy: 'premium' });
+      const r = calc.defaultResource('azure', 'integration') as UsageResource;
+      const def = calc.defaultUsageItem('integration', 'broker', 'azure');
+      const swapped = calc.swapDirection({ ...r, items: [{ ...def, values: { ...def.values, size: 'mu4', tSize: 'mq.m7g.2xlarge' } }] }) as UsageResource;
+      expect(swapped.from).toBe('aws');
+      expect(swapped.items[0].values).toMatchObject({ size: 'mq.m7g.2xlarge', tSize: 'mu4', deploy: 'cluster', tDeploy: 'premium' });
+      expect(calc.calculate(swapped).missing).toEqual([]);
+    });
+  });
 });

@@ -206,6 +206,43 @@ export const VPN_INCLUDED_S2S = 10;
  * 2: Ásia-Pacífico e Japão; 3: América do Sul; 4: Austrália e Nova Zelândia; 5: Índia);
  * CloudFront cobra por região de preço (US, EU, SA, JP, AP, AU, IN, ME).
  */
+// Mensageria gerenciada: Service Bus Premium (unidades de mensageria) ⇄ Amazon MQ for RabbitMQ (instância do broker).
+// Kafka: Event Hubs Premium (unidades de processamento) ⇄ MSK provisionado (3 brokers, um por zona).
+// Não há equivalência oficial de capacidade; o par padrão dobra a instância a cada dobra de unidades.
+export const BROKER_UNITS: DbSkuDef[] = [
+  { id: 'mu1', name: '1 unidade de mensageria', vcpu: 1, mem: 0, map: 'mq.m7g.large' },
+  { id: 'mu2', name: '2 unidades de mensageria', vcpu: 2, mem: 0, map: 'mq.m7g.xlarge' },
+  { id: 'mu4', name: '4 unidades de mensageria', vcpu: 4, mem: 0, map: 'mq.m7g.2xlarge' },
+  { id: 'mu8', name: '8 unidades de mensageria', vcpu: 8, mem: 0, map: 'mq.m7g.4xlarge' },
+  { id: 'mu16', name: '16 unidades de mensageria', vcpu: 16, mem: 0, map: 'mq.m7g.8xlarge' },
+];
+export const MQ_BROKERS: (DbSkuDef & { usage: string })[] = [
+  { id: 'mq.m7g.medium', name: 'mq.m7g.medium (1 vCPU, 4 GB)', vcpu: 1, mem: 4, map: 'mu1', usage: 'mq.m7g.medium' },
+  { id: 'mq.m7g.large', name: 'mq.m7g.large (2 vCPU, 8 GB)', vcpu: 2, mem: 8, map: 'mu1', usage: 'mq.m7g.large' },
+  { id: 'mq.m7g.xlarge', name: 'mq.m7g.xlarge (4 vCPU, 16 GB)', vcpu: 4, mem: 16, map: 'mu2', usage: 'mq.m7g.xlarge' },
+  { id: 'mq.m7g.2xlarge', name: 'mq.m7g.2xlarge (8 vCPU, 32 GB)', vcpu: 8, mem: 32, map: 'mu4', usage: 'mq.m7g.2xl' },
+  { id: 'mq.m7g.4xlarge', name: 'mq.m7g.4xlarge (16 vCPU, 64 GB)', vcpu: 16, mem: 64, map: 'mu8', usage: 'mq.m7g.4xl' },
+  { id: 'mq.m7g.8xlarge', name: 'mq.m7g.8xlarge (32 vCPU, 128 GB)', vcpu: 32, mem: 128, map: 'mu16', usage: 'mq.m7g.8xl' },
+];
+export const KAFKA_PUS: DbSkuDef[] = [
+  { id: 'pu1', name: '1 unidade de processamento', vcpu: 1, mem: 0, map: 'kafka.m7g.large' },
+  { id: 'pu2', name: '2 unidades de processamento', vcpu: 2, mem: 0, map: 'kafka.m7g.xlarge' },
+  { id: 'pu4', name: '4 unidades de processamento', vcpu: 4, mem: 0, map: 'kafka.m7g.2xlarge' },
+  { id: 'pu8', name: '8 unidades de processamento', vcpu: 8, mem: 0, map: 'kafka.m7g.4xlarge' },
+  { id: 'pu16', name: '16 unidades de processamento', vcpu: 16, mem: 0, map: 'kafka.m7g.8xlarge' },
+];
+export const MSK_BROKERS: DbSkuDef[] = [
+  { id: 'kafka.m7g.large', name: '3 × kafka.m7g.large (2 vCPU, 8 GB)', vcpu: 2, mem: 8, map: 'pu1' },
+  { id: 'kafka.m7g.xlarge', name: '3 × kafka.m7g.xlarge (4 vCPU, 16 GB)', vcpu: 4, mem: 16, map: 'pu2' },
+  { id: 'kafka.m7g.2xlarge', name: '3 × kafka.m7g.2xlarge (8 vCPU, 32 GB)', vcpu: 8, mem: 32, map: 'pu4' },
+  { id: 'kafka.m7g.4xlarge', name: '3 × kafka.m7g.4xlarge (16 vCPU, 64 GB)', vcpu: 16, mem: 64, map: 'pu8' },
+  { id: 'kafka.m7g.8xlarge', name: '3 × kafka.m7g.8xlarge (32 vCPU, 128 GB)', vcpu: 32, mem: 128, map: 'pu16' },
+];
+/** Brokers por cluster MSK (um por zona de disponibilidade) e fator de replicação dos dados retidos. */
+export const MSK_BROKERS_PER_CLUSTER = 3;
+/** Armazenamento incluído por unidade de processamento do Event Hubs Premium (GB). */
+export const KAFKA_INCLUDED_GB_PER_PU = 1024;
+
 // Link dedicado: ExpressRoute (circuito Standard por velocidade, preço pela zona do local de peering) ⇄ Direct Connect
 // (porta hospedada ou dedicada por hora + saída de dados por GB). Supõe o peering na mesma geografia da região.
 export const LINK_SPEEDS: { id: string; name: string; azure: string; aws: string; mbps: number }[] = [
@@ -369,7 +406,7 @@ export const CATALOG: Catalog = {
   meta: {
     hoursPerMonth: 730,
     note:
-      'Preços de lista obtidos das APIs oficiais da Azure e da AWS: sob demanda, ou reserva de 1/3 anos para VMs e nós (Azure Reservations; AWS Reserved Instances Standard, sem pagamento antecipado). A saída de dados só entra quando informada no serviço Rede (a franquia de 100 GB/mês da AWS é por conta e não consta da API de preços). Bancos: backup cobrado só além da franquia gratuita (do tamanho do armazenamento provisionado, nos dois provedores); HA/Multi-AZ dobra instância e armazenamento (no SQL Server usa os preços publicados de cada modo). NoSQL: itens de até 1 KB, leitura eventual no DynamoDB. MongoDB: um shard por cluster; na Azure o armazenamento é provisionado por nó (dobra com HA) e na AWS é do cluster, compartilhado pelas réplicas. Containers e serverless: réplicas ativas o tempo todo, sem requisições do Container Apps nem armazenamento temporário. Integração: eventos de até 64 KB (EventBridge) e 25 KB (Kinesis). Logs: retenção de 31 dias incluída no Log Analytics. Link dedicado: ExpressRoute Standard (sem Premium, Local nem Direct) com o peering na geografia da região; Direct Connect com 2 conexões por circuito e preço mais comum entre os locais da região; sem custos do parceiro de conectividade nem cross-connect. Backup de VMs: instância protegida da Azure por faixa de tamanho (até 50 GB = meia instância; depois, uma a cada 500 GB); na AWS só o armazenamento dos snapshots do EBS, sem cópia entre regiões. CDN: preço pela geografia de entrega (zona do Front Door / região de preço do CloudFront), sem a franquia gratuita do CloudFront nem regras extras do Front Door. Data warehouse: par Synapse ⇄ Redshift escolhido pela memória total (não há equivalência oficial). Franquias gratuitas mensais por conta/assinatura não são aplicadas. Não incluem dados processados de load balancer, recuperação de dados de camadas frias, snapshots, impostos nem descontos negociados.',
+      'Preços de lista obtidos das APIs oficiais da Azure e da AWS: sob demanda, ou reserva de 1/3 anos para VMs e nós (Azure Reservations; AWS Reserved Instances Standard, sem pagamento antecipado). A saída de dados só entra quando informada no serviço Rede (a franquia de 100 GB/mês da AWS é por conta e não consta da API de preços). Bancos: backup cobrado só além da franquia gratuita (do tamanho do armazenamento provisionado, nos dois provedores); HA/Multi-AZ dobra instância e armazenamento (no SQL Server usa os preços publicados de cada modo). NoSQL: itens de até 1 KB, leitura eventual no DynamoDB. MongoDB: um shard por cluster; na Azure o armazenamento é provisionado por nó (dobra com HA) e na AWS é do cluster, compartilhado pelas réplicas. Containers e serverless: réplicas ativas o tempo todo, sem requisições do Container Apps nem armazenamento temporário. Integração: eventos de até 64 KB (EventBridge) e 25 KB (Kinesis). Mensageria gerenciada e Kafka: sem equivalência oficial de capacidade (o par padrão é uma aproximação); MSK com 3 brokers por cluster e 3 réplicas dos dados retidos; SNS sem as franquias gratuitas. Logs: retenção de 31 dias incluída no Log Analytics. Link dedicado: ExpressRoute Standard (sem Premium, Local nem Direct) com o peering na geografia da região; Direct Connect com 2 conexões por circuito e preço mais comum entre os locais da região; sem custos do parceiro de conectividade nem cross-connect. Backup de VMs: instância protegida da Azure por faixa de tamanho (até 50 GB = meia instância; depois, uma a cada 500 GB); na AWS só o armazenamento dos snapshots do EBS, sem cópia entre regiões. CDN: preço pela geografia de entrega (zona do Front Door / região de preço do CloudFront), sem a franquia gratuita do CloudFront nem regras extras do Front Door. Data warehouse: par Synapse ⇄ Redshift escolhido pela memória total (não há equivalência oficial). Franquias gratuitas mensais por conta/assinatura não são aplicadas. Não incluem dados processados de load balancer, recuperação de dados de camadas frias, snapshots, impostos nem descontos negociados.',
   },
 
   pricingModels: [
@@ -839,7 +876,7 @@ export const CATALOG: Catalog = {
     integration: {
       id: 'integration',
       kind: 'usage',
-      label: 'Integração e mensageria (Service Bus, Event Grid, Event Hubs, API Management ⇄ SQS, EventBridge, Kinesis, API Gateway)',
+      label: 'Integração e mensageria (Service Bus, Event Grid, Event Hubs, API Management ⇄ SQS, EventBridge, SNS, Kinesis, Amazon MQ, MSK, API Gateway)',
       azure: { name: 'Azure Integration' },
       aws: { name: 'AWS Application Integration' },
       items: [
@@ -866,6 +903,85 @@ export const CATALOG: Catalog = {
             // 1 throughput unit e 1 shard aceitam a mesma entrada (1 MB/s ou 1.000 eventos/s)
             { key: 'units', label: 'Throughput units / shards', type: 'number', sides: 'both', default: 2, max: 10000 },
             { key: 'eventsM', label: 'Eventos ingeridos', unit: 'milhões/mês', type: 'number', sides: 'shared', default: 500 },
+          ],
+        },
+        {
+          id: 'notifications',
+          label: 'Notificações (fan-out)',
+          product: { azure: 'Event Grid (tópicos)', aws: 'Amazon SNS Standard' },
+          fields: [
+            { key: 'publishesM', label: 'Mensagens publicadas', unit: 'milhões/mês', type: 'number', sides: 'shared', default: 10 },
+            { key: 'subscribers', label: 'Assinantes por mensagem', type: 'number', sides: 'shared', default: 3, max: 1000 },
+            {
+              key: 'target',
+              label: 'Destino das entregas',
+              type: 'option',
+              sides: 'shared',
+              default: { azure: 'queue', aws: 'queue' },
+              options: {
+                azure: [
+                  { id: 'queue', name: 'Filas e funções (Service Bus, Functions)' },
+                  { id: 'http', name: 'Webhooks HTTP/S' },
+                ],
+                aws: [
+                  { id: 'queue', name: 'Filas e funções (SQS, Lambda)' },
+                  { id: 'http', name: 'Webhooks HTTP/S' },
+                ],
+              },
+            },
+          ],
+        },
+        {
+          id: 'broker',
+          label: 'Broker de mensagens gerenciado',
+          product: { azure: 'Service Bus Premium', aws: 'Amazon MQ for RabbitMQ' },
+          fields: [
+            {
+              key: 'size',
+              label: 'Capacidade',
+              type: 'option',
+              sides: 'both',
+              default: { azure: 'mu1', aws: 'mq.m7g.large' },
+              options: { azure: skuOptions(BROKER_UNITS), aws: skuOptions(MQ_BROKERS) },
+              map: skuMap(BROKER_UNITS, MQ_BROKERS),
+            },
+            {
+              key: 'deploy',
+              label: 'Implantação',
+              type: 'option',
+              sides: 'both',
+              default: { azure: 'premium', aws: 'cluster' },
+              options: {
+                azure: [{ id: 'premium', name: 'Premium (zonas de disponibilidade incluídas)' }],
+                aws: [
+                  { id: 'single', name: 'Instância única' },
+                  { id: 'cluster', name: 'Cluster de 3 nós (multi-AZ)' },
+                ],
+              },
+              map: { premium: 'cluster', single: 'premium', cluster: 'premium' },
+            },
+            { key: 'count', label: 'Namespaces / brokers', type: 'number', sides: 'shared', default: 1, max: 100 },
+            // Service Bus Premium já inclui o armazenamento; no Amazon MQ o volume é cobrado por nó
+            { key: 'storageGb', label: 'Armazenamento por broker (AWS)', unit: 'GB', type: 'number', sides: 'shared', default: 100 },
+          ],
+        },
+        {
+          id: 'kafka',
+          label: 'Kafka gerenciado',
+          product: { azure: 'Event Hubs Premium (Kafka)', aws: 'Amazon MSK provisionado' },
+          fields: [
+            {
+              key: 'size',
+              label: 'Capacidade',
+              type: 'option',
+              sides: 'both',
+              default: { azure: 'pu1', aws: 'kafka.m7g.large' },
+              options: { azure: skuOptions(KAFKA_PUS), aws: skuOptions(MSK_BROKERS) },
+              map: skuMap(KAFKA_PUS, MSK_BROKERS),
+            },
+            { key: 'count', label: 'Namespaces / clusters', type: 'number', sides: 'shared', default: 1, max: 100 },
+            // dados retidos sem réplicas: a AWS guarda 3 cópias (uma por broker); a Azure inclui 1 TB por unidade
+            { key: 'storageGb', label: 'Dados retidos por cluster', unit: 'GB', type: 'number', sides: 'shared', default: 500 },
           ],
         },
         {

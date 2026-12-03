@@ -6,7 +6,7 @@ Serviços: **Kubernetes (AKS ⇄ EKS)**, **máquinas virtuais (Azure VM ⇄ EC2)
 **bancos de dados (PostgreSQL/MySQL Flexible Server ⇄ RDS, Azure SQL Database ⇄ RDS for SQL Server,
 Cosmos DB ⇄ DynamoDB, Azure DocumentDB ⇄ Amazon DocumentDB, Azure Cache for Redis ⇄ ElastiCache)** e **containers e serverless (Container Apps ⇄ Fargate,
 Container Registry ⇄ ECR, Functions ⇄ Lambda, App Service ⇄ App Runner)** e **integração e mensageria (Service Bus ⇄
-SQS, Event Grid ⇄ EventBridge, Event Hubs ⇄ Kinesis, API Management ⇄ API Gateway)** e **rede, segurança e operação (NAT, VPN, ExpressRoute ⇄ Direct Connect, Azure Backup ⇄ AWS Backup, firewall, DNS,
+SQS, Event Grid ⇄ EventBridge/SNS, Event Hubs ⇄ Kinesis/MSK, Service Bus Premium ⇄ Amazon MQ, API Management ⇄ API Gateway)** e **rede, segurança e operação (NAT, VPN, ExpressRoute ⇄ Direct Connect, Azure Backup ⇄ AWS Backup, firewall, DNS,
 segredos e logs)** e **dados e analytics (Synapse ⇄ Redshift, Data Factory ⇄ Glue)**. Backend em **NestJS 12**; o frontend é estático e servido pelo próprio Nest.
 
 ## Como rodar
@@ -45,7 +45,7 @@ Abra http://localhost:3000. Durante o desenvolvimento use `npm run start:dev` (c
 - Containers e serverless: réplicas com vCPU e memória, registro de imagens, funções (execuções, duração e memória)
   e planos de App Service com a configuração equivalente do App Runner.
 - Integração e mensageria: volume mensal de operações, eventos e chamadas, com a capacidade (throughput units /
-  shards, unidades do API Management) quando o serviço cobra por ela.
+  shards, unidades do API Management, unidades Premium ⇄ brokers) quando o serviço cobra por ela.
 - Rede, segurança e operação: NAT gateway, VPN site-to-site, link dedicado, backup de VMs, firewall gerenciado, DNS público,
   segredos e logs.
 - Dados e analytics: data warehouse (capacidade, horas ligado e GB armazenados) e ETL (execuções, duração e
@@ -154,9 +154,17 @@ O que é coletado:
   - Event Grid (operações de tópicos) ⇄ EventBridge (eventos personalizados de até 64 KB).
   - Event Hubs Standard (throughput unit-hora + eventos ingeridos) ⇄ Kinesis Data Streams provisionado (shard-hora +
     PUT payload units de 25 KB; um evento de até 25 KB = 1 unidade). 1 TU e 1 shard aceitam a mesma entrada.
+  - Notificações (fan-out): Event Grid (cada publicação e cada entrega a um assinante contam como operação) ⇄ SNS
+    Standard (publicações por milhão; entregas HTTP/S por milhão; entregas para SQS e Lambda sem custo).
+  - Broker gerenciado: Service Bus Premium (unidade de mensageria-hora, armazenamento incluído) ⇄ Amazon MQ for
+    RabbitMQ (instância única ou cluster de 3 nós, broker-hora + GB-mês por nó). O Service Bus não fala AMQP 0-9-1
+    como o RabbitMQ; o par padrão (1 unidade ⇄ mq.m7g.large, dobrando a cada dobra de unidades) é uma aproximação.
+  - Kafka gerenciado: Event Hubs Premium (unidade de processamento-hora, 1 TB incluído por unidade e retenção além
+    disso por GB-mês) ⇄ MSK provisionado (3 brokers kafka.m7g por cluster, um por zona, + GB-mês do volume gp2 com 3
+    réplicas dos dados retidos). Sem equivalência oficial: 1 unidade ⇄ kafka.m7g.large, dobrando a cada dobra.
   - API Management Consumption (por chamada) ou Standard v2 (unidade-hora, 50 milhões de chamadas incluídos) ⇄
     API Gateway REST ou HTTP API (por faixa de volume).
-  - As faixas gratuitas da assinatura (Event Grid, APIM Consumption) e da conta (SQS) não são aplicadas; o volume
+  - As faixas gratuitas da assinatura (Event Grid, APIM Consumption) e da conta (SQS, SNS) não são aplicadas; o volume
     incluído na taxa base (Service Bus, APIM Standard v2) é.
 - **Rede, segurança e operação**:
   - NAT Gateway (hora + GB processado) nos dois provedores; o da Azure tem preço global.

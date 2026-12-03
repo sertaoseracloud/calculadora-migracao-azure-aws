@@ -1,4 +1,4 @@
-import { ER_GATEWAYS, LINK_DEDICATED_PORTS, LINK_SPEEDS, APP_SERVICE_PLANS, AWS_DB_SKUS, AWS_DOCDB_SKUS, AZURE_DOCDB_TIERS, CDN_AWS_GEOS, CDN_AZURE_ZONES, REDSHIFT_NODES, SYNAPSE_DWU, AWS_REDIS_SKUS, AWS_SQL_SKUS, AZURE_DB_SKUS, AZURE_REDIS_SKUS } from '../catalog/catalog.data.js';
+import { ER_GATEWAYS, LINK_DEDICATED_PORTS, LINK_SPEEDS, APP_SERVICE_PLANS, AWS_DB_SKUS, AWS_DOCDB_SKUS, AZURE_DOCDB_TIERS, CDN_AWS_GEOS, CDN_AZURE_ZONES, REDSHIFT_NODES, SYNAPSE_DWU, AWS_REDIS_SKUS, AWS_SQL_SKUS, AZURE_DB_SKUS, AZURE_REDIS_SKUS, MQ_BROKERS, MSK_BROKERS } from '../catalog/catalog.data.js';
 import type { DbSkuDef, Provider } from '../catalog/catalog.types.js';
 
 export type ReservationTerm = '1yr' | '3yr';
@@ -104,6 +104,10 @@ const AZURE_EXTRA_KEYS: Record<string, string> = {
   'backup.instance': 'instância protegida-mês',
   'backup.storage.lrs': 'GB-mês',
   'backup.storage.grs': 'GB-mês',
+  // Service Bus Premium (unidade de mensageria) e Event Hubs Premium (unidade de processamento)
+  'broker.unit': 'unidade-hora',
+  'kafka.unit': 'unidade-hora',
+  'kafka.storage': 'GB-mês',
   'firewall.hour': 'hora',
   'firewall.gb': 'GB',
   'dns.zone': 'zona-mês',
@@ -175,6 +179,13 @@ function awsExtraKeys(): Record<string, string> {
     // AWS Backup de EC2: snapshots do EBS (camadas padrão e de arquivamento)
     'backup.snapshot': 'GB-mês',
     'backup.snapshot.archive': 'GB-mês',
+    // Amazon MQ for RabbitMQ (instância única ou cluster de 3 nós), MSK provisionado e SNS Standard
+    ...Object.fromEntries(MQ_BROKERS.flatMap((b) => [[`broker.single.${b.id}`, 'broker-hora'], [`broker.cluster.${b.id}`, 'cluster-hora']])),
+    'broker.storage': 'GB-mês',
+    ...Object.fromEntries(MSK_BROKERS.map((b) => [`kafka.broker.${b.id}`, 'broker-hora'])),
+    'kafka.storage': 'GB-mês',
+    'sns.publish': 'milhão de publicações',
+    'sns.http': 'milhão de entregas HTTP/S',
     'firewall.hour': 'endpoint-hora',
     'firewall.gb': 'GB',
     'dns.zone': 'zona-mês',
