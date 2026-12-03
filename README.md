@@ -52,9 +52,11 @@ Abra http://localhost:3000. Durante o desenvolvimento use `npm run start:dev` (c
   capacidade por execução em cada provedor).
 - Discos, armazenamento e rede: itens de uso (tipo de disco, camada de armazenamento, GB, milhões de operações,
   unidades de capacidade, GB de saída) com a opção equivalente sugerida no destino e cálculo por faixa de volume.
-- **Modelo de preço** por lado para VMs e nós de Kubernetes: sob demanda ou **reserva oficial de 1 ou 3 anos** (Azure
-  Reservations ⇄ AWS Reserved Instances Standard, sem pagamento antecipado), mais um desconto adicional (%) para
-  Savings Plans ou acordos negociados.
+- **Modelo de preço** por lado para VMs e nós de Kubernetes: sob demanda, **reserva oficial de 1 ou 3 anos** (Azure
+  Reservations ⇄ AWS Reserved Instances Standard, sem pagamento antecipado) ou **savings plan de 1 ou 3 anos** (Azure
+  savings plan for compute ⇄ AWS Compute Savings Plans, sem pagamento antecipado), mais um desconto adicional (%) para
+  acordos negociados.
+- **Reserva de bancos** por item (PostgreSQL, MySQL e Redis): sob demanda ou reserva de 1 ou 3 anos em cada lado.
 - Moeda USD ou BRL (câmbio configurável).
 - **Modelos de arquitetura**: conjuntos prontos (app web com banco e cache, microsserviços em Kubernetes, serverless
   orientado a eventos, plataforma de dados, lift-and-shift Windows com SQL Server) adicionados ao relatório num clique,
@@ -109,6 +111,15 @@ O que é coletado:
 - **Reservas de VMs/EC2 (1 e 3 anos)**: Azure Reservations (preço total do período ÷ horas; a reserva cobre só o
   compute, então no Windows soma-se a diferença de licença do sob demanda) ⇄ EC2 Reserved Instances Standard sem
   pagamento antecipado (preço por hora publicado), Linux e Windows.
+- **Savings plans de VMs/EC2 (1 e 3 anos)**: Azure savings plan for compute (preço por hora da API, versão
+  `2023-01-01-preview`; no Windows soma-se a licença, como na reserva) ⇄ AWS Compute Savings Plans sem pagamento
+  antecipado (arquivo regional de ~450 MB lido em streaming), Linux e Windows com licença incluída.
+- **Reservas de bancos (1 e 3 anos)**: Flexible Server da Azure por vCore (só General Purpose e Memory Optimized; o
+  Burstable não tem reserva) e Redis Premium por nó (2 nós por cache; o Standard não tem reserva) ⇄ RDS e ElastiCache
+  Reserved Instances Standard sem pagamento antecipado — ou parcial com a entrada amortizada quando o prazo não é
+  vendido sem entrada (RDS de 3 anos). HA/Multi-AZ dobra a reserva como dobra o sob demanda. Tamanho sem reserva
+  publicada usa o sob demanda e a linha avisa. SQL Server fica de fora (a reserva da Azure cobre só o compute e a
+  licença é cobrada à parte).
 - **Discos**: Azure por faixa (P/E, LRS — menor faixa ≥ tamanho); AWS gp3/gp2 por GB-mês (exclui multi-AZ).
 - **Load balancer**: Azure Standard LB (regras incluídas); AWS NLB (por hora).
 - **Armazenamento**: Blob (LRS) Hot/Cool/Archive ⇄ S3 Standard/Standard-IA/Glacier Deep Archive (GB-mês por faixa,

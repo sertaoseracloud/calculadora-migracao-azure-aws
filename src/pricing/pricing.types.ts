@@ -1,7 +1,8 @@
-import { ER_GATEWAYS, LINK_DEDICATED_PORTS, LINK_SPEEDS, APP_SERVICE_PLANS, AWS_DB_SKUS, AWS_DOCDB_SKUS, AZURE_DOCDB_TIERS, CDN_AWS_GEOS, CDN_AZURE_ZONES, REDSHIFT_NODES, SYNAPSE_DWU, AWS_REDIS_SKUS, AWS_SQL_SKUS, AZURE_DB_SKUS, AZURE_REDIS_SKUS, MQ_BROKERS, MSK_BROKERS } from '../catalog/catalog.data.js';
+import { ER_GATEWAYS, LINK_DEDICATED_PORTS, LINK_SPEEDS, APP_SERVICE_PLANS, AWS_DB_SKUS, AWS_DOCDB_SKUS, AZURE_DOCDB_TIERS, CDN_AWS_GEOS, CDN_AZURE_ZONES, REDSHIFT_NODES, SYNAPSE_DWU, AWS_REDIS_SKUS, AWS_SQL_SKUS, AZURE_DB_SKUS, AZURE_REDIS_SKUS, MQ_BROKERS, MSK_BROKERS, DB_TERMS, azureDbReservable, azureRedisReservable } from '../catalog/catalog.data.js';
 import type { DbSkuDef, Provider } from '../catalog/catalog.types.js';
 
-export type ReservationTerm = '1yr' | '3yr';
+/** Reservas (`1yr`/`3yr`) e savings plans de compute (`sp1yr`/`sp3yr`). */
+export type ReservationTerm = '1yr' | '3yr' | 'sp1yr' | 'sp3yr';
 
 export interface DiskTierPrice {
   tier: string;
@@ -19,6 +20,8 @@ export interface RegionPrices {
   /**
    * Reservas (USD por hora equivalente). Azure: preço total do período ÷ horas, e o Windows soma a diferença de
    * licença do sob demanda (a reserva da Azure cobre só o compute). AWS: Reserved Instance Standard sem pagamento antecipado.
+   * Savings plans (`sp1yr`/`sp3yr`): Azure savings plan for compute (Windows com a licença somada) e AWS Compute Savings
+   * Plans sem pagamento antecipado.
    */
   reserved?: Partial<Record<ReservationTerm, { linux: Record<string, number>; windows: Record<string, number> }>>;
   /** Azure: faixas mensais; AWS: USD por GB-mês */
@@ -37,15 +40,21 @@ export interface PriceTier {
   price: number;
 }
 
-/** Bancos: `{engine}.instance.{sku}` (hora, sem HA), `{engine}.storage` e `{engine}.backup` (GB-mês); cache: `redis.{sku}`. */
-function dbKeys(db: DbSkuDef[], redis: DbSkuDef[]): Record<string, string> {
+/**
+ * Bancos: `{engine}.instance.{sku}` (hora, sem HA), `{engine}.storage` e `{engine}.backup` (GB-mês); cache: `redis.{sku}`.
+ * Reservas (hora equivalente, sem HA): `{engine}.reserved.{1yr|3yr}.{sku}` e `redis.reserved.{1yr|3yr}.{sku}`, só nos SKUs
+ * que têm reserva publicada (`dbReservable` / `redisReservable`).
+ */
+function dbKeys(db: DbSkuDef[], redis: DbSkuDef[], dbReservable: (s: DbSkuDef) => boolean, redisReservable: (s: DbSkuDef) => boolean): Record<string, string> {
   const keys: Record<string, string> = {};
   for (const engine of ['postgresql', 'mysql']) {
     for (const s of db) keys[`${engine}.instance.${s.id}`] = 'hora';
+    for (const t of DB_TERMS) for (const s of db.filter(dbReservable)) keys[`${engine}.reserved.${t}.${s.id}`] = 'hora';
     keys[`${engine}.storage`] = 'GB-mês';
     keys[`${engine}.backup`] = 'GB-mês';
   }
   for (const s of redis) keys[`redis.${s.id}`] = 'hora';
+  for (const t of DB_TERMS) for (const s of redis.filter(redisReservable)) keys[`redis.reserved.${t}.${s.id}`] = 'hora';
   keys['sqlserver.backup'] = 'GB-mês';
   return keys;
 }
@@ -231,7 +240,7 @@ export const USAGE_PRICE_KEYS: Record<Provider, Record<string, string>> = {
     'appGateway.fixed': 'hora',
     'appGateway.unit': 'unidade-hora',
     egress: 'GB',
-    ...dbKeys(AZURE_DB_SKUS, AZURE_REDIS_SKUS),
+    ...dbKeys(AZURE_DB_SKUS, AZURE_REDIS_SKUS, azureDbReservable, azureRedisReservable),
     ...AZURE_EXTRA_KEYS,
   },
   aws: {
@@ -249,7 +258,7 @@ export const USAGE_PRICE_KEYS: Record<Provider, Record<string, string>> = {
     'appGateway.fixed': 'hora',
     'appGateway.unit': 'unidade-hora',
     egress: 'GB',
-    ...dbKeys(AWS_DB_SKUS, AWS_REDIS_SKUS),
+    ...dbKeys(AWS_DB_SKUS, AWS_REDIS_SKUS, () => true, () => true),
     ...awsExtraKeys(),
   },
 };

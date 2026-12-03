@@ -24,7 +24,7 @@ const sideBase = {
   region: z.string().min(1),
   computeDiscount: num(0, 100),
   // opcional: recursos salvos antes da reserva continuam válidos (sob demanda)
-  pricing: z.enum(['ondemand', '1yr', '3yr']).optional(),
+  pricing: z.enum(['ondemand', '1yr', '3yr', 'sp1yr', 'sp3yr']).optional(),
 };
 const k8sSideSchema = z.object({ ...sideBase, tier: z.string().min(1), loadBalancers: num(0, 1000) });
 const vmSideSchema = z.object(sideBase);
@@ -76,6 +76,10 @@ function checkUsageItem(def: UsageItemDef, values: Record<string, number | strin
   for (const f of def.fields) {
     const keys: [string, Provider][] = f.sides === 'both' ? [[f.key, from], [targetKey(f.key), to]] : [[f.key, from]];
     for (const [key, provider] of keys) {
+      // opção ausente (item salvo antes de o campo existir, ex.: modelo de preço dos bancos) usa o padrão do catálogo
+      if (f.type === 'option' && values[key] == null && f.default != null) {
+        values[key] = typeof f.default === 'object' ? f.default[provider] : f.default;
+      }
       const v = values[key];
       if (f.type === 'option') {
         if (!f.options![provider].some((o) => o.id === v)) add(key, `${f.label}: opção inválida para o provedor.`);

@@ -239,7 +239,7 @@ describe('API (e2e)', () => {
     const res = await request(http).post('/api/calculator/calculate').send(r).expect(200);
     expect(res.body.targetTotal).toBe(197.14); // 176.66 + 20.48 do disco
     const cat = await request(http).get('/api/catalog').expect(200);
-    expect(cat.body.pricingModels.map((m: { id: string }) => m.id)).toEqual(['ondemand', '1yr', '3yr']);
+    expect(cat.body.pricingModels.map((m: { id: string }) => m.id)).toEqual(['ondemand', '1yr', '3yr', 'sp1yr', 'sp3yr']);
     await request(http).post('/api/calculator/calculate').send({ ...r, target: { ...r.target, pricing: '5yr' } }).expect(400);
   });
 
