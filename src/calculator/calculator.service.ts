@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import { ACR_INCLUDED_GB, APP_RUNNER_CONFIGS, AZURE_SQL_SKUS, CATALOG, CDN_GEOS, FLEX_MEMORY_MB, NOSQL_UNITS, REDSHIFT_CONFIGS, VPN_INCLUDED_S2S } from '../catalog/catalog.data.js';
+import { ACR_INCLUDED_GB, APP_RUNNER_CONFIGS, AZURE_SQL_SKUS, CATALOG, CDN_GEOS, FLEX_MEMORY_MB, LINK_DEDICATED_PORTS, LINK_SPEEDS, NOSQL_UNITS, REDSHIFT_CONFIGS, VPN_INCLUDED_S2S } from '../catalog/catalog.data.js';
 import {
   otherProvider,
   targetKey,
@@ -906,6 +906,46 @@ export class CalculatorService {
             return side(p, reg(p), 'vpn.connection', connections * hours, name(p), `${fmt(connections)} × ${fmt(hours)} h`, '/conexão-hora');
           };
           lines.push({ component: `Conexões — ${label}`, source: conn(from), target: conn(to) });
+          break;
+        }
+        case 'link': {
+          const circuits = num('circuits');
+          const gateways = num('gateways');
+          const gb = num('gb');
+          const hours = CATALOG.meta.hoursPerMonth;
+          const reg = (p: Provider) => (p === from ? sReg : tReg);
+          const val = (key: string, p: Provider) => String(v[p === from ? key : targetKey(key)]);
+          const speed = LINK_SPEEDS.find((s) => s.id === String(v.speed)) ?? LINK_SPEEDS[4];
+          const plan = (p: Provider) => val('plan', p);
+          // ExpressRoute: circuito mensal (já com o par redundante); Direct Connect: 2 conexões por circuito, porta por hora.
+          // A conexão dedicada usa a menor porta (1 ou 10 Gbps) que comporta a velocidade.
+          const circuit = (p: Provider): LineSide => {
+            if (p === 'azure')
+              return side(p, reg(p), `link.${plan(p)}.${speed.id}`, circuits, `${product(p)} ${speed.name} · ${opt('plan', p)?.name}`, `${fmt(circuits)} circuito(s)`, '/circuito-mês');
+            const dedicated = plan(p) === 'dedicated';
+            const portDef = LINK_DEDICATED_PORTS.find((d) => d.mbps >= speed.mbps) ?? LINK_DEDICATED_PORTS[LINK_DEDICATED_PORTS.length - 1];
+            const portName = dedicated ? `porta dedicada de ${portDef.aws.replace('G', ' Gbps')}` : `conexão hospedada de ${speed.name}`;
+            return side(
+              p,
+              reg(p),
+              dedicated ? `link.dedicated.${portDef.id}` : `link.hosted.${speed.id}`,
+              circuits * 2 * hours,
+              `${product(p)} · ${portName}`,
+              `${fmt(circuits)} × 2 conexões × ${fmt(hours)} h`,
+              '/porta-hora',
+            );
+          };
+          lines.push({ component: `Circuito — ${label}`, source: circuit(from), target: circuit(to) });
+          const gateway = (p: Provider): LineSide =>
+            p === 'azure'
+              ? side(p, reg(p), `link.gateway.${val('gateway', p)}`, gateways * hours, `${product(p)} · gateway ${opt('gateway', p)?.name ?? ''}`, `${fmt(gateways)} × ${fmt(hours)} h`, '/h')
+              : { desc: `${product(p)} — Direct Connect Gateway / VGW sem custo`, qty: '—', unit: 0, unitLabel: '', monthly: 0 };
+          lines.push({ component: `Gateway — ${label}`, source: gateway(from), target: gateway(to) });
+          const egress = (p: Provider): LineSide =>
+            p === 'azure' && plan(p) === 'unlimited'
+              ? { desc: `${product(p)} — saída incluída no plano ilimitado`, qty: '—', unit: 0, unitLabel: '', monthly: 0 }
+              : side(p, reg(p), 'link.egress', gb, `${product(p)} · saída pelo link`, `${fmt(gb)} GB`, '/GB');
+          lines.push({ component: `Saída de dados — ${label}`, source: egress(from), target: egress(to) });
           break;
         }
         case 'firewall': {

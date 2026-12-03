@@ -581,4 +581,45 @@ describe('CalculatorService', () => {
       expect(swapped.items[0].values).toMatchObject({ sku: 'db.r6g.large', tSku: 'M30', ha: 'replica', tHa: 'zone', storageMode: 'standard', tStorageMode: 'included' });
     });
   });
+
+  describe('Link dedicado (ExpressRoute ⇄ Direct Connect)', () => {
+    const link = (values: Record<string, number | string>) => {
+      const r = calc.defaultResource('azure', 'operations') as UsageResource;
+      const def = calc.defaultUsageItem('operations', 'link', 'azure');
+      return calc.calculate({ ...r, items: [{ ...def, values: { ...def.values, ...values } }] });
+    };
+
+    it('circuito medido de 1 Gbps ⇄ 2 conexões hospedadas; gateway só na Azure; saída por GB nos dois', () => {
+      const res = link({});
+      const line = (c: string) => res.lines.find((l) => l.component.startsWith(c))!;
+      expect(line('Circuito').source.monthly).toBe(436);
+      expect(line('Circuito').target.monthly).toBeCloseTo(2 * 730 * 0.33, 2);
+      expect(line('Gateway').source.monthly).toBeCloseTo(730 * 0.361, 2);
+      expect(line('Gateway').target.monthly).toBe(0);
+      expect(line('Saída de dados').source.monthly).toBeCloseTo(5000 * 0.025, 2);
+      expect(line('Saída de dados').target.monthly).toBeCloseTo(5000 * 0.02, 2);
+      expect(res.missing).toEqual([]);
+    });
+
+    it('plano ilimitado não cobra saída; conexão dedicada usa a menor porta que comporta a velocidade', () => {
+      const unl = link({ plan: 'unlimited' });
+      expect(unl.lines.find((l) => l.component.startsWith('Circuito'))!.source.monthly).toBe(5700);
+      expect(unl.lines.find((l) => l.component.startsWith('Saída'))!.source.monthly).toBe(0);
+
+      const ded = link({ speed: '2g', tPlan: 'dedicated', circuits: 2 });
+      const circuit = ded.lines.find((l) => l.component.startsWith('Circuito'))!;
+      expect(circuit.source.monthly).toBe(2 * 872);
+      expect(circuit.target.desc).toMatch(/porta dedicada de 10 Gbps/);
+      expect(circuit.target.monthly).toBeCloseTo(2 * 2 * 730 * 2.25, 2);
+      expect(ded.missing).toEqual([]);
+    });
+
+    it('a velocidade é a mesma nos dois lados ao inverter a direção', () => {
+      const r = calc.defaultResource('azure', 'operations') as UsageResource;
+      const def = calc.defaultUsageItem('operations', 'link', 'azure');
+      def.values = { ...def.values, speed: '5g', plan: 'unlimited', tPlan: 'dedicated' };
+      const swapped = calc.swapDirection({ ...r, items: [def] }) as UsageResource;
+      expect(swapped.items[0].values).toMatchObject({ speed: '5g', plan: 'dedicated', tPlan: 'unlimited', gateway: 'dxgw', tGateway: 'ErGw1AZ' });
+    });
+  });
 });

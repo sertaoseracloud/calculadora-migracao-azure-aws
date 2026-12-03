@@ -6,7 +6,7 @@ Serviços: **Kubernetes (AKS ⇄ EKS)**, **máquinas virtuais (Azure VM ⇄ EC2)
 **bancos de dados (PostgreSQL/MySQL Flexible Server ⇄ RDS, Azure SQL Database ⇄ RDS for SQL Server,
 Cosmos DB ⇄ DynamoDB, Azure DocumentDB ⇄ Amazon DocumentDB, Azure Cache for Redis ⇄ ElastiCache)** e **containers e serverless (Container Apps ⇄ Fargate,
 Container Registry ⇄ ECR, Functions ⇄ Lambda, App Service ⇄ App Runner)** e **integração e mensageria (Service Bus ⇄
-SQS, Event Grid ⇄ EventBridge, Event Hubs ⇄ Kinesis, API Management ⇄ API Gateway)** e **rede, segurança e operação (NAT, VPN, firewall, DNS,
+SQS, Event Grid ⇄ EventBridge, Event Hubs ⇄ Kinesis, API Management ⇄ API Gateway)** e **rede, segurança e operação (NAT, VPN, ExpressRoute ⇄ Direct Connect, firewall, DNS,
 segredos e logs)** e **dados e analytics (Synapse ⇄ Redshift, Data Factory ⇄ Glue)**. Backend em **NestJS 12**; o frontend é estático e servido pelo próprio Nest.
 
 ## Como rodar
@@ -46,7 +46,8 @@ Abra http://localhost:3000. Durante o desenvolvimento use `npm run start:dev` (c
   e planos de App Service com a configuração equivalente do App Runner.
 - Integração e mensageria: volume mensal de operações, eventos e chamadas, com a capacidade (throughput units /
   shards, unidades do API Management) quando o serviço cobra por ela.
-- Rede, segurança e operação: NAT gateway, VPN site-to-site, firewall gerenciado, DNS público, segredos e logs.
+- Rede, segurança e operação: NAT gateway, VPN site-to-site, link dedicado, firewall gerenciado, DNS público,
+  segredos e logs.
 - Dados e analytics: data warehouse (capacidade, horas ligado e GB armazenados) e ETL (execuções, duração e
   capacidade por execução em cada provedor).
 - Discos, armazenamento e rede: itens de uso (tipo de disco, camada de armazenamento, GB, milhões de operações,
@@ -161,6 +162,12 @@ O que é coletado:
   - NAT Gateway (hora + GB processado) nos dois provedores; o da Azure tem preço global.
   - VPN Gateway VpnGw1–3 (hora do gateway; 10 conexões site-to-site incluídas, as demais por conexão-hora) ⇄
     Site-to-Site VPN (conexão-hora; o virtual private gateway não é cobrado).
+  - Link dedicado: ExpressRoute Standard (circuito mensal por velocidade de 50 Mbps a 10 Gbps, dados medidos ou
+    ilimitados, preço pela zona do local de peering; saída por GB no plano medido; gateway ErGw1AZ–3AZ por hora) ⇄
+    Direct Connect (conexão hospedada por velocidade ou porta dedicada de 1/10 Gbps, por hora; saída por GB para os
+    locais da região; gateway sem custo). O circuito do ExpressRoute já tem o par redundante, então cada circuito
+    vira 2 conexões no Direct Connect. Supõe o peering na mesma geografia da região e usa o preço mais comum entre os
+    locais do Direct Connect da região; custos do parceiro de conectividade e cross-connect não entram.
   - Azure Firewall Standard (implantação-hora + GB) ⇄ Network Firewall (endpoint-hora por zona + GB). As unidades de
     capacidade do Azure Firewall não entram.
   - Azure DNS ⇄ Route 53: zonas hospedadas e consultas, por faixa de volume.

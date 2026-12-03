@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { APP_SERVICE_PLANS, AZURE_DB_SKUS, AZURE_DOCDB_METERS, AZURE_DOCDB_TIERS, CDN_AZURE_ZONES, SYNAPSE_DWU, AZURE_REDIS_SKUS, CATALOG } from '../catalog/catalog.data.js';
+import { ER_GATEWAYS, ER_ZONE, LINK_SPEEDS, APP_SERVICE_PLANS, AZURE_DB_SKUS, AZURE_DOCDB_METERS, AZURE_DOCDB_TIERS, CDN_AZURE_ZONES, SYNAPSE_DWU, AZURE_REDIS_SKUS, CATALOG } from '../catalog/catalog.data.js';
 import { fetchRetry } from './fetch-retry.js';
 import type { DiskTierPrice, PriceTier, RegionPrices } from './pricing.types.js';
 
@@ -241,6 +241,19 @@ export class AzurePricingClient {
     const vpn = await q(`serviceName eq 'VPN Gateway' and armRegionName eq '${region}'`);
     for (const sku of ['VpnGw1', 'VpnGw2', 'VpnGw3']) set(`vpn.${sku}`, toTiers(pick(vpn, sku, sku)));
     set('vpn.s2s', toTiers(pick(vpn, 'VpnGw1', 'S2S Connection')));
+
+    // ExpressRoute Standard: circuito mensal e saída medida pela zona do local de peering; gateway por hora na região
+    const zone = ER_ZONE[region];
+    if (zone) {
+      const er = await q(`serviceName eq 'ExpressRoute' and productName eq 'ExpressRoute' and armRegionName eq 'Zone ${zone}'`);
+      for (const sp of LINK_SPEEDS) {
+        set(`link.metered.${sp.id}`, toTiers(er.filter((i) => i.meterName === `Standard Metered Data ${sp.azure} Circuit`)));
+        set(`link.unlimited.${sp.id}`, toTiers(er.filter((i) => i.meterName === `Standard Unlimited Data ${sp.azure} Circuit`)));
+      }
+      set('link.egress', toTiers(er.filter((i) => i.skuName === '1 Gbps Metered Data' && i.meterName === 'Metered Data - Data Transfer Out')));
+    }
+    const erGw = await q(`serviceName eq 'ExpressRoute' and productName eq 'ExpressRoute Gateway' and armRegionName eq '${region}'`);
+    for (const g of ER_GATEWAYS) set(`link.gateway.${g}`, toTiers(pick(erGw, g, `${g} Gateway`)));
 
     const fw = await q(`serviceName eq 'Azure Firewall' and armRegionName eq '${region}'`);
     set('firewall.hour', toTiers(pick(fw, 'Standard', 'Standard Deployment')));

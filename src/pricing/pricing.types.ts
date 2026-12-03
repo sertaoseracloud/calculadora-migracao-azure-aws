@@ -1,4 +1,4 @@
-import { APP_SERVICE_PLANS, AWS_DB_SKUS, AWS_DOCDB_SKUS, AZURE_DOCDB_TIERS, CDN_AWS_GEOS, CDN_AZURE_ZONES, REDSHIFT_NODES, SYNAPSE_DWU, AWS_REDIS_SKUS, AWS_SQL_SKUS, AZURE_DB_SKUS, AZURE_REDIS_SKUS } from '../catalog/catalog.data.js';
+import { ER_GATEWAYS, LINK_DEDICATED_PORTS, LINK_SPEEDS, APP_SERVICE_PLANS, AWS_DB_SKUS, AWS_DOCDB_SKUS, AZURE_DOCDB_TIERS, CDN_AWS_GEOS, CDN_AZURE_ZONES, REDSHIFT_NODES, SYNAPSE_DWU, AWS_REDIS_SKUS, AWS_SQL_SKUS, AZURE_DB_SKUS, AZURE_REDIS_SKUS } from '../catalog/catalog.data.js';
 import type { DbSkuDef, Provider } from '../catalog/catalog.types.js';
 
 export type ReservationTerm = '1yr' | '3yr';
@@ -96,6 +96,10 @@ const AZURE_EXTRA_KEYS: Record<string, string> = {
   'vpn.VpnGw2': 'hora',
   'vpn.VpnGw3': 'hora',
   'vpn.s2s': 'conexão-hora',
+  // link dedicado (ExpressRoute Standard): circuito por velocidade e plano, saída medida e gateway
+  ...Object.fromEntries(LINK_SPEEDS.flatMap((sp) => [[`link.metered.${sp.id}`, 'circuito-mês'], [`link.unlimited.${sp.id}`, 'circuito-mês']])),
+  'link.egress': 'GB',
+  ...Object.fromEntries(ER_GATEWAYS.map((g) => [`link.gateway.${g}`, 'hora'])),
   'firewall.hour': 'hora',
   'firewall.gb': 'GB',
   'dns.zone': 'zona-mês',
@@ -160,6 +164,10 @@ function awsExtraKeys(): Record<string, string> {
     'nat.hour': 'hora',
     'nat.gb': 'GB',
     'vpn.connection': 'conexão-hora',
+    // Direct Connect: porta hospedada por velocidade, porta dedicada (1/10 Gbps) e saída de dados
+    ...Object.fromEntries(LINK_SPEEDS.map((sp) => [`link.hosted.${sp.id}`, 'porta-hora'])),
+    ...Object.fromEntries(LINK_DEDICATED_PORTS.map((d) => [`link.dedicated.${d.id}`, 'porta-hora'])),
+    'link.egress': 'GB',
     'firewall.hour': 'endpoint-hora',
     'firewall.gb': 'GB',
     'dns.zone': 'zona-mês',

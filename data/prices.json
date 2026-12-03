@@ -37,7 +37,8 @@
           "AmazonElastiCache": "20261125150226",
           "AmazonEC2": "20261201195509",
           "AmazonCloudFront": "20261019150500",
-          "AmazonDocDB": "20261123175123"
+          "AmazonDocDB": "20261123175123",
+          "AWSDirectConnect": "20261119204549"
         },
         "us-east-2": {
           "AmazonEKS": "20261111153557",
@@ -66,7 +67,8 @@
           "AmazonElastiCache": "20261125150226",
           "AmazonEC2": "20261201195509",
           "AmazonCloudFront": "20261019150500",
-          "AmazonDocDB": "20261123175123"
+          "AmazonDocDB": "20261123175123",
+          "AWSDirectConnect": "20261119204549"
         },
         "sa-east-1": {
           "AmazonEKS": "20261111153557",
@@ -94,7 +96,8 @@
           "AmazonElastiCache": "20261125150226",
           "AmazonEC2": "20261201195509",
           "AmazonCloudFront": "20261019150500",
-          "AmazonDocDB": "20261123175123"
+          "AmazonDocDB": "20261123175123",
+          "AWSDirectConnect": "20261119204549"
         },
         "eu-west-1": {
           "AmazonEKS": "20261111153557",
@@ -123,7 +126,8 @@
           "AmazonElastiCache": "20261125150226",
           "AmazonEC2": "20261201195509",
           "AmazonCloudFront": "20261019150500",
-          "AmazonDocDB": "20261123175123"
+          "AmazonDocDB": "20261123175123",
+          "AWSDirectConnect": "20261119204549"
         },
         "us-west-2": {
           "AmazonEKS": "20261111153557",
@@ -152,7 +156,8 @@
           "AmazonElastiCache": "20261125150226",
           "AmazonEC2": "20261201195509",
           "AmazonCloudFront": "20261019150500",
-          "AmazonDocDB": "20261123175123"
+          "AmazonDocDB": "20261123175123",
+          "AWSDirectConnect": "20261119204549"
         },
         "ca-central-1": {
           "AmazonEKS": "20261111153557",
@@ -180,7 +185,8 @@
           "AmazonElastiCache": "20261125150226",
           "AmazonEC2": "20261201195509",
           "AmazonCloudFront": "20261019150500",
-          "AmazonDocDB": "20261123175123"
+          "AmazonDocDB": "20261123175123",
+          "AWSDirectConnect": "20261119204549"
         },
         "eu-west-2": {
           "AmazonEKS": "20261111153557",
@@ -209,7 +215,8 @@
           "AmazonElastiCache": "20261125150226",
           "AmazonEC2": "20261201195509",
           "AmazonCloudFront": "20261019150500",
-          "AmazonDocDB": "20261123175123"
+          "AmazonDocDB": "20261123175123",
+          "AWSDirectConnect": "20261119204549"
         },
         "eu-central-1": {
           "AmazonEKS": "20261111153557",
@@ -238,7 +245,8 @@
           "AmazonElastiCache": "20261125150226",
           "AmazonEC2": "20261201195509",
           "AmazonCloudFront": "20261019150500",
-          "AmazonDocDB": "20261123175123"
+          "AmazonDocDB": "20261123175123",
+          "AWSDirectConnect": "20261119204549"
         },
         "ap-south-1": {
           "AmazonEKS": "20261111153557",
@@ -267,7 +275,8 @@
           "AmazonElastiCache": "20261125150226",
           "AmazonEC2": "20261201195509",
           "AmazonCloudFront": "20261019150500",
-          "AmazonDocDB": "20261123175123"
+          "AmazonDocDB": "20261123175123",
+          "AWSDirectConnect": "20261119204549"
         },
         "ap-southeast-1": {
           "AmazonEKS": "20261111153557",
@@ -296,7 +305,8 @@
           "AmazonElastiCache": "20261125150226",
           "AmazonEC2": "20261201195509",
           "AmazonCloudFront": "20261019150500",
-          "AmazonDocDB": "20261123175123"
+          "AmazonDocDB": "20261123175123",
+          "AWSDirectConnect": "20261119204549"
         },
         "ap-northeast-1": {
           "AmazonEKS": "20261111153557",
@@ -325,7 +335,8 @@
           "AmazonElastiCache": "20261125150226",
           "AmazonEC2": "20261201195509",
           "AmazonCloudFront": "20261019150500",
-          "AmazonDocDB": "20261123175123"
+          "AmazonDocDB": "20261123175123",
+          "AWSDirectConnect": "20261119204549"
         },
         "ap-southeast-2": {
           "AmazonEKS": "20261111153557",
@@ -354,7 +365,8 @@
           "AmazonElastiCache": "20261125150226",
           "AmazonEC2": "20261201195509",
           "AmazonCloudFront": "20261019150500",
-          "AmazonDocDB": "20261123175123"
+          "AmazonDocDB": "20261123175123",
+          "AWSDirectConnect": "20261119204549"
         }
       }
     }
@@ -1713,6 +1725,126 @@
           {
             "from": 0,
             "price": 0.115
+          }
+        ],
+        "link.metered.50m": [
+          {
+            "from": 0,
+            "price": 55
+          }
+        ],
+        "link.unlimited.50m": [
+          {
+            "from": 0,
+            "price": 300
+          }
+        ],
+        "link.metered.100m": [
+          {
+            "from": 0,
+            "price": 110
+          }
+        ],
+        "link.unlimited.100m": [
+          {
+            "from": 0,
+            "price": 575
+          }
+        ],
+        "link.metered.200m": [
+          {
+            "from": 0,
+            "price": 145
+          }
+        ],
+        "link.unlimited.200m": [
+          {
+            "from": 0,
+            "price": 1150
+          }
+        ],
+        "link.metered.500m": [
+          {
+            "from": 0,
+            "price": 290
+          }
+        ],
+        "link.unlimited.500m": [
+          {
+            "from": 0,
+            "price": 2750
+          }
+        ],
+        "link.metered.1g": [
+          {
+            "from": 0,
+            "price": 436
+          }
+        ],
+        "link.unlimited.1g": [
+          {
+            "from": 0,
+            "price": 5700
+          }
+        ],
+        "link.metered.2g": [
+          {
+            "from": 0,
+            "price": 872
+          }
+        ],
+        "link.unlimited.2g": [
+          {
+            "from": 0,
+            "price": 11400
+          }
+        ],
+        "link.metered.5g": [
+          {
+            "from": 0,
+            "price": 2180
+          }
+        ],
+        "link.unlimited.5g": [
+          {
+            "from": 0,
+            "price": 25650
+          }
+        ],
+        "link.metered.10g": [
+          {
+            "from": 0,
+            "price": 3400
+          }
+        ],
+        "link.unlimited.10g": [
+          {
+            "from": 0,
+            "price": 51300
+          }
+        ],
+        "link.egress": [
+          {
+            "from": 0,
+            "price": 0.025
+          }
+        ],
+        "link.gateway.ErGw1AZ": [
+          {
+            "from": 0,
+            "price": 0.361
+          }
+        ],
+        "link.gateway.ErGw2AZ": [
+          {
+            "from": 0,
+            "price": 0.632
+          }
+        ],
+        "link.gateway.ErGw3AZ": [
+          {
+            "from": 0,
+            "price": 2.151
           }
         ]
       },
@@ -3122,6 +3254,126 @@
             "from": 0,
             "price": 0.138
           }
+        ],
+        "link.metered.50m": [
+          {
+            "from": 0,
+            "price": 55
+          }
+        ],
+        "link.unlimited.50m": [
+          {
+            "from": 0,
+            "price": 300
+          }
+        ],
+        "link.metered.100m": [
+          {
+            "from": 0,
+            "price": 110
+          }
+        ],
+        "link.unlimited.100m": [
+          {
+            "from": 0,
+            "price": 575
+          }
+        ],
+        "link.metered.200m": [
+          {
+            "from": 0,
+            "price": 145
+          }
+        ],
+        "link.unlimited.200m": [
+          {
+            "from": 0,
+            "price": 1150
+          }
+        ],
+        "link.metered.500m": [
+          {
+            "from": 0,
+            "price": 290
+          }
+        ],
+        "link.unlimited.500m": [
+          {
+            "from": 0,
+            "price": 2750
+          }
+        ],
+        "link.metered.1g": [
+          {
+            "from": 0,
+            "price": 436
+          }
+        ],
+        "link.unlimited.1g": [
+          {
+            "from": 0,
+            "price": 5700
+          }
+        ],
+        "link.metered.2g": [
+          {
+            "from": 0,
+            "price": 872
+          }
+        ],
+        "link.unlimited.2g": [
+          {
+            "from": 0,
+            "price": 11400
+          }
+        ],
+        "link.metered.5g": [
+          {
+            "from": 0,
+            "price": 2180
+          }
+        ],
+        "link.unlimited.5g": [
+          {
+            "from": 0,
+            "price": 25650
+          }
+        ],
+        "link.metered.10g": [
+          {
+            "from": 0,
+            "price": 3400
+          }
+        ],
+        "link.unlimited.10g": [
+          {
+            "from": 0,
+            "price": 51300
+          }
+        ],
+        "link.egress": [
+          {
+            "from": 0,
+            "price": 0.025
+          }
+        ],
+        "link.gateway.ErGw1AZ": [
+          {
+            "from": 0,
+            "price": 0.361
+          }
+        ],
+        "link.gateway.ErGw2AZ": [
+          {
+            "from": 0,
+            "price": 0.632
+          }
+        ],
+        "link.gateway.ErGw3AZ": [
+          {
+            "from": 0,
+            "price": 2.151
+          }
         ]
       },
       "reserved": {
@@ -4528,6 +4780,126 @@
             "from": 0,
             "price": 0.219
           }
+        ],
+        "link.metered.50m": [
+          {
+            "from": 0,
+            "price": 55
+          }
+        ],
+        "link.unlimited.50m": [
+          {
+            "from": 0,
+            "price": 872
+          }
+        ],
+        "link.metered.100m": [
+          {
+            "from": 0,
+            "price": 100
+          }
+        ],
+        "link.unlimited.100m": [
+          {
+            "from": 0,
+            "price": 1300
+          }
+        ],
+        "link.metered.200m": [
+          {
+            "from": 0,
+            "price": 145
+          }
+        ],
+        "link.unlimited.200m": [
+          {
+            "from": 0,
+            "price": 3220
+          }
+        ],
+        "link.metered.500m": [
+          {
+            "from": 0,
+            "price": 290
+          }
+        ],
+        "link.unlimited.500m": [
+          {
+            "from": 0,
+            "price": 5200
+          }
+        ],
+        "link.metered.1g": [
+          {
+            "from": 0,
+            "price": 436
+          }
+        ],
+        "link.unlimited.1g": [
+          {
+            "from": 0,
+            "price": 8700
+          }
+        ],
+        "link.metered.2g": [
+          {
+            "from": 0,
+            "price": 872
+          }
+        ],
+        "link.unlimited.2g": [
+          {
+            "from": 0,
+            "price": 17400
+          }
+        ],
+        "link.metered.5g": [
+          {
+            "from": 0,
+            "price": 2180
+          }
+        ],
+        "link.unlimited.5g": [
+          {
+            "from": 0,
+            "price": 41000
+          }
+        ],
+        "link.metered.10g": [
+          {
+            "from": 0,
+            "price": 3400
+          }
+        ],
+        "link.unlimited.10g": [
+          {
+            "from": 0,
+            "price": 82000
+          }
+        ],
+        "link.egress": [
+          {
+            "from": 0,
+            "price": 0.14
+          }
+        ],
+        "link.gateway.ErGw1AZ": [
+          {
+            "from": 0,
+            "price": 0.361
+          }
+        ],
+        "link.gateway.ErGw2AZ": [
+          {
+            "from": 0,
+            "price": 0.632
+          }
+        ],
+        "link.gateway.ErGw3AZ": [
+          {
+            "from": 0,
+            "price": 2.151
+          }
         ]
       },
       "reserved": {
@@ -5931,6 +6303,126 @@
           {
             "from": 0,
             "price": 0.137
+          }
+        ],
+        "link.metered.50m": [
+          {
+            "from": 0,
+            "price": 55
+          }
+        ],
+        "link.unlimited.50m": [
+          {
+            "from": 0,
+            "price": 300
+          }
+        ],
+        "link.metered.100m": [
+          {
+            "from": 0,
+            "price": 110
+          }
+        ],
+        "link.unlimited.100m": [
+          {
+            "from": 0,
+            "price": 575
+          }
+        ],
+        "link.metered.200m": [
+          {
+            "from": 0,
+            "price": 145
+          }
+        ],
+        "link.unlimited.200m": [
+          {
+            "from": 0,
+            "price": 1150
+          }
+        ],
+        "link.metered.500m": [
+          {
+            "from": 0,
+            "price": 290
+          }
+        ],
+        "link.unlimited.500m": [
+          {
+            "from": 0,
+            "price": 2750
+          }
+        ],
+        "link.metered.1g": [
+          {
+            "from": 0,
+            "price": 436
+          }
+        ],
+        "link.unlimited.1g": [
+          {
+            "from": 0,
+            "price": 5700
+          }
+        ],
+        "link.metered.2g": [
+          {
+            "from": 0,
+            "price": 872
+          }
+        ],
+        "link.unlimited.2g": [
+          {
+            "from": 0,
+            "price": 11400
+          }
+        ],
+        "link.metered.5g": [
+          {
+            "from": 0,
+            "price": 2180
+          }
+        ],
+        "link.unlimited.5g": [
+          {
+            "from": 0,
+            "price": 25650
+          }
+        ],
+        "link.metered.10g": [
+          {
+            "from": 0,
+            "price": 3400
+          }
+        ],
+        "link.unlimited.10g": [
+          {
+            "from": 0,
+            "price": 51300
+          }
+        ],
+        "link.egress": [
+          {
+            "from": 0,
+            "price": 0.025
+          }
+        ],
+        "link.gateway.ErGw1AZ": [
+          {
+            "from": 0,
+            "price": 0.361
+          }
+        ],
+        "link.gateway.ErGw2AZ": [
+          {
+            "from": 0,
+            "price": 0.632
+          }
+        ],
+        "link.gateway.ErGw3AZ": [
+          {
+            "from": 0,
+            "price": 2.151
           }
         ]
       },
@@ -7340,6 +7832,126 @@
             "from": 0,
             "price": 0.115
           }
+        ],
+        "link.metered.50m": [
+          {
+            "from": 0,
+            "price": 55
+          }
+        ],
+        "link.unlimited.50m": [
+          {
+            "from": 0,
+            "price": 300
+          }
+        ],
+        "link.metered.100m": [
+          {
+            "from": 0,
+            "price": 110
+          }
+        ],
+        "link.unlimited.100m": [
+          {
+            "from": 0,
+            "price": 575
+          }
+        ],
+        "link.metered.200m": [
+          {
+            "from": 0,
+            "price": 145
+          }
+        ],
+        "link.unlimited.200m": [
+          {
+            "from": 0,
+            "price": 1150
+          }
+        ],
+        "link.metered.500m": [
+          {
+            "from": 0,
+            "price": 290
+          }
+        ],
+        "link.unlimited.500m": [
+          {
+            "from": 0,
+            "price": 2750
+          }
+        ],
+        "link.metered.1g": [
+          {
+            "from": 0,
+            "price": 436
+          }
+        ],
+        "link.unlimited.1g": [
+          {
+            "from": 0,
+            "price": 5700
+          }
+        ],
+        "link.metered.2g": [
+          {
+            "from": 0,
+            "price": 872
+          }
+        ],
+        "link.unlimited.2g": [
+          {
+            "from": 0,
+            "price": 11400
+          }
+        ],
+        "link.metered.5g": [
+          {
+            "from": 0,
+            "price": 2180
+          }
+        ],
+        "link.unlimited.5g": [
+          {
+            "from": 0,
+            "price": 25650
+          }
+        ],
+        "link.metered.10g": [
+          {
+            "from": 0,
+            "price": 3400
+          }
+        ],
+        "link.unlimited.10g": [
+          {
+            "from": 0,
+            "price": 51300
+          }
+        ],
+        "link.egress": [
+          {
+            "from": 0,
+            "price": 0.025
+          }
+        ],
+        "link.gateway.ErGw1AZ": [
+          {
+            "from": 0,
+            "price": 0.361
+          }
+        ],
+        "link.gateway.ErGw2AZ": [
+          {
+            "from": 0,
+            "price": 0.632
+          }
+        ],
+        "link.gateway.ErGw3AZ": [
+          {
+            "from": 0,
+            "price": 2.151
+          }
         ]
       },
       "reserved": {
@@ -8747,6 +9359,126 @@
           {
             "from": 0,
             "price": 0.127
+          }
+        ],
+        "link.metered.50m": [
+          {
+            "from": 0,
+            "price": 55
+          }
+        ],
+        "link.unlimited.50m": [
+          {
+            "from": 0,
+            "price": 300
+          }
+        ],
+        "link.metered.100m": [
+          {
+            "from": 0,
+            "price": 110
+          }
+        ],
+        "link.unlimited.100m": [
+          {
+            "from": 0,
+            "price": 575
+          }
+        ],
+        "link.metered.200m": [
+          {
+            "from": 0,
+            "price": 145
+          }
+        ],
+        "link.unlimited.200m": [
+          {
+            "from": 0,
+            "price": 1150
+          }
+        ],
+        "link.metered.500m": [
+          {
+            "from": 0,
+            "price": 290
+          }
+        ],
+        "link.unlimited.500m": [
+          {
+            "from": 0,
+            "price": 2750
+          }
+        ],
+        "link.metered.1g": [
+          {
+            "from": 0,
+            "price": 436
+          }
+        ],
+        "link.unlimited.1g": [
+          {
+            "from": 0,
+            "price": 5700
+          }
+        ],
+        "link.metered.2g": [
+          {
+            "from": 0,
+            "price": 872
+          }
+        ],
+        "link.unlimited.2g": [
+          {
+            "from": 0,
+            "price": 11400
+          }
+        ],
+        "link.metered.5g": [
+          {
+            "from": 0,
+            "price": 2180
+          }
+        ],
+        "link.unlimited.5g": [
+          {
+            "from": 0,
+            "price": 25650
+          }
+        ],
+        "link.metered.10g": [
+          {
+            "from": 0,
+            "price": 3400
+          }
+        ],
+        "link.unlimited.10g": [
+          {
+            "from": 0,
+            "price": 51300
+          }
+        ],
+        "link.egress": [
+          {
+            "from": 0,
+            "price": 0.025
+          }
+        ],
+        "link.gateway.ErGw1AZ": [
+          {
+            "from": 0,
+            "price": 0.361
+          }
+        ],
+        "link.gateway.ErGw2AZ": [
+          {
+            "from": 0,
+            "price": 0.632
+          }
+        ],
+        "link.gateway.ErGw3AZ": [
+          {
+            "from": 0,
+            "price": 2.151
           }
         ]
       },
@@ -10156,6 +10888,126 @@
             "from": 0,
             "price": 0.133
           }
+        ],
+        "link.metered.50m": [
+          {
+            "from": 0,
+            "price": 55
+          }
+        ],
+        "link.unlimited.50m": [
+          {
+            "from": 0,
+            "price": 300
+          }
+        ],
+        "link.metered.100m": [
+          {
+            "from": 0,
+            "price": 110
+          }
+        ],
+        "link.unlimited.100m": [
+          {
+            "from": 0,
+            "price": 575
+          }
+        ],
+        "link.metered.200m": [
+          {
+            "from": 0,
+            "price": 145
+          }
+        ],
+        "link.unlimited.200m": [
+          {
+            "from": 0,
+            "price": 1150
+          }
+        ],
+        "link.metered.500m": [
+          {
+            "from": 0,
+            "price": 290
+          }
+        ],
+        "link.unlimited.500m": [
+          {
+            "from": 0,
+            "price": 2750
+          }
+        ],
+        "link.metered.1g": [
+          {
+            "from": 0,
+            "price": 436
+          }
+        ],
+        "link.unlimited.1g": [
+          {
+            "from": 0,
+            "price": 5700
+          }
+        ],
+        "link.metered.2g": [
+          {
+            "from": 0,
+            "price": 872
+          }
+        ],
+        "link.unlimited.2g": [
+          {
+            "from": 0,
+            "price": 11400
+          }
+        ],
+        "link.metered.5g": [
+          {
+            "from": 0,
+            "price": 2180
+          }
+        ],
+        "link.unlimited.5g": [
+          {
+            "from": 0,
+            "price": 25650
+          }
+        ],
+        "link.metered.10g": [
+          {
+            "from": 0,
+            "price": 3400
+          }
+        ],
+        "link.unlimited.10g": [
+          {
+            "from": 0,
+            "price": 51300
+          }
+        ],
+        "link.egress": [
+          {
+            "from": 0,
+            "price": 0.025
+          }
+        ],
+        "link.gateway.ErGw1AZ": [
+          {
+            "from": 0,
+            "price": 0.361
+          }
+        ],
+        "link.gateway.ErGw2AZ": [
+          {
+            "from": 0,
+            "price": 0.632
+          }
+        ],
+        "link.gateway.ErGw3AZ": [
+          {
+            "from": 0,
+            "price": 2.151
+          }
         ]
       },
       "reserved": {
@@ -11563,6 +12415,126 @@
           {
             "from": 0,
             "price": 0.137
+          }
+        ],
+        "link.metered.50m": [
+          {
+            "from": 0,
+            "price": 55
+          }
+        ],
+        "link.unlimited.50m": [
+          {
+            "from": 0,
+            "price": 300
+          }
+        ],
+        "link.metered.100m": [
+          {
+            "from": 0,
+            "price": 110
+          }
+        ],
+        "link.unlimited.100m": [
+          {
+            "from": 0,
+            "price": 575
+          }
+        ],
+        "link.metered.200m": [
+          {
+            "from": 0,
+            "price": 145
+          }
+        ],
+        "link.unlimited.200m": [
+          {
+            "from": 0,
+            "price": 1150
+          }
+        ],
+        "link.metered.500m": [
+          {
+            "from": 0,
+            "price": 290
+          }
+        ],
+        "link.unlimited.500m": [
+          {
+            "from": 0,
+            "price": 2750
+          }
+        ],
+        "link.metered.1g": [
+          {
+            "from": 0,
+            "price": 436
+          }
+        ],
+        "link.unlimited.1g": [
+          {
+            "from": 0,
+            "price": 5700
+          }
+        ],
+        "link.metered.2g": [
+          {
+            "from": 0,
+            "price": 872
+          }
+        ],
+        "link.unlimited.2g": [
+          {
+            "from": 0,
+            "price": 11400
+          }
+        ],
+        "link.metered.5g": [
+          {
+            "from": 0,
+            "price": 2180
+          }
+        ],
+        "link.unlimited.5g": [
+          {
+            "from": 0,
+            "price": 25650
+          }
+        ],
+        "link.metered.10g": [
+          {
+            "from": 0,
+            "price": 3400
+          }
+        ],
+        "link.unlimited.10g": [
+          {
+            "from": 0,
+            "price": 51300
+          }
+        ],
+        "link.egress": [
+          {
+            "from": 0,
+            "price": 0.025
+          }
+        ],
+        "link.gateway.ErGw1AZ": [
+          {
+            "from": 0,
+            "price": 0.361
+          }
+        ],
+        "link.gateway.ErGw2AZ": [
+          {
+            "from": 0,
+            "price": 0.632
+          }
+        ],
+        "link.gateway.ErGw3AZ": [
+          {
+            "from": 0,
+            "price": 2.151
           }
         ]
       },
@@ -12972,6 +13944,126 @@
             "from": 0,
             "price": 0.131
           }
+        ],
+        "link.metered.50m": [
+          {
+            "from": 0,
+            "price": 55
+          }
+        ],
+        "link.unlimited.50m": [
+          {
+            "from": 0,
+            "price": 610
+          }
+        ],
+        "link.metered.100m": [
+          {
+            "from": 0,
+            "price": 100
+          }
+        ],
+        "link.unlimited.100m": [
+          {
+            "from": 0,
+            "price": 1230
+          }
+        ],
+        "link.metered.200m": [
+          {
+            "from": 0,
+            "price": 145
+          }
+        ],
+        "link.unlimited.200m": [
+          {
+            "from": 0,
+            "price": 2300
+          }
+        ],
+        "link.metered.500m": [
+          {
+            "from": 0,
+            "price": 290
+          }
+        ],
+        "link.unlimited.500m": [
+          {
+            "from": 0,
+            "price": 5200
+          }
+        ],
+        "link.metered.1g": [
+          {
+            "from": 0,
+            "price": 436
+          }
+        ],
+        "link.unlimited.1g": [
+          {
+            "from": 0,
+            "price": 8700
+          }
+        ],
+        "link.metered.2g": [
+          {
+            "from": 0,
+            "price": 872
+          }
+        ],
+        "link.unlimited.2g": [
+          {
+            "from": 0,
+            "price": 17400
+          }
+        ],
+        "link.metered.5g": [
+          {
+            "from": 0,
+            "price": 2180
+          }
+        ],
+        "link.unlimited.5g": [
+          {
+            "from": 0,
+            "price": 41000
+          }
+        ],
+        "link.metered.10g": [
+          {
+            "from": 0,
+            "price": 3400
+          }
+        ],
+        "link.unlimited.10g": [
+          {
+            "from": 0,
+            "price": 82000
+          }
+        ],
+        "link.egress": [
+          {
+            "from": 0,
+            "price": 0.05
+          }
+        ],
+        "link.gateway.ErGw1AZ": [
+          {
+            "from": 0,
+            "price": 0.361
+          }
+        ],
+        "link.gateway.ErGw2AZ": [
+          {
+            "from": 0,
+            "price": 0.632
+          }
+        ],
+        "link.gateway.ErGw3AZ": [
+          {
+            "from": 0,
+            "price": 2.151
+          }
         ]
       },
       "reserved": {
@@ -14379,6 +15471,126 @@
           {
             "from": 0,
             "price": 0.138
+          }
+        ],
+        "link.metered.50m": [
+          {
+            "from": 0,
+            "price": 55
+          }
+        ],
+        "link.unlimited.50m": [
+          {
+            "from": 0,
+            "price": 610
+          }
+        ],
+        "link.metered.100m": [
+          {
+            "from": 0,
+            "price": 100
+          }
+        ],
+        "link.unlimited.100m": [
+          {
+            "from": 0,
+            "price": 1230
+          }
+        ],
+        "link.metered.200m": [
+          {
+            "from": 0,
+            "price": 145
+          }
+        ],
+        "link.unlimited.200m": [
+          {
+            "from": 0,
+            "price": 2300
+          }
+        ],
+        "link.metered.500m": [
+          {
+            "from": 0,
+            "price": 290
+          }
+        ],
+        "link.unlimited.500m": [
+          {
+            "from": 0,
+            "price": 5200
+          }
+        ],
+        "link.metered.1g": [
+          {
+            "from": 0,
+            "price": 436
+          }
+        ],
+        "link.unlimited.1g": [
+          {
+            "from": 0,
+            "price": 8700
+          }
+        ],
+        "link.metered.2g": [
+          {
+            "from": 0,
+            "price": 872
+          }
+        ],
+        "link.unlimited.2g": [
+          {
+            "from": 0,
+            "price": 17400
+          }
+        ],
+        "link.metered.5g": [
+          {
+            "from": 0,
+            "price": 2180
+          }
+        ],
+        "link.unlimited.5g": [
+          {
+            "from": 0,
+            "price": 41000
+          }
+        ],
+        "link.metered.10g": [
+          {
+            "from": 0,
+            "price": 3400
+          }
+        ],
+        "link.unlimited.10g": [
+          {
+            "from": 0,
+            "price": 82000
+          }
+        ],
+        "link.egress": [
+          {
+            "from": 0,
+            "price": 0.05
+          }
+        ],
+        "link.gateway.ErGw1AZ": [
+          {
+            "from": 0,
+            "price": 0.361
+          }
+        ],
+        "link.gateway.ErGw2AZ": [
+          {
+            "from": 0,
+            "price": 0.632
+          }
+        ],
+        "link.gateway.ErGw3AZ": [
+          {
+            "from": 0,
+            "price": 2.151
           }
         ]
       },
@@ -15788,6 +17000,126 @@
             "from": 0,
             "price": 0.138
           }
+        ],
+        "link.metered.50m": [
+          {
+            "from": 0,
+            "price": 55
+          }
+        ],
+        "link.unlimited.50m": [
+          {
+            "from": 0,
+            "price": 610
+          }
+        ],
+        "link.metered.100m": [
+          {
+            "from": 0,
+            "price": 100
+          }
+        ],
+        "link.unlimited.100m": [
+          {
+            "from": 0,
+            "price": 1230
+          }
+        ],
+        "link.metered.200m": [
+          {
+            "from": 0,
+            "price": 145
+          }
+        ],
+        "link.unlimited.200m": [
+          {
+            "from": 0,
+            "price": 2300
+          }
+        ],
+        "link.metered.500m": [
+          {
+            "from": 0,
+            "price": 290
+          }
+        ],
+        "link.unlimited.500m": [
+          {
+            "from": 0,
+            "price": 5200
+          }
+        ],
+        "link.metered.1g": [
+          {
+            "from": 0,
+            "price": 436
+          }
+        ],
+        "link.unlimited.1g": [
+          {
+            "from": 0,
+            "price": 8700
+          }
+        ],
+        "link.metered.2g": [
+          {
+            "from": 0,
+            "price": 872
+          }
+        ],
+        "link.unlimited.2g": [
+          {
+            "from": 0,
+            "price": 17400
+          }
+        ],
+        "link.metered.5g": [
+          {
+            "from": 0,
+            "price": 2180
+          }
+        ],
+        "link.unlimited.5g": [
+          {
+            "from": 0,
+            "price": 41000
+          }
+        ],
+        "link.metered.10g": [
+          {
+            "from": 0,
+            "price": 3400
+          }
+        ],
+        "link.unlimited.10g": [
+          {
+            "from": 0,
+            "price": 82000
+          }
+        ],
+        "link.egress": [
+          {
+            "from": 0,
+            "price": 0.05
+          }
+        ],
+        "link.gateway.ErGw1AZ": [
+          {
+            "from": 0,
+            "price": 0.361
+          }
+        ],
+        "link.gateway.ErGw2AZ": [
+          {
+            "from": 0,
+            "price": 0.632
+          }
+        ],
+        "link.gateway.ErGw3AZ": [
+          {
+            "from": 0,
+            "price": 2.151
+          }
         ]
       },
       "reserved": {
@@ -17196,6 +18528,126 @@
             "from": 0,
             "price": 0.138
           }
+        ],
+        "link.metered.50m": [
+          {
+            "from": 0,
+            "price": 55
+          }
+        ],
+        "link.unlimited.50m": [
+          {
+            "from": 0,
+            "price": 610
+          }
+        ],
+        "link.metered.100m": [
+          {
+            "from": 0,
+            "price": 100
+          }
+        ],
+        "link.unlimited.100m": [
+          {
+            "from": 0,
+            "price": 1230
+          }
+        ],
+        "link.metered.200m": [
+          {
+            "from": 0,
+            "price": 145
+          }
+        ],
+        "link.unlimited.200m": [
+          {
+            "from": 0,
+            "price": 2300
+          }
+        ],
+        "link.metered.500m": [
+          {
+            "from": 0,
+            "price": 290
+          }
+        ],
+        "link.unlimited.500m": [
+          {
+            "from": 0,
+            "price": 5200
+          }
+        ],
+        "link.metered.1g": [
+          {
+            "from": 0,
+            "price": 436
+          }
+        ],
+        "link.unlimited.1g": [
+          {
+            "from": 0,
+            "price": 8700
+          }
+        ],
+        "link.metered.2g": [
+          {
+            "from": 0,
+            "price": 872
+          }
+        ],
+        "link.unlimited.2g": [
+          {
+            "from": 0,
+            "price": 17400
+          }
+        ],
+        "link.metered.5g": [
+          {
+            "from": 0,
+            "price": 2180
+          }
+        ],
+        "link.unlimited.5g": [
+          {
+            "from": 0,
+            "price": 41000
+          }
+        ],
+        "link.metered.10g": [
+          {
+            "from": 0,
+            "price": 3400
+          }
+        ],
+        "link.unlimited.10g": [
+          {
+            "from": 0,
+            "price": 82000
+          }
+        ],
+        "link.egress": [
+          {
+            "from": 0,
+            "price": 0.05
+          }
+        ],
+        "link.gateway.ErGw1AZ": [
+          {
+            "from": 0,
+            "price": 0.361
+          }
+        ],
+        "link.gateway.ErGw2AZ": [
+          {
+            "from": 0,
+            "price": 0.632
+          }
+        ],
+        "link.gateway.ErGw3AZ": [
+          {
+            "from": 0,
+            "price": 2.151
+          }
         ]
       },
       "reserved": {
@@ -18482,6 +19934,72 @@
           {
             "from": 0,
             "price": 0.2
+          }
+        ],
+        "link.hosted.50m": [
+          {
+            "from": 0,
+            "price": 0.03
+          }
+        ],
+        "link.hosted.100m": [
+          {
+            "from": 0,
+            "price": 0.06
+          }
+        ],
+        "link.hosted.200m": [
+          {
+            "from": 0,
+            "price": 0.08
+          }
+        ],
+        "link.hosted.500m": [
+          {
+            "from": 0,
+            "price": 0.2
+          }
+        ],
+        "link.hosted.1g": [
+          {
+            "from": 0,
+            "price": 0.33
+          }
+        ],
+        "link.hosted.2g": [
+          {
+            "from": 0,
+            "price": 0.66
+          }
+        ],
+        "link.hosted.5g": [
+          {
+            "from": 0,
+            "price": 1.65
+          }
+        ],
+        "link.hosted.10g": [
+          {
+            "from": 0,
+            "price": 2.48
+          }
+        ],
+        "link.dedicated.1g": [
+          {
+            "from": 0,
+            "price": 0.3
+          }
+        ],
+        "link.dedicated.10g": [
+          {
+            "from": 0,
+            "price": 2.25
+          }
+        ],
+        "link.egress": [
+          {
+            "from": 0,
+            "price": 0.02
           }
         ]
       },
@@ -19792,6 +21310,72 @@
             "from": 0,
             "price": 0.2
           }
+        ],
+        "link.hosted.50m": [
+          {
+            "from": 0,
+            "price": 0.03
+          }
+        ],
+        "link.hosted.100m": [
+          {
+            "from": 0,
+            "price": 0.06
+          }
+        ],
+        "link.hosted.200m": [
+          {
+            "from": 0,
+            "price": 0.08
+          }
+        ],
+        "link.hosted.500m": [
+          {
+            "from": 0,
+            "price": 0.2
+          }
+        ],
+        "link.hosted.1g": [
+          {
+            "from": 0,
+            "price": 0.33
+          }
+        ],
+        "link.hosted.2g": [
+          {
+            "from": 0,
+            "price": 0.66
+          }
+        ],
+        "link.hosted.5g": [
+          {
+            "from": 0,
+            "price": 1.65
+          }
+        ],
+        "link.hosted.10g": [
+          {
+            "from": 0,
+            "price": 2.48
+          }
+        ],
+        "link.dedicated.1g": [
+          {
+            "from": 0,
+            "price": 0.3
+          }
+        ],
+        "link.dedicated.10g": [
+          {
+            "from": 0,
+            "price": 2.25
+          }
+        ],
+        "link.egress": [
+          {
+            "from": 0,
+            "price": 0.02
+          }
         ]
       },
       "reserved": {
@@ -21084,6 +22668,72 @@
           {
             "from": 0,
             "price": 0.28
+          }
+        ],
+        "link.hosted.50m": [
+          {
+            "from": 0,
+            "price": 0.03
+          }
+        ],
+        "link.hosted.100m": [
+          {
+            "from": 0,
+            "price": 0.06
+          }
+        ],
+        "link.hosted.200m": [
+          {
+            "from": 0,
+            "price": 0.08
+          }
+        ],
+        "link.hosted.500m": [
+          {
+            "from": 0,
+            "price": 0.2
+          }
+        ],
+        "link.hosted.1g": [
+          {
+            "from": 0,
+            "price": 0.33
+          }
+        ],
+        "link.hosted.2g": [
+          {
+            "from": 0,
+            "price": 0.66
+          }
+        ],
+        "link.hosted.5g": [
+          {
+            "from": 0,
+            "price": 1.65
+          }
+        ],
+        "link.hosted.10g": [
+          {
+            "from": 0,
+            "price": 2.48
+          }
+        ],
+        "link.dedicated.1g": [
+          {
+            "from": 0,
+            "price": 0.3
+          }
+        ],
+        "link.dedicated.10g": [
+          {
+            "from": 0,
+            "price": 2.25
+          }
+        ],
+        "link.egress": [
+          {
+            "from": 0,
+            "price": 0.11
           }
         ]
       },
@@ -22394,6 +24044,72 @@
             "from": 0,
             "price": 0.22
           }
+        ],
+        "link.hosted.50m": [
+          {
+            "from": 0,
+            "price": 0.03
+          }
+        ],
+        "link.hosted.100m": [
+          {
+            "from": 0,
+            "price": 0.06
+          }
+        ],
+        "link.hosted.200m": [
+          {
+            "from": 0,
+            "price": 0.08
+          }
+        ],
+        "link.hosted.500m": [
+          {
+            "from": 0,
+            "price": 0.2
+          }
+        ],
+        "link.hosted.1g": [
+          {
+            "from": 0,
+            "price": 0.33
+          }
+        ],
+        "link.hosted.2g": [
+          {
+            "from": 0,
+            "price": 0.66
+          }
+        ],
+        "link.hosted.5g": [
+          {
+            "from": 0,
+            "price": 1.65
+          }
+        ],
+        "link.hosted.10g": [
+          {
+            "from": 0,
+            "price": 2.48
+          }
+        ],
+        "link.dedicated.1g": [
+          {
+            "from": 0,
+            "price": 0.3
+          }
+        ],
+        "link.dedicated.10g": [
+          {
+            "from": 0,
+            "price": 2.25
+          }
+        ],
+        "link.egress": [
+          {
+            "from": 0,
+            "price": 0.02
+          }
         ]
       },
       "reserved": {
@@ -23703,6 +25419,72 @@
             "from": 0,
             "price": 0.2
           }
+        ],
+        "link.hosted.50m": [
+          {
+            "from": 0,
+            "price": 0.03
+          }
+        ],
+        "link.hosted.100m": [
+          {
+            "from": 0,
+            "price": 0.06
+          }
+        ],
+        "link.hosted.200m": [
+          {
+            "from": 0,
+            "price": 0.08
+          }
+        ],
+        "link.hosted.500m": [
+          {
+            "from": 0,
+            "price": 0.2
+          }
+        ],
+        "link.hosted.1g": [
+          {
+            "from": 0,
+            "price": 0.33
+          }
+        ],
+        "link.hosted.2g": [
+          {
+            "from": 0,
+            "price": 0.66
+          }
+        ],
+        "link.hosted.5g": [
+          {
+            "from": 0,
+            "price": 1.65
+          }
+        ],
+        "link.hosted.10g": [
+          {
+            "from": 0,
+            "price": 2.48
+          }
+        ],
+        "link.dedicated.1g": [
+          {
+            "from": 0,
+            "price": 0.3
+          }
+        ],
+        "link.dedicated.10g": [
+          {
+            "from": 0,
+            "price": 2.25
+          }
+        ],
+        "link.egress": [
+          {
+            "from": 0,
+            "price": 0.02
+          }
         ]
       },
       "reserved": {
@@ -24999,6 +26781,72 @@
           {
             "from": 0,
             "price": 0.22
+          }
+        ],
+        "link.hosted.50m": [
+          {
+            "from": 0,
+            "price": 0.03
+          }
+        ],
+        "link.hosted.100m": [
+          {
+            "from": 0,
+            "price": 0.06
+          }
+        ],
+        "link.hosted.200m": [
+          {
+            "from": 0,
+            "price": 0.08
+          }
+        ],
+        "link.hosted.500m": [
+          {
+            "from": 0,
+            "price": 0.2
+          }
+        ],
+        "link.hosted.1g": [
+          {
+            "from": 0,
+            "price": 0.33
+          }
+        ],
+        "link.hosted.2g": [
+          {
+            "from": 0,
+            "price": 0.66
+          }
+        ],
+        "link.hosted.5g": [
+          {
+            "from": 0,
+            "price": 1.65
+          }
+        ],
+        "link.hosted.10g": [
+          {
+            "from": 0,
+            "price": 2.48
+          }
+        ],
+        "link.dedicated.1g": [
+          {
+            "from": 0,
+            "price": 0.3
+          }
+        ],
+        "link.dedicated.10g": [
+          {
+            "from": 0,
+            "price": 2.25
+          }
+        ],
+        "link.egress": [
+          {
+            "from": 0,
+            "price": 0.02
           }
         ]
       },
@@ -26309,6 +28157,72 @@
             "from": 0,
             "price": 0.232
           }
+        ],
+        "link.hosted.50m": [
+          {
+            "from": 0,
+            "price": 0.03
+          }
+        ],
+        "link.hosted.100m": [
+          {
+            "from": 0,
+            "price": 0.06
+          }
+        ],
+        "link.hosted.200m": [
+          {
+            "from": 0,
+            "price": 0.08
+          }
+        ],
+        "link.hosted.500m": [
+          {
+            "from": 0,
+            "price": 0.2
+          }
+        ],
+        "link.hosted.1g": [
+          {
+            "from": 0,
+            "price": 0.33
+          }
+        ],
+        "link.hosted.2g": [
+          {
+            "from": 0,
+            "price": 0.66
+          }
+        ],
+        "link.hosted.5g": [
+          {
+            "from": 0,
+            "price": 1.65
+          }
+        ],
+        "link.hosted.10g": [
+          {
+            "from": 0,
+            "price": 2.48
+          }
+        ],
+        "link.dedicated.1g": [
+          {
+            "from": 0,
+            "price": 0.3
+          }
+        ],
+        "link.dedicated.10g": [
+          {
+            "from": 0,
+            "price": 2.25
+          }
+        ],
+        "link.egress": [
+          {
+            "from": 0,
+            "price": 0.02
+          }
         ]
       },
       "reserved": {
@@ -27617,6 +29531,72 @@
           {
             "from": 0,
             "price": 0.22
+          }
+        ],
+        "link.hosted.50m": [
+          {
+            "from": 0,
+            "price": 0.03
+          }
+        ],
+        "link.hosted.100m": [
+          {
+            "from": 0,
+            "price": 0.06
+          }
+        ],
+        "link.hosted.200m": [
+          {
+            "from": 0,
+            "price": 0.08
+          }
+        ],
+        "link.hosted.500m": [
+          {
+            "from": 0,
+            "price": 0.2
+          }
+        ],
+        "link.hosted.1g": [
+          {
+            "from": 0,
+            "price": 0.33
+          }
+        ],
+        "link.hosted.2g": [
+          {
+            "from": 0,
+            "price": 0.66
+          }
+        ],
+        "link.hosted.5g": [
+          {
+            "from": 0,
+            "price": 1.65
+          }
+        ],
+        "link.hosted.10g": [
+          {
+            "from": 0,
+            "price": 2.48
+          }
+        ],
+        "link.dedicated.1g": [
+          {
+            "from": 0,
+            "price": 0.3
+          }
+        ],
+        "link.dedicated.10g": [
+          {
+            "from": 0,
+            "price": 2.25
+          }
+        ],
+        "link.egress": [
+          {
+            "from": 0,
+            "price": 0.02
           }
         ]
       },
@@ -28927,6 +30907,72 @@
             "from": 0,
             "price": 0.22
           }
+        ],
+        "link.hosted.50m": [
+          {
+            "from": 0,
+            "price": 0.03
+          }
+        ],
+        "link.hosted.100m": [
+          {
+            "from": 0,
+            "price": 0.06
+          }
+        ],
+        "link.hosted.200m": [
+          {
+            "from": 0,
+            "price": 0.08
+          }
+        ],
+        "link.hosted.500m": [
+          {
+            "from": 0,
+            "price": 0.2
+          }
+        ],
+        "link.hosted.1g": [
+          {
+            "from": 0,
+            "price": 0.33
+          }
+        ],
+        "link.hosted.2g": [
+          {
+            "from": 0,
+            "price": 0.66
+          }
+        ],
+        "link.hosted.5g": [
+          {
+            "from": 0,
+            "price": 1.65
+          }
+        ],
+        "link.hosted.10g": [
+          {
+            "from": 0,
+            "price": 2.48
+          }
+        ],
+        "link.dedicated.1g": [
+          {
+            "from": 0,
+            "price": 0.3
+          }
+        ],
+        "link.dedicated.10g": [
+          {
+            "from": 0,
+            "price": 2.25
+          }
+        ],
+        "link.egress": [
+          {
+            "from": 0,
+            "price": 0.045
+          }
         ]
       },
       "reserved": {
@@ -30235,6 +32281,72 @@
           {
             "from": 0,
             "price": 0.22
+          }
+        ],
+        "link.hosted.50m": [
+          {
+            "from": 0,
+            "price": 0.03
+          }
+        ],
+        "link.hosted.100m": [
+          {
+            "from": 0,
+            "price": 0.06
+          }
+        ],
+        "link.hosted.200m": [
+          {
+            "from": 0,
+            "price": 0.08
+          }
+        ],
+        "link.hosted.500m": [
+          {
+            "from": 0,
+            "price": 0.2
+          }
+        ],
+        "link.hosted.1g": [
+          {
+            "from": 0,
+            "price": 0.33
+          }
+        ],
+        "link.hosted.2g": [
+          {
+            "from": 0,
+            "price": 0.66
+          }
+        ],
+        "link.hosted.5g": [
+          {
+            "from": 0,
+            "price": 1.65
+          }
+        ],
+        "link.hosted.10g": [
+          {
+            "from": 0,
+            "price": 2.48
+          }
+        ],
+        "link.dedicated.1g": [
+          {
+            "from": 0,
+            "price": 0.3
+          }
+        ],
+        "link.dedicated.10g": [
+          {
+            "from": 0,
+            "price": 2.25
+          }
+        ],
+        "link.egress": [
+          {
+            "from": 0,
+            "price": 0.041
           }
         ]
       },
@@ -31545,6 +33657,72 @@
             "from": 0,
             "price": 0.24
           }
+        ],
+        "link.hosted.50m": [
+          {
+            "from": 0,
+            "price": 0.029
+          }
+        ],
+        "link.hosted.100m": [
+          {
+            "from": 0,
+            "price": 0.057
+          }
+        ],
+        "link.hosted.200m": [
+          {
+            "from": 0,
+            "price": 0.076
+          }
+        ],
+        "link.hosted.500m": [
+          {
+            "from": 0,
+            "price": 0.19
+          }
+        ],
+        "link.hosted.1g": [
+          {
+            "from": 0,
+            "price": 0.314
+          }
+        ],
+        "link.hosted.2g": [
+          {
+            "from": 0,
+            "price": 0.627
+          }
+        ],
+        "link.hosted.5g": [
+          {
+            "from": 0,
+            "price": 1.568
+          }
+        ],
+        "link.hosted.10g": [
+          {
+            "from": 0,
+            "price": 2.361
+          }
+        ],
+        "link.dedicated.1g": [
+          {
+            "from": 0,
+            "price": 0.285
+          }
+        ],
+        "link.dedicated.10g": [
+          {
+            "from": 0,
+            "price": 2.142
+          }
+        ],
+        "link.egress": [
+          {
+            "from": 0,
+            "price": 0.041
+          }
         ]
       },
       "reserved": {
@@ -32849,6 +35027,72 @@
           {
             "from": 0,
             "price": 0.22
+          }
+        ],
+        "link.hosted.50m": [
+          {
+            "from": 0,
+            "price": 0.03
+          }
+        ],
+        "link.hosted.100m": [
+          {
+            "from": 0,
+            "price": 0.06
+          }
+        ],
+        "link.hosted.200m": [
+          {
+            "from": 0,
+            "price": 0.08
+          }
+        ],
+        "link.hosted.500m": [
+          {
+            "from": 0,
+            "price": 0.2
+          }
+        ],
+        "link.hosted.1g": [
+          {
+            "from": 0,
+            "price": 0.33
+          }
+        ],
+        "link.hosted.2g": [
+          {
+            "from": 0,
+            "price": 0.66
+          }
+        ],
+        "link.hosted.5g": [
+          {
+            "from": 0,
+            "price": 1.65
+          }
+        ],
+        "link.hosted.10g": [
+          {
+            "from": 0,
+            "price": 2.48
+          }
+        ],
+        "link.dedicated.1g": [
+          {
+            "from": 0,
+            "price": 0.3
+          }
+        ],
+        "link.dedicated.10g": [
+          {
+            "from": 0,
+            "price": 2.25
+          }
+        ],
+        "link.egress": [
+          {
+            "from": 0,
+            "price": 0.042
           }
         ]
       },
