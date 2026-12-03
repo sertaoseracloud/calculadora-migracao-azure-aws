@@ -14,6 +14,8 @@ type CurrencyQuery = z.infer<typeof currencyQuery>;
 
 const templateBody = z.object({ from: z.enum(['azure', 'aws']).default('azure'), region: z.string().min(1).optional() });
 
+const variationQuery = z.object({ days: z.coerce.number().int().min(1).max(3650).default(30) });
+
 const importSchema = z.union([resourceListSchema, z.object({ resources: resourceListSchema })]);
 
 const stamp = () => new Date().toISOString().slice(0, 10);
@@ -72,6 +74,11 @@ export class ReportsController {
   @Get('summary')
   summary() {
     return this.reports.summary();
+  }
+
+  @Get('variation')
+  variation(@Query({ schema: variationQuery }) q: z.infer<typeof variationQuery>) {
+    return this.reports.variation(q.days);
   }
 
   @Get('export.csv')

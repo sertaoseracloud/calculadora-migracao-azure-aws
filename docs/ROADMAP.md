@@ -160,7 +160,7 @@ Valem para todos os serviços e podem ser intercaladas com as fases acima.
 | Mais regiões ✅ | Entregue: 12 pares (América do Norte, Brasil, Europa, Índia, Sudeste Asiático, Japão e Austrália), todos com preços reais. Outros pares só exigem incluí-los no catálogo (a coleta cresce ~1 min por região) | P |
 | Importar o ambiente atual | Ler a exportação de custos da Azure (Cost Management) ou da AWS (CUR) e montar o relatório automaticamente | G |
 | Modelos de arquitetura ✅ | Entregue: 5 modelos (app web com banco e cache, microsserviços em Kubernetes, serverless, plataforma de dados, lift-and-shift Windows com SQL Server) adicionados ao relatório num clique, nas duas direções | P |
-| Histórico de preços | Guardar cada coleta diária e mostrar variação ao longo do tempo | M |
+| Histórico de preços ✅ | Entregue: cada coleta grava as mudanças de preço em `data/price-history.json` (preenchido com as coletas já commitadas); seção de histórico com filtros e variação do relatório desde 7/30/90 dias ou 1 ano | M |
 
 ## Como adicionar um serviço
 

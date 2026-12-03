@@ -163,6 +163,7 @@
             <tfoot id="reportFoot"></tfoot>
           </table>
         </div>
+        <p id="reportVariation" class="variation hidden"></p>
         <div class="templates">
           <label>Modelo de arquitetura
             <select id="templateSel"></select>
@@ -171,6 +172,48 @@
           <p id="templateDesc" class="hint"></p>
         </div>
         <p id="reportEmpty" class="empty">Nenhum recurso no relatório ainda. Configure um recurso acima e clique em <b>Adicionar ao relatório</b>, ou comece por um modelo de arquitetura.</p>
+      </section>
+
+      <!-- HISTÓRICO DE PREÇOS -->
+      <section class="card history span-all">
+        <div class="card-head">
+          <h2>5. Histórico de preços</h2>
+          <div class="btn-row history-filters">
+            <label>Provedor
+              <select id="histProvider">
+                <option value="">Todos</option>
+                <option value="azure">Azure</option>
+                <option value="aws">AWS</option>
+              </select>
+            </label>
+            <label>Região <select id="histRegion"></select></label>
+            <label>Período
+              <select id="histDays">
+                <option value="7">7 dias</option>
+                <option value="30" selected>30 dias</option>
+                <option value="90">90 dias</option>
+                <option value="365">1 ano</option>
+              </select>
+            </label>
+          </div>
+        </div>
+        <p id="histSummary" class="hint"></p>
+        <div class="table-wrap">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>Coleta</th>
+                <th>Provedor</th>
+                <th>Região</th>
+                <th>Item</th>
+                <th class="num">Antes</th>
+                <th class="num">Agora</th>
+                <th class="num">Variação</th>
+              </tr>
+            </thead>
+            <tbody id="histBody"></tbody>
+          </table>
+        </div>
       </section>
 
       <p class="disclaimer span-all" id="disclaimer"></p>

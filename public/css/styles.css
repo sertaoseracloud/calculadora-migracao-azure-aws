@@ -199,3 +199,11 @@ td.down { color: var(--down); }
 .templates { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line); }
 .templates label { flex: 1 1 280px; }
 .templates .hint { flex-basis: 100%; margin: 0; color: var(--muted); font-size: 12px; }
+.variation { margin: 10px 0 0; font-size: 13px; color: var(--muted); }
+.variation b.up { color: var(--up); }
+.variation b.down { color: var(--down); }
+.history-filters label { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+.history-filters select { width: auto; }
+.history-table td.up { color: var(--up); }
+.history-table td.down { color: var(--down); }
+#histSummary { margin: 0 0 8px; color: var(--muted); font-size: 13px; }
