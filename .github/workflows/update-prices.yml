@@ -26,7 +26,7 @@ jobs:
         run: |
           git config user.name "price-bot"
           git config user.email "price-bot@users.noreply.github.com"
-          git add data/prices.json
+          git add data/prices.json data/price-history.json
           if git diff --cached --quiet; then
             echo "Sem alterações."
           else

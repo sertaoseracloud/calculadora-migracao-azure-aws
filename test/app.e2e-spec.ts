@@ -1,6 +1,6 @@
 import { INestApplication, StandardSchemaValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import request from 'supertest';
@@ -255,6 +255,39 @@ describe('API (e2e)', () => {
 
     await request(http).post('/api/reports/templates/nao-existe').send({ from: 'azure' }).expect(404);
     await request(http).post('/api/reports/templates/web-app').send({ from: 'gcp' }).expect(400);
+    await request(http).delete('/api/reports/resources').expect(204);
+  });
+
+  it('histórico de preços e variação do relatório', async () => {
+    const http = app.getHttpServer();
+    // sem histórico: sem referência para comparar
+    expect((await request(http).get('/api/reports/variation').expect(200)).body.baselineAt).toBeNull();
+
+    // coleta anterior (01/11) com a D4s_v5 mais barata
+    const history = {
+      version: 1,
+      entries: [
+        {
+          generatedAt: PRICES_FIXTURE.generatedAt,
+          previousAt: '2026-11-01T00:00:00Z',
+          changes: [{ provider: 'azure', region: 'eastus', path: ['instances', 'Standard_D4s_v5'], from: 0.18, to: 0.192 }],
+        },
+      ],
+    };
+    await writeFile(join(dir, 'price-history.json'), JSON.stringify(history));
+
+    const h = await request(http).get('/api/prices/history?days=60').expect(200);
+    expect(h.body).toMatchObject({ collections: 1, total: 1, oldestAt: '2026-11-01T00:00:00Z' });
+    expect(h.body.changes[0]).toMatchObject({ provider: 'azure', label: 'Standard_D4s_v5 (Linux)', unit: 'hora', from: 0.18, to: 0.192, pct: 6.67 });
+    expect((await request(http).get('/api/prices/history?days=60&provider=aws').expect(200)).body.total).toBe(0);
+    await request(http).get('/api/prices/history?days=0').expect(400);
+
+    await request(http).post('/api/reports/resources').send(sampleVmResource()).expect(201);
+    const v = await request(http).get('/api/reports/variation?days=30').expect(200);
+    expect(v.body.baselineAt).toBe('2026-11-01T00:00:00Z');
+    expect(v.body.source.diff).toBeCloseTo(2 * 730 * 0.012, 2);
+    expect(v.body.target.diff).toBe(0);
+    expect(v.body.items).toHaveLength(1);
     await request(http).delete('/api/reports/resources').expect(204);
   });
 });

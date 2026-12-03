@@ -57,6 +57,9 @@ Abra http://localhost:3000. Durante o desenvolvimento use `npm run start:dev` (c
 - **Modelos de arquitetura**: conjuntos prontos (app web com banco e cache, microsserviços em Kubernetes, serverless
   orientado a eventos, plataforma de dados, lift-and-shift Windows com SQL Server) adicionados ao relatório num clique,
   na direção e região escolhidas; cada recurso continua editável. Definidos em `src/catalog/templates.data.ts`.
+- **Histórico de preços**: cada coleta grava em `data/price-history.json` só os preços que mudaram. A seção
+  "Histórico de preços" lista as mudanças (filtro por provedor, região e período) e o relatório mostra quanto os
+  totais variaram só por preço desde a coleta de referência (7, 30, 90 dias ou 1 ano).
 - **Relatório** salvo no servidor (`data/reports.json`) com totais mensais e anuais; exportação **CSV** (Excel pt-BR),
   **JSON** (reimportável) e página **Imprimir / PDF**.
 
@@ -78,11 +81,18 @@ Os preços ficam em `data/prices.json`. A atualização acontece de três formas
    ```powershell
    powershell -ExecutionPolicy Bypass -File scripts\register-daily-task.ps1 -Time 07:00
    ```
-3. **GitHub Actions** (`.github/workflows/update-prices.yml`): diariamente, com commit de `data/prices.json`.
+3. **GitHub Actions** (`.github/workflows/update-prices.yml`): diariamente, com commit de `data/prices.json` e
+   `data/price-history.json`.
 
 Manual: `npm run update-prices` (após o build) ou o botão **Atualizar agora** na página.
 A coleta leva cerca de 16 minutos para as 24 regiões (o EC2 da AWS vem em CSV de ~200–300 MB por região, processado
 em streaming).
+
+**Histórico**: a cada coleta, os preços novos são comparados com os anteriores e as mudanças vão para
+`data/price-history.json` (coletas sem mudança também entram, para mostrar que o preço foi conferido). Com o
+snapshot atual e esse log, os preços de qualquer coleta passada são reconstruídos desfazendo as mudanças posteriores.
+Só contam mudanças de valores que existiam nas duas coletas (preços novos do catálogo não são variação), regiões
+mantidas por falha na coleta são ignoradas e o log guarda as últimas 730 coletas.
 
 O que é coletado:
 
@@ -173,6 +183,7 @@ não é aplicada.
 | GET | `/api/catalog` | Serviços, regiões, instâncias, discos e equivalências |
 | GET | `/api/prices` | Preços normalizados (USD) por provedor/região |
 | GET | `/api/prices/status` | Data da coleta, avisos, próxima execução do cron |
+| GET | `/api/prices/history?days=30&provider=&region=&limit=` | Mudanças de preço no período (mais novas primeiro) |
 | POST | `/api/prices/refresh` | Dispara a coleta (202) |
 | POST | `/api/calculator/calculate` | Comparativo mensal de um recurso |
 | GET | `/api/calculator/default?from=azure&service=vm` | Configuração inicial (`kubernetes`, `vm`, `disk`, `storage`, `network`, `database`, `containers`, `integration`, `operations`, `analytics`) |
@@ -187,6 +198,7 @@ não é aplicada.
 | DELETE | `/api/reports/resources` | Limpa o relatório |
 | POST | `/api/reports/import` | Importa JSON exportado |
 | GET | `/api/reports/summary` | Totais do relatório |
+| GET | `/api/reports/variation?days=30` | Variação dos totais só por preço desde a coleta de referência |
 | GET | `/api/reports/export.csv?currency=BRL&rate=5.5` | CSV |
 | GET | `/api/reports/export.json` | JSON |
 | GET | `/api/reports/print?currency=USD` | HTML para imprimir / PDF |
@@ -208,12 +220,13 @@ src/
   main.ts                    bootstrap (validação global, porta)
   app.module.ts              Schedule + ServeStatic + módulos
   catalog/                   especificações e equivalências (sem preços)
-  pricing/                   clients Azure/AWS, PriceStore, PricingService, cron diário, /api/prices
+  pricing/                   clients Azure/AWS, PriceStore, histórico, PricingService, cron diário, /api/prices
   calculator/                CalculatorService (cálculo, sugestões), schemas Zod, /api/calculator
   reports/                   repositório em arquivo, exportação CSV/JSON/HTML, /api/reports
   cli/update-prices.ts       coleta sem servidor (Agendador de Tarefas / CI)
 public/                      frontend (HTML/CSS/JS) que consome a API
 data/prices.json             preços coletados
+data/price-history.json      mudanças de preço entre coletas
 scripts/register-daily-task.ps1
 ```
 

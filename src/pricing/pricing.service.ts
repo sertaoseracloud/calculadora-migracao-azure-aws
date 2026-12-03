@@ -3,6 +3,7 @@ import { CATALOG } from '../catalog/catalog.data.js';
 import type { Provider } from '../catalog/catalog.types.js';
 import { AWS_BULK, AwsPricingClient } from './aws-pricing.client.js';
 import { AZURE_API, AzurePricingClient } from './azure-pricing.client.js';
+import { PriceHistoryStore } from './price-history.js';
 import { PriceStore } from './price-store.service.js';
 import { USAGE_PRICE_KEYS, type PriceData, type RegionPrices } from './pricing.types.js';
 
@@ -22,6 +23,7 @@ export class PricingService {
 
   constructor(
     private readonly store: PriceStore,
+    private readonly history: PriceHistoryStore,
     private readonly azure: AzurePricingClient,
     private readonly aws: AwsPricingClient,
   ) {}
@@ -91,6 +93,8 @@ export class PricingService {
       }
 
       await this.store.save(out);
+      // o histórico não pode derrubar a coleta
+      await this.history.record(previous, out).catch((e) => this.logger.warn(`Histórico não gravado: ${e instanceof Error ? e.message : e}`));
       out.warnings.forEach((w) => this.logger.warn(w));
       this.lastRun = { startedAt, finishedAt: new Date().toISOString(), ok: true, warnings: out.warnings };
       this.logger.log('Preços atualizados.');

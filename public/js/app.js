@@ -367,13 +367,96 @@
 
   async function loadSummary() {
     try {
-      state.summary = await api('/api/reports/summary');
+      [state.summary, state.variation] = await Promise.all([
+        api('/api/reports/summary'),
+        api(`/api/reports/variation?days=${$('histDays').value}`).catch(() => null),
+      ]);
       state.report = state.summary.items.map((i) => i.resource);
     } catch (e) {
       toast('Erro ao carregar relatório: ' + e.message, true);
     }
     renderReport();
   }
+
+  const fmtDay = (iso) => (iso ? new Date(iso).toLocaleDateString('pt-BR') : '—');
+  const pctLabel = (p) => `${p > 0 ? '+' : ''}${p.toLocaleString('pt-BR')}%`;
+
+  // Quanto o relatório mudou só por variação de preço desde a coleta de referência
+  function renderVariation() {
+    const el = $('reportVariation');
+    const v = state.variation;
+    const items = state.summary ? state.summary.items : [];
+    if (!items.length || !v || !v.baselineAt) {
+      el.classList.add('hidden');
+      return;
+    }
+    el.classList.remove('hidden');
+    const part = (label, s) =>
+      `${label} <b class="${s.diff > 0 ? 'up' : s.diff < 0 ? 'down' : ''}">${s.diff > 0 ? '+' : ''}${esc(money(s.diff))} (${pctLabel(s.pct)})</b>`;
+    el.innerHTML = v.items.length
+      ? `Variação de preço desde a coleta de ${esc(fmtDay(v.baselineAt))}: ${part('origem', v.source)} · ${part('destino', v.target)} · ` +
+        `${v.items.length} recurso(s) afetado(s): ${v.items.map((i) => esc(i.name)).join(', ')}.`
+      : `Sem variação de preço nos recursos do relatório desde a coleta de ${esc(fmtDay(v.baselineAt))}.`;
+  }
+
+  async function loadHistory() {
+    const q = new URLSearchParams({ days: $('histDays').value });
+    if ($('histProvider').value) q.set('provider', $('histProvider').value);
+    if ($('histRegion').value) q.set('region', $('histRegion').value);
+    try {
+      state.history = await api(`/api/prices/history?${q}`);
+    } catch (e) {
+      state.history = null;
+      toast('Erro ao carregar histórico: ' + e.message, true);
+    }
+    renderHistory();
+  }
+
+  function renderHistory() {
+    const h = state.history;
+    if (!h) {
+      $('histSummary').textContent = '';
+      $('histBody').innerHTML = '';
+      return;
+    }
+    const since = h.oldestAt ? ` Histórico disponível desde ${fmtDay(h.oldestAt)}.` : '';
+    $('histSummary').textContent =
+      `${h.collections} coleta(s) no período, ${h.total} mudança(s) de preço` +
+      (h.total > h.changes.length ? ` (mostrando as ${h.changes.length} mais recentes)` : '') +
+      `.${since} Cada coleta diária grava só os preços que mudaram.`;
+    const regionName = (p, id) => (state.catalog.regions[p].find((r) => r.id === id) || { name: id }).name;
+    $('histBody').innerHTML = h.changes.length
+      ? h.changes
+          .map(
+            (c) => `<tr>
+        <td>${esc(fmtDate(c.generatedAt))}</td>
+        <td>${esc(provShort(c.provider))}</td>
+        <td>${esc(regionName(c.provider, c.region))}</td>
+        <td>${esc(c.label)}</td>
+        <td class="num">${esc(money(c.from))}<small>/${esc(c.unit)}</small></td>
+        <td class="num">${esc(money(c.to))}<small>/${esc(c.unit)}</small></td>
+        <td class="num ${c.to > c.from ? 'up' : 'down'}">${c.pct == null ? '—' : esc(pctLabel(c.pct))}</td>
+      </tr>`,
+          )
+          .join('')
+      : `<tr><td colspan="7" class="empty">Nenhuma mudança de preço no período: os preços oficiais seguem iguais.</td></tr>`;
+  }
+
+  function fillHistoryRegions() {
+    const p = $('histProvider').value;
+    const regs = p ? state.catalog.regions[p] : [];
+    $('histRegion').innerHTML = `<option value="">Todas</option>` + regs.map((r) => `<option value="${esc(r.id)}">${esc(r.name)}</option>`).join('');
+    $('histRegion').disabled = !p;
+  }
+  $('histProvider').addEventListener('change', () => {
+    fillHistoryRegions();
+    loadHistory();
+  });
+  $('histRegion').addEventListener('change', loadHistory);
+  $('histDays').addEventListener('change', () => {
+    loadHistory();
+    loadSummary();
+  });
 
   function exportUrl(kind) {
     const q = new URLSearchParams({ currency: state.currency.code, rate: String(state.currency.rate) });
@@ -389,6 +472,7 @@
     if (!items.length) {
       $('reportBody').innerHTML = '';
       $('reportFoot').innerHTML = '';
+      renderVariation();
       return;
     }
     const cls = (d) => (d > 0 ? 'up' : d < 0 ? 'down' : '');
@@ -420,6 +504,7 @@
         <td class="num ${cls(rep.diff)}">${sign(rep.diff)}${esc(money(rep.diff))}<br><small>${sign(rep.annualDiff)}${esc(money(rep.annualDiff))}/ano</small></td>
         <td></td>
       </tr>`;
+    renderVariation();
   }
 
   function renderEditState() {
@@ -698,6 +783,7 @@
     renderConfig();
     renderResult();
     renderReport();
+    renderHistory();
     saveLocal();
   });
   $('rate').addEventListener('input', (e) => {
@@ -705,6 +791,7 @@
     renderConfig();
     renderResult();
     renderReport();
+    renderHistory();
     saveLocal();
   });
 
@@ -715,6 +802,8 @@
     return;
   }
   $('service').innerHTML = options(Object.values(state.catalog.services), null, (s) => s.label);
+  fillHistoryRegions();
+  loadHistory();
   $('templateSel').innerHTML = options(state.templates, state.templates[0]?.id, (t) => `${t.name} (${t.resources} recursos)`);
   $('disclaimer').textContent =
     state.catalog.meta.note + ' Confira valores finais nas calculadoras oficiais (azure.microsoft.com/pricing/calculator e calculator.aws).';
