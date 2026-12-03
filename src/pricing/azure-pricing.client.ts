@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { APP_SERVICE_PLANS, AZURE_DB_SKUS, CDN_AZURE_ZONES, SYNAPSE_DWU, AZURE_REDIS_SKUS, CATALOG } from '../catalog/catalog.data.js';
+import { APP_SERVICE_PLANS, AZURE_DB_SKUS, AZURE_DOCDB_METERS, AZURE_DOCDB_TIERS, CDN_AZURE_ZONES, SYNAPSE_DWU, AZURE_REDIS_SKUS, CATALOG } from '../catalog/catalog.data.js';
 import { fetchRetry } from './fetch-retry.js';
 import type { DiskTierPrice, PriceTier, RegionPrices } from './pricing.types.js';
 
@@ -191,6 +191,13 @@ export class AzurePricingClient {
     set('nosql.serverless', cm('Azure Cosmos DB serverless', 'RUs', '1M RUs'));
     set('nosql.provisioned', cm('Azure Cosmos DB', 'RUs', '100 RU/s'));
     set('nosql.storage', cm('Azure Cosmos DB', 'RUs', 'Data Stored'));
+
+    // Azure DocumentDB (MongoDB vCore): preço do nó por tier (os tiers M30+ usam o medidor "Worker Node") e GB provisionado
+    const docdb = await this.query(
+      `serviceName eq 'Azure Cosmos DB' and armRegionName eq '${region}' and priceType eq 'Consumption' and productName eq 'Azure DocumentDB'`,
+    );
+    for (const t of AZURE_DOCDB_TIERS) set(`docdb.node.${t.id}`, docdb.filter((i) => i.skuName === AZURE_DOCDB_METERS[t.id] && i.meterName === 'vCore'));
+    set('docdb.storage', docdb.filter((i) => i.skuName === 'General Purpose Storage' && i.meterName === 'General Purpose Storage Data Stored'));
 
     await this.appPlatform(region, u);
     await this.integration(region, u);

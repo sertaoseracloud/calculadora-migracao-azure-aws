@@ -26,6 +26,7 @@ com várias dimensões de cobrança (2+ semanas).
 | Cache Redis | Azure Cache for Redis (Standard/Premium) | ElastiCache for Redis |
 | SQL Server | Azure SQL Database (vCore) | RDS for SQL Server |
 | NoSQL | Cosmos DB (API NoSQL) | DynamoDB |
+| MongoDB compatível | Azure DocumentDB (vCore) | Amazon DocumentDB |
 | Containers sem cluster | Container Apps (consumo) | ECS no Fargate |
 | Registro de imagens | Container Registry | ECR |
 | Funções | Azure Functions (Flex Consumption) | Lambda |
@@ -38,6 +39,7 @@ com várias dimensões de cobrança (2+ semanas).
 | VPN site-to-site ✅ | VPN Gateway | Site-to-Site VPN |
 | Firewall gerenciado | Azure Firewall Standard | Network Firewall |
 | DNS público | Azure DNS | Route 53 |
+| CDN | Azure Front Door (Standard/Premium) | CloudFront |
 | Segredos | Key Vault | Secrets Manager |
 | Logs | Log Analytics | CloudWatch Logs |
 | Data warehouse | Synapse dedicated SQL pool | Redshift RA3 |
@@ -59,16 +61,16 @@ O que quase toda migração tem além de compute. Implementada com um modelo gen
 > **Egress** entrou como item do serviço Rede. A franquia de 100 GB/mês da AWS é por conta e não consta da API
 > de preços, por isso não é aplicada.
 
-## Fase 2 — Bancos de dados gerenciados 🟡 em andamento
+## Fase 2 — Bancos de dados gerenciados ✅ entregue
 
 O maior custo depois de compute na maioria dos ambientes. **Entregues:** PostgreSQL, MySQL, SQL Server, Cosmos DB ⇄
-DynamoDB e cache Redis, como itens do serviço "Bancos de dados" (mesmo modelo de itens de uso da Fase 1).
-**Pendente:** MongoDB compatível (DocumentDB).
+DynamoDB, MongoDB compatível (Azure DocumentDB ⇄ Amazon DocumentDB) e cache Redis, como itens do serviço "Bancos de
+dados" (mesmo modelo de itens de uso da Fase 1).
 
-> **DocumentDB:** a Retail Prices API publica para o Azure DocumentDB (antigo Cosmos DB for MongoDB vCore) dois
-> preços de nó por tamanho (`Coordinator Node` e `Worker Node`), e a página de preços carrega os valores
-> dinamicamente, então não deu para confirmar qual medidor vale para um cluster M30–M80. Do lado AWS, o
-> DocumentDB também cobra I/O por milhão de operações. Fica para quando o medidor estiver confirmado.
+> **DocumentDB:** na Retail Prices API, os tiers M30–M200 do Azure DocumentDB batem com o medidor `Worker Node`
+> (M30 = 2 vCores = US$ 0,28575/h em eastus); os tiers burstable M10/M20/M25 usam B1MS/B2S/B2MS. A documentação
+> confirma a cobrança por shard (tier + GB provisionado), sem I/O nem backup à parte. O medidor `Coordinator Node`
+> não entra. Do lado AWS, só o DocumentDB baseado em instância (elastic clusters e serverless ficam de fora).
 
 > Aurora não entrou: o equivalente direto do Flexible Server é o RDS. A cobrança de I/O do Aurora Standard
 > depende do volume de operações, que a calculadora ainda não pede.
@@ -80,7 +82,7 @@ DynamoDB e cache Redis, como itens do serviço "Bancos de dados" (mesmo modelo d
 | SQL Server ✅ | Azure SQL Database / SQL Managed Instance | RDS for SQL Server (`AmazonRDS`) | vCore-hora com licença + GB-mês; vários modelos (DTU, vCore, serverless) | G |
 | Cache ✅ | Azure Cache for Redis (`Redis Cache`) | ElastiCache (`AmazonElastiCache`) | Nó-hora por tamanho | P |
 | NoSQL ✅ | Cosmos DB (`Azure Cosmos DB`) | DynamoDB (`AmazonDynamoDB`) | RU/s ⇄ RCU/WCU ou sob demanda — não há equivalência direta de unidade | G |
-| MongoDB compatível | Cosmos DB for MongoDB | DocumentDB (`AmazonDocDB`) | Instância-hora + I/O + GB | M |
+| MongoDB compatível ✅ | Azure DocumentDB (antigo Cosmos DB for MongoDB vCore) | DocumentDB (`AmazonDocDB`) | Nó/instância-hora + GB (+ I/O na AWS padrão) | M |
 
 ## Fase 3 — Containers e serverless ✅ entregue
 

@@ -1,4 +1,4 @@
-import { APP_SERVICE_PLANS, AWS_DB_SKUS, CDN_AWS_GEOS, CDN_AZURE_ZONES, REDSHIFT_NODES, SYNAPSE_DWU, AWS_REDIS_SKUS, AWS_SQL_SKUS, AZURE_DB_SKUS, AZURE_REDIS_SKUS } from '../catalog/catalog.data.js';
+import { APP_SERVICE_PLANS, AWS_DB_SKUS, AWS_DOCDB_SKUS, AZURE_DOCDB_TIERS, CDN_AWS_GEOS, CDN_AZURE_ZONES, REDSHIFT_NODES, SYNAPSE_DWU, AWS_REDIS_SKUS, AWS_SQL_SKUS, AZURE_DB_SKUS, AZURE_REDIS_SKUS } from '../catalog/catalog.data.js';
 import type { DbSkuDef, Provider } from '../catalog/catalog.types.js';
 
 export type ReservationTerm = '1yr' | '3yr';
@@ -67,6 +67,9 @@ const AZURE_EXTRA_KEYS: Record<string, string> = {
   'nosql.serverless': 'milhão de RU',
   'nosql.provisioned': '100 RU/s-hora',
   'nosql.storage': 'GB-mês',
+  // MongoDB compatível (Azure DocumentDB): nó-hora por tier e GB-mês provisionado
+  ...Object.fromEntries(AZURE_DOCDB_TIERS.map((t) => [`docdb.node.${t.id}`, 'nó-hora'])),
+  'docdb.storage': 'GB-mês',
   // containers e serverless
   'containers.vcpu': 'vCPU-hora',
   'containers.mem': 'GB-hora',
@@ -136,6 +139,11 @@ function awsExtraKeys(): Record<string, string> {
     'nosql.rcu': 'RCU-hora',
     'nosql.wcu': 'WCU-hora',
     'nosql.storage': 'GB-mês',
+    // Amazon DocumentDB: instância-hora (padrão e I/O-Optimized), GB-mês e milhão de I/O (só no padrão)
+    ...Object.fromEntries(AWS_DOCDB_SKUS.flatMap((s) => [[`docdb.instance.${s.id}`, 'hora'], [`docdb.iopt.${s.id}`, 'hora']])),
+    'docdb.storage': 'GB-mês',
+    'docdb.storage.iopt': 'GB-mês',
+    'docdb.io': 'milhão de I/O',
     'containers.vcpu': 'vCPU-hora',
     'containers.mem': 'GB-hora',
     'registry.storage': 'GB-mês',

@@ -542,4 +542,43 @@ describe('CalculatorService', () => {
       expect(swapped.items[0].values).toMatchObject({ geo: 'japan', tier: 'standard', tTier: 'premium' });
     });
   });
+
+  describe('MongoDB compatível (DocumentDB)', () => {
+    const docdb = (values: Record<string, number | string>) => {
+      const r = calc.defaultResource('azure', 'database') as UsageResource;
+      const def = calc.defaultUsageItem('database', 'documentdb', 'azure');
+      return calc.calculate({ ...r, items: [{ ...def, values: { ...def.values, ...values } }] });
+    };
+
+    it('M30 com HA ⇄ db.r6g.large com réplica: 2 nós; disco por nó na Azure e do cluster na AWS; I/O só na AWS', () => {
+      const res = docdb({});
+      const line = (c: string) => res.lines.find((l) => l.component.startsWith(c))!;
+      expect(line('Instância').source.monthly).toBeCloseTo(2 * 730 * 0.28575, 2);
+      expect(line('Instância').target.monthly).toBeCloseTo(2 * 730 * 0.26315, 2);
+      expect(line('Armazenamento').source.monthly).toBeCloseTo(128 * 2 * 0.115, 2);
+      expect(line('Armazenamento').target.monthly).toBeCloseTo(128 * 0.1, 2);
+      expect(line('I/O').source.monthly).toBe(0);
+      expect(line('I/O').target.monthly).toBeCloseTo(20, 2);
+      expect(res.missing).toEqual([]);
+    });
+
+    it('I/O-Optimized usa a instância e o GB próprios e não cobra I/O; sem HA é 1 nó', () => {
+      const res = docdb({ sku: 'M40', tSku: 'db.r6g.xlarge', ha: 'none', tHa: 'single', tStorageMode: 'iopt' });
+      const line = (c: string) => res.lines.find((l) => l.component.startsWith(c))!;
+      expect(line('Instância').source.monthly).toBeCloseTo(730 * 0.5715, 2);
+      expect(line('Instância').target.monthly).toBeCloseTo(730 * 0.5789, 2);
+      expect(line('Armazenamento').source.monthly).toBeCloseTo(128 * 0.115, 2);
+      expect(line('Armazenamento').target.monthly).toBeCloseTo(128 * 0.3, 2);
+      expect(line('I/O').target.monthly).toBe(0);
+      expect(res.missing).toEqual([]);
+    });
+
+    it('a equivalência mapeia tier ⇄ instância e inverte com a direção', () => {
+      const def = calc.defaultUsageItem('database', 'documentdb', 'azure');
+      expect(def.values).toMatchObject({ sku: 'M30', tSku: 'db.r6g.large', storageMode: 'included', tStorageMode: 'standard' });
+      const r = calc.defaultResource('azure', 'database') as UsageResource;
+      const swapped = calc.swapDirection({ ...r, items: [def] }) as UsageResource;
+      expect(swapped.items[0].values).toMatchObject({ sku: 'db.r6g.large', tSku: 'M30', ha: 'replica', tHa: 'zone', storageMode: 'standard', tStorageMode: 'included' });
+    });
+  });
 });
