@@ -7,7 +7,7 @@ Serviços: **Kubernetes (AKS ⇄ EKS)**, **máquinas virtuais (Azure VM ⇄ EC2)
 Cosmos DB ⇄ DynamoDB, Azure DocumentDB ⇄ Amazon DocumentDB, Azure Cache for Redis ⇄ ElastiCache)** e **containers e serverless (Container Apps ⇄ Fargate,
 Container Registry ⇄ ECR, Functions ⇄ Lambda, App Service ⇄ App Runner)** e **integração e mensageria (Service Bus ⇄
 SQS, Event Grid ⇄ EventBridge/SNS, Event Hubs ⇄ Kinesis/MSK, Service Bus Premium ⇄ Amazon MQ, API Management ⇄ API Gateway)** e **rede, segurança e operação (NAT, VPN, ExpressRoute ⇄ Direct Connect, Azure Backup ⇄ AWS Backup, firewall, DNS,
-segredos e logs)** e **dados e analytics (Synapse ⇄ Redshift, Data Factory ⇄ Glue)**. Backend em **NestJS 12**; o frontend é estático e servido pelo próprio Nest.
+segredos e logs)** e **dados e analytics (Synapse ⇄ Redshift, Synapse serverless ⇄ Redshift Serverless, Data Factory ⇄ Glue)**. Backend em **NestJS 12**; o frontend é estático e servido pelo próprio Nest.
 
 ## Como rodar
 
@@ -192,6 +192,9 @@ O que é coletado:
     GB) ⇄ Redshift RA3 provisionado (nó-hora × nós; Redshift Managed Storage por GB). Não há equivalência oficial entre
     DWU e nós: o par sugerido é o cluster com memória total ≥ à do nível de DWU. Os dois podem ser pausados, então
     só as horas ligadas entram.
+  - Synapse serverless SQL pool (por TB de dados lidos; dados no Data Lake, cobrados como Blob Hot) ⇄ Redshift
+    Serverless (RPU-hora da capacidade base enquanto há consultas; Redshift Managed Storage por GB). Os modelos não se
+    convertem: informe os TB lidos (Azure) e a capacidade base e as horas com consultas ativas (AWS).
   - Data Factory (atividade de cópia por DIU-hora ou data flow General Purpose por vCore-hora, + orquestração por mil
     execuções de atividade) ⇄ Glue ETL ou Flex (DPU-hora; gatilhos e workflows não são cobrados). A capacidade por
     execução é informada por lado (1 DPU = 4 vCPU: 8 vCores ⇄ 2 DPUs).

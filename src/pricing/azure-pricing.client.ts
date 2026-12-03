@@ -206,7 +206,7 @@ export class AzurePricingClient {
     return u;
   }
 
-  /** Synapse dedicated SQL pool (DWU-hora + armazenamento) e Data Factory (cópia, data flow e orquestração). */
+  /** Synapse dedicated SQL pool (DWU-hora + armazenamento), serverless SQL pool (TB processado) e Data Factory (cópia, data flow e orquestração). */
   private async analytics(region: string, u: Record<string, PriceTier[]>) {
     const flat = (key: string, price: number | undefined, mult = 1) => {
       if (price != null) u[key] = [{ from: 0, price: Math.round(price * mult * 1e12) / 1e12 }];
@@ -218,6 +218,7 @@ export class AzurePricingClient {
     // "100 DWUs" com skuName = nível (DW500c): preço por hora do pool inteiro
     for (const d of SYNAPSE_DWU) flat(`warehouse.${d.id}`, find(syn, 'Azure Synapse Analytics Dedicated SQL Pool', d.id, '100 DWUs'));
     flat('warehouse.storage', find(syn, 'Azure Synapse Analytics SQL Provisioned Storage', 'Standard', 'Standard Data Stored'), 1 / 1024); // TB -> GB
+    flat('warehouse.serverless.tb', find(syn, 'Azure Synapse Analytics Serverless SQL Pool', 'Standard', 'Standard Data Processed'));
 
     const adf = await this.query(`serviceName eq 'Azure Data Factory v2' and armRegionName eq '${region}' and priceType eq 'Consumption'`);
     flat('etl.copy', find(adf, 'Azure Data Factory v2', 'Cloud', 'Cloud Data Movement'));

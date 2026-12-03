@@ -48,6 +48,7 @@ com várias dimensões de cobrança (2+ semanas).
 | Segredos | Key Vault | Secrets Manager |
 | Logs | Log Analytics | CloudWatch Logs |
 | Data warehouse | Synapse dedicated SQL pool | Redshift RA3 |
+| Data warehouse serverless | Synapse serverless SQL pool | Redshift Serverless |
 | ETL / orquestração | Data Factory | Glue |
 
 ## Fase 1 — Armazenamento e rede básica ✅ entregue
@@ -159,8 +160,8 @@ Custos "escondidos" que costumam surpreender depois da migração.
 ## Fase 6 — Dados e analytics ✅ entregue
 
 Itens do serviço "Dados e analytics". O par Synapse ⇄ Redshift é sugerido pela memória total, porque não há
-equivalência oficial entre DWU e nós; Synapse serverless e Redshift Serverless ficaram de fora (cobram por TB lido e
-por RPU-hora, modelos que não se comparam diretamente).
+equivalência oficial entre DWU e nós; Synapse serverless ⇄ Redshift Serverless entra como item
+à parte: um cobra por TB lido e o outro por RPU-hora enquanto há consultas, então o usuário informa os dois volumes.
 
 Modelos mais heterogêneos; entram por último.
 

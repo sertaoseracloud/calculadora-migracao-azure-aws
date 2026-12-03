@@ -1124,6 +1124,25 @@ export class CalculatorService {
           lines.push({ component: `Armazenamento — ${label}`, source: storage(from), target: storage(to) });
           break;
         }
+        case 'serverlessWarehouse': {
+          const tb = num('tbScanned');
+          const rpu = num('rpu');
+          const activeHours = Math.min(num('activeHours'), CATALOG.meta.hoursPerMonth);
+          const gb = num('storageGb');
+          const reg = (p: Provider) => (p === from ? sReg : tReg);
+          // Synapse serverless: por TB lido; Redshift Serverless: RPU-hora da capacidade base enquanto há consultas
+          const compute = (p: Provider) =>
+            p === 'azure'
+              ? side(p, reg(p), 'warehouse.serverless.tb', tb, `${product(p)} · dados processados`, `${fmt(tb)} TB`, '/TB')
+              : side(p, reg(p), 'warehouse.serverless.rpu', rpu * activeHours, `${product(p)} · ${fmt(rpu)} RPUs`, `${fmt(rpu)} RPUs × ${fmt(activeHours)} h`, '/RPU-hora');
+          lines.push({ component: `Computação — ${label}`, source: compute(from), target: compute(to) });
+          const storage = (p: Provider) =>
+            p === 'azure'
+              ? side(p, reg(p), 'objects.hot.storage', gb, `${product(p)} · Data Lake (Blob Hot)`, `${fmt(gb)} GB`, '/GB-mês (média)')
+              : side(p, reg(p), 'warehouse.storage', gb, `${product(p)} · Redshift Managed Storage`, `${fmt(gb)} GB`, '/GB-mês');
+          lines.push({ component: `Armazenamento — ${label}`, source: storage(from), target: storage(to) });
+          break;
+        }
         case 'etl': {
           const runs = num('runs');
           const runHours = num('minutes') / 60;

@@ -129,6 +129,7 @@ const AZURE_EXTRA_KEYS: Record<string, string> = {
   // dados e analytics
   ...Object.fromEntries(SYNAPSE_DWU.map((d) => [`warehouse.${d.id}`, 'hora'])),
   'warehouse.storage': 'GB-mês',
+  'warehouse.serverless.tb': 'TB processado',
   'etl.copy': 'DIU-hora',
   'etl.dataflow': 'vCore-hora',
   'etl.orchestration': 'mil execuções de atividade',
@@ -203,6 +204,7 @@ function awsExtraKeys(): Record<string, string> {
     'logs.retention': 'GB-mês',
     ...Object.fromEntries(REDSHIFT_NODES.map((n) => [`warehouse.node.${n}`, 'nó-hora'])),
     'warehouse.storage': 'GB-mês',
+    'warehouse.serverless.rpu': 'RPU-hora',
     'etl.glue': 'DPU-hora',
     'etl.flex': 'DPU-hora',
   });
