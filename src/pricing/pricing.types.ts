@@ -100,6 +100,10 @@ const AZURE_EXTRA_KEYS: Record<string, string> = {
   ...Object.fromEntries(LINK_SPEEDS.flatMap((sp) => [[`link.metered.${sp.id}`, 'circuito-mês'], [`link.unlimited.${sp.id}`, 'circuito-mês']])),
   'link.egress': 'GB',
   ...Object.fromEntries(ER_GATEWAYS.map((g) => [`link.gateway.${g}`, 'hora'])),
+  // Azure Backup de VMs: instância protegida (unidade de 500 GB) e armazenamento do cofre
+  'backup.instance': 'instância protegida-mês',
+  'backup.storage.lrs': 'GB-mês',
+  'backup.storage.grs': 'GB-mês',
   'firewall.hour': 'hora',
   'firewall.gb': 'GB',
   'dns.zone': 'zona-mês',
@@ -168,6 +172,9 @@ function awsExtraKeys(): Record<string, string> {
     ...Object.fromEntries(LINK_SPEEDS.map((sp) => [`link.hosted.${sp.id}`, 'porta-hora'])),
     ...Object.fromEntries(LINK_DEDICATED_PORTS.map((d) => [`link.dedicated.${d.id}`, 'porta-hora'])),
     'link.egress': 'GB',
+    // AWS Backup de EC2: snapshots do EBS (camadas padrão e de arquivamento)
+    'backup.snapshot': 'GB-mês',
+    'backup.snapshot.archive': 'GB-mês',
     'firewall.hour': 'endpoint-hora',
     'firewall.gb': 'GB',
     'dns.zone': 'zona-mês',
