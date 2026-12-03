@@ -36,7 +36,8 @@
           "AWSGlue": "20261201094712",
           "AmazonElastiCache": "20261125150226",
           "AmazonEC2": "20261201195509",
-          "AmazonCloudFront": "20261019150500"
+          "AmazonCloudFront": "20261019150500",
+          "AmazonDocDB": "20261123175123"
         },
         "us-east-2": {
           "AmazonEKS": "20261111153557",
@@ -64,7 +65,8 @@
           "AWSGlue": "20261201094712",
           "AmazonElastiCache": "20261125150226",
           "AmazonEC2": "20261201195509",
-          "AmazonCloudFront": "20261019150500"
+          "AmazonCloudFront": "20261019150500",
+          "AmazonDocDB": "20261123175123"
         },
         "sa-east-1": {
           "AmazonEKS": "20261111153557",
@@ -91,7 +93,8 @@
           "AWSGlue": "20261201094712",
           "AmazonElastiCache": "20261125150226",
           "AmazonEC2": "20261201195509",
-          "AmazonCloudFront": "20261019150500"
+          "AmazonCloudFront": "20261019150500",
+          "AmazonDocDB": "20261123175123"
         },
         "eu-west-1": {
           "AmazonEKS": "20261111153557",
@@ -119,7 +122,8 @@
           "AWSGlue": "20261201094712",
           "AmazonElastiCache": "20261125150226",
           "AmazonEC2": "20261201195509",
-          "AmazonCloudFront": "20261019150500"
+          "AmazonCloudFront": "20261019150500",
+          "AmazonDocDB": "20261123175123"
         },
         "us-west-2": {
           "AmazonEKS": "20261111153557",
@@ -147,7 +151,8 @@
           "AWSGlue": "20261201094712",
           "AmazonElastiCache": "20261125150226",
           "AmazonEC2": "20261201195509",
-          "AmazonCloudFront": "20261019150500"
+          "AmazonCloudFront": "20261019150500",
+          "AmazonDocDB": "20261123175123"
         },
         "ca-central-1": {
           "AmazonEKS": "20261111153557",
@@ -174,7 +179,8 @@
           "AWSGlue": "20261201094712",
           "AmazonElastiCache": "20261125150226",
           "AmazonEC2": "20261201195509",
-          "AmazonCloudFront": "20261019150500"
+          "AmazonCloudFront": "20261019150500",
+          "AmazonDocDB": "20261123175123"
         },
         "eu-west-2": {
           "AmazonEKS": "20261111153557",
@@ -202,7 +208,8 @@
           "AWSGlue": "20261201094712",
           "AmazonElastiCache": "20261125150226",
           "AmazonEC2": "20261201195509",
-          "AmazonCloudFront": "20261019150500"
+          "AmazonCloudFront": "20261019150500",
+          "AmazonDocDB": "20261123175123"
         },
         "eu-central-1": {
           "AmazonEKS": "20261111153557",
@@ -230,7 +237,8 @@
           "AWSGlue": "20261201094712",
           "AmazonElastiCache": "20261125150226",
           "AmazonEC2": "20261201195509",
-          "AmazonCloudFront": "20261019150500"
+          "AmazonCloudFront": "20261019150500",
+          "AmazonDocDB": "20261123175123"
         },
         "ap-south-1": {
           "AmazonEKS": "20261111153557",
@@ -258,7 +266,8 @@
           "AWSGlue": "20261201094712",
           "AmazonElastiCache": "20261125150226",
           "AmazonEC2": "20261201195509",
-          "AmazonCloudFront": "20261019150500"
+          "AmazonCloudFront": "20261019150500",
+          "AmazonDocDB": "20261123175123"
         },
         "ap-southeast-1": {
           "AmazonEKS": "20261111153557",
@@ -286,7 +295,8 @@
           "AWSGlue": "20261201094712",
           "AmazonElastiCache": "20261125150226",
           "AmazonEC2": "20261201195509",
-          "AmazonCloudFront": "20261019150500"
+          "AmazonCloudFront": "20261019150500",
+          "AmazonDocDB": "20261123175123"
         },
         "ap-northeast-1": {
           "AmazonEKS": "20261111153557",
@@ -314,7 +324,8 @@
           "AWSGlue": "20261201094712",
           "AmazonElastiCache": "20261125150226",
           "AmazonEC2": "20261201195509",
-          "AmazonCloudFront": "20261019150500"
+          "AmazonCloudFront": "20261019150500",
+          "AmazonDocDB": "20261123175123"
         },
         "ap-southeast-2": {
           "AmazonEKS": "20261111153557",
@@ -342,7 +353,8 @@
           "AWSGlue": "20261201094712",
           "AmazonElastiCache": "20261125150226",
           "AmazonEC2": "20261201195509",
-          "AmazonCloudFront": "20261019150500"
+          "AmazonCloudFront": "20261019150500",
+          "AmazonDocDB": "20261123175123"
         }
       }
     }
@@ -1641,6 +1653,66 @@
           {
             "from": 5000,
             "price": 1.3873
+          }
+        ],
+        "docdb.node.M10": [
+          {
+            "from": 0,
+            "price": 0.0191
+          }
+        ],
+        "docdb.node.M20": [
+          {
+            "from": 0,
+            "price": 0.0764
+          }
+        ],
+        "docdb.node.M25": [
+          {
+            "from": 0,
+            "price": 0.1115
+          }
+        ],
+        "docdb.node.M30": [
+          {
+            "from": 0,
+            "price": 0.28575
+          }
+        ],
+        "docdb.node.M40": [
+          {
+            "from": 0,
+            "price": 0.5715
+          }
+        ],
+        "docdb.node.M50": [
+          {
+            "from": 0,
+            "price": 1.143
+          }
+        ],
+        "docdb.node.M60": [
+          {
+            "from": 0,
+            "price": 2.286
+          }
+        ],
+        "docdb.node.M80": [
+          {
+            "from": 0,
+            "price": 4.572
+          }
+        ],
+        "docdb.node.M200": [
+          {
+            "from": 0,
+            "price": 9.144
+          }
+        ],
+        "docdb.storage": [
+          {
+            "from": 0,
+            "price": 0.115
           }
         ]
       },
@@ -2990,6 +3062,66 @@
             "from": 5000,
             "price": 1.3873
           }
+        ],
+        "docdb.node.M10": [
+          {
+            "from": 0,
+            "price": 0.0191
+          }
+        ],
+        "docdb.node.M20": [
+          {
+            "from": 0,
+            "price": 0.0764
+          }
+        ],
+        "docdb.node.M25": [
+          {
+            "from": 0,
+            "price": 0.1115
+          }
+        ],
+        "docdb.node.M30": [
+          {
+            "from": 0,
+            "price": 0.28575
+          }
+        ],
+        "docdb.node.M40": [
+          {
+            "from": 0,
+            "price": 0.5715
+          }
+        ],
+        "docdb.node.M50": [
+          {
+            "from": 0,
+            "price": 1.143
+          }
+        ],
+        "docdb.node.M60": [
+          {
+            "from": 0,
+            "price": 2.286
+          }
+        ],
+        "docdb.node.M80": [
+          {
+            "from": 0,
+            "price": 4.572
+          }
+        ],
+        "docdb.node.M200": [
+          {
+            "from": 0,
+            "price": 9.144
+          }
+        ],
+        "docdb.storage": [
+          {
+            "from": 0,
+            "price": 0.138
+          }
         ]
       },
       "reserved": {
@@ -4336,6 +4468,66 @@
             "from": 5000,
             "price": 1.3873
           }
+        ],
+        "docdb.node.M10": [
+          {
+            "from": 0,
+            "price": 0.038
+          }
+        ],
+        "docdb.node.M20": [
+          {
+            "from": 0,
+            "price": 0.1532
+          }
+        ],
+        "docdb.node.M25": [
+          {
+            "from": 0,
+            "price": 0.1838
+          }
+        ],
+        "docdb.node.M30": [
+          {
+            "from": 0,
+            "price": 0.568782
+          }
+        ],
+        "docdb.node.M40": [
+          {
+            "from": 0,
+            "price": 1.137564
+          }
+        ],
+        "docdb.node.M50": [
+          {
+            "from": 0,
+            "price": 2.275128
+          }
+        ],
+        "docdb.node.M60": [
+          {
+            "from": 0,
+            "price": 4.550256
+          }
+        ],
+        "docdb.node.M80": [
+          {
+            "from": 0,
+            "price": 9.100512
+          }
+        ],
+        "docdb.node.M200": [
+          {
+            "from": 0,
+            "price": 18.201024
+          }
+        ],
+        "docdb.storage": [
+          {
+            "from": 0,
+            "price": 0.219
+          }
         ]
       },
       "reserved": {
@@ -5679,6 +5871,66 @@
           {
             "from": 5000,
             "price": 1.3873
+          }
+        ],
+        "docdb.node.M10": [
+          {
+            "from": 0,
+            "price": 0.025
+          }
+        ],
+        "docdb.node.M20": [
+          {
+            "from": 0,
+            "price": 0.0996
+          }
+        ],
+        "docdb.node.M25": [
+          {
+            "from": 0,
+            "price": 0.1494
+          }
+        ],
+        "docdb.node.M30": [
+          {
+            "from": 0,
+            "price": 0.345186
+          }
+        ],
+        "docdb.node.M40": [
+          {
+            "from": 0,
+            "price": 0.690372
+          }
+        ],
+        "docdb.node.M50": [
+          {
+            "from": 0,
+            "price": 1.380744
+          }
+        ],
+        "docdb.node.M60": [
+          {
+            "from": 0,
+            "price": 2.761488
+          }
+        ],
+        "docdb.node.M80": [
+          {
+            "from": 0,
+            "price": 5.522976
+          }
+        ],
+        "docdb.node.M200": [
+          {
+            "from": 0,
+            "price": 11.045952
+          }
+        ],
+        "docdb.storage": [
+          {
+            "from": 0,
+            "price": 0.137
           }
         ]
       },
@@ -7028,6 +7280,66 @@
             "from": 5000,
             "price": 1.3873
           }
+        ],
+        "docdb.node.M10": [
+          {
+            "from": 0,
+            "price": 0.0191
+          }
+        ],
+        "docdb.node.M20": [
+          {
+            "from": 0,
+            "price": 0.0764
+          }
+        ],
+        "docdb.node.M25": [
+          {
+            "from": 0,
+            "price": 0.1146
+          }
+        ],
+        "docdb.node.M30": [
+          {
+            "from": 0,
+            "price": 0.28575
+          }
+        ],
+        "docdb.node.M40": [
+          {
+            "from": 0,
+            "price": 0.5715
+          }
+        ],
+        "docdb.node.M50": [
+          {
+            "from": 0,
+            "price": 1.143
+          }
+        ],
+        "docdb.node.M60": [
+          {
+            "from": 0,
+            "price": 2.286
+          }
+        ],
+        "docdb.node.M80": [
+          {
+            "from": 0,
+            "price": 4.572
+          }
+        ],
+        "docdb.node.M200": [
+          {
+            "from": 0,
+            "price": 9.144
+          }
+        ],
+        "docdb.storage": [
+          {
+            "from": 0,
+            "price": 0.115
+          }
         ]
       },
       "reserved": {
@@ -8375,6 +8687,66 @@
           {
             "from": 5000,
             "price": 1.3873
+          }
+        ],
+        "docdb.node.M10": [
+          {
+            "from": 0,
+            "price": 0.023
+          }
+        ],
+        "docdb.node.M20": [
+          {
+            "from": 0,
+            "price": 0.092
+          }
+        ],
+        "docdb.node.M25": [
+          {
+            "from": 0,
+            "price": 0.1214
+          }
+        ],
+        "docdb.node.M30": [
+          {
+            "from": 0,
+            "price": 0.315468
+          }
+        ],
+        "docdb.node.M40": [
+          {
+            "from": 0,
+            "price": 0.630936
+          }
+        ],
+        "docdb.node.M50": [
+          {
+            "from": 0,
+            "price": 1.261872
+          }
+        ],
+        "docdb.node.M60": [
+          {
+            "from": 0,
+            "price": 2.523744
+          }
+        ],
+        "docdb.node.M80": [
+          {
+            "from": 0,
+            "price": 5.047488
+          }
+        ],
+        "docdb.node.M200": [
+          {
+            "from": 0,
+            "price": 10.094976
+          }
+        ],
+        "docdb.storage": [
+          {
+            "from": 0,
+            "price": 0.127
           }
         ]
       },
@@ -9724,6 +10096,66 @@
             "from": 5000,
             "price": 1.3873
           }
+        ],
+        "docdb.node.M10": [
+          {
+            "from": 0,
+            "price": 0.024
+          }
+        ],
+        "docdb.node.M20": [
+          {
+            "from": 0,
+            "price": 0.0956
+          }
+        ],
+        "docdb.node.M25": [
+          {
+            "from": 0,
+            "price": 0.1434
+          }
+        ],
+        "docdb.node.M30": [
+          {
+            "from": 0,
+            "price": 0.315468
+          }
+        ],
+        "docdb.node.M40": [
+          {
+            "from": 0,
+            "price": 0.630936
+          }
+        ],
+        "docdb.node.M50": [
+          {
+            "from": 0,
+            "price": 1.261872
+          }
+        ],
+        "docdb.node.M60": [
+          {
+            "from": 0,
+            "price": 2.523744
+          }
+        ],
+        "docdb.node.M80": [
+          {
+            "from": 0,
+            "price": 5.047488
+          }
+        ],
+        "docdb.node.M200": [
+          {
+            "from": 0,
+            "price": 10.094976
+          }
+        ],
+        "docdb.storage": [
+          {
+            "from": 0,
+            "price": 0.133
+          }
         ]
       },
       "reserved": {
@@ -11071,6 +11503,66 @@
           {
             "from": 5000,
             "price": 1.3873
+          }
+        ],
+        "docdb.node.M10": [
+          {
+            "from": 0,
+            "price": 0.025
+          }
+        ],
+        "docdb.node.M20": [
+          {
+            "from": 0,
+            "price": 0.09932
+          }
+        ],
+        "docdb.node.M25": [
+          {
+            "from": 0,
+            "price": 0.1315
+          }
+        ],
+        "docdb.node.M30": [
+          {
+            "from": 0,
+            "price": 0.345186
+          }
+        ],
+        "docdb.node.M40": [
+          {
+            "from": 0,
+            "price": 0.690372
+          }
+        ],
+        "docdb.node.M50": [
+          {
+            "from": 0,
+            "price": 1.380744
+          }
+        ],
+        "docdb.node.M60": [
+          {
+            "from": 0,
+            "price": 2.761488
+          }
+        ],
+        "docdb.node.M80": [
+          {
+            "from": 0,
+            "price": 5.522976
+          }
+        ],
+        "docdb.node.M200": [
+          {
+            "from": 0,
+            "price": 11.045952
+          }
+        ],
+        "docdb.storage": [
+          {
+            "from": 0,
+            "price": 0.137
           }
         ]
       },
@@ -12420,6 +12912,66 @@
             "from": 5000,
             "price": 1.3873
           }
+        ],
+        "docdb.node.M10": [
+          {
+            "from": 0,
+            "price": 0.027
+          }
+        ],
+        "docdb.node.M20": [
+          {
+            "from": 0,
+            "price": 0.1072
+          }
+        ],
+        "docdb.node.M25": [
+          {
+            "from": 0,
+            "price": 0.1244
+          }
+        ],
+        "docdb.node.M30": [
+          {
+            "from": 0,
+            "price": 0.324612
+          }
+        ],
+        "docdb.node.M40": [
+          {
+            "from": 0,
+            "price": 0.649224
+          }
+        ],
+        "docdb.node.M50": [
+          {
+            "from": 0,
+            "price": 1.298448
+          }
+        ],
+        "docdb.node.M60": [
+          {
+            "from": 0,
+            "price": 2.596896
+          }
+        ],
+        "docdb.node.M80": [
+          {
+            "from": 0,
+            "price": 5.193792
+          }
+        ],
+        "docdb.node.M200": [
+          {
+            "from": 0,
+            "price": 10.387584
+          }
+        ],
+        "docdb.storage": [
+          {
+            "from": 0,
+            "price": 0.131
+          }
         ]
       },
       "reserved": {
@@ -13767,6 +14319,66 @@
           {
             "from": 5000,
             "price": 1.3873
+          }
+        ],
+        "docdb.node.M10": [
+          {
+            "from": 0,
+            "price": 0.025
+          }
+        ],
+        "docdb.node.M20": [
+          {
+            "from": 0,
+            "price": 0.0996
+          }
+        ],
+        "docdb.node.M25": [
+          {
+            "from": 0,
+            "price": 0.1315
+          }
+        ],
+        "docdb.node.M30": [
+          {
+            "from": 0,
+            "price": 0.302208
+          }
+        ],
+        "docdb.node.M40": [
+          {
+            "from": 0,
+            "price": 0.604416
+          }
+        ],
+        "docdb.node.M50": [
+          {
+            "from": 0,
+            "price": 1.208832
+          }
+        ],
+        "docdb.node.M60": [
+          {
+            "from": 0,
+            "price": 2.417664
+          }
+        ],
+        "docdb.node.M80": [
+          {
+            "from": 0,
+            "price": 4.835328
+          }
+        ],
+        "docdb.node.M200": [
+          {
+            "from": 0,
+            "price": 9.670656
+          }
+        ],
+        "docdb.storage": [
+          {
+            "from": 0,
+            "price": 0.138
           }
         ]
       },
@@ -15116,6 +15728,66 @@
             "from": 5000,
             "price": 1.3873
           }
+        ],
+        "docdb.node.M10": [
+          {
+            "from": 0,
+            "price": 0.028
+          }
+        ],
+        "docdb.node.M20": [
+          {
+            "from": 0,
+            "price": 0.1108
+          }
+        ],
+        "docdb.node.M25": [
+          {
+            "from": 0,
+            "price": 0.1551
+          }
+        ],
+        "docdb.node.M30": [
+          {
+            "from": 0,
+            "price": 0.3429
+          }
+        ],
+        "docdb.node.M40": [
+          {
+            "from": 0,
+            "price": 0.6858
+          }
+        ],
+        "docdb.node.M50": [
+          {
+            "from": 0,
+            "price": 1.3716
+          }
+        ],
+        "docdb.node.M60": [
+          {
+            "from": 0,
+            "price": 2.7432
+          }
+        ],
+        "docdb.node.M80": [
+          {
+            "from": 0,
+            "price": 5.4864
+          }
+        ],
+        "docdb.node.M200": [
+          {
+            "from": 0,
+            "price": 10.9728
+          }
+        ],
+        "docdb.storage": [
+          {
+            "from": 0,
+            "price": 0.138
+          }
         ]
       },
       "reserved": {
@@ -16464,6 +17136,66 @@
             "from": 5000,
             "price": 1.3873
           }
+        ],
+        "docdb.node.M10": [
+          {
+            "from": 0,
+            "price": 0.028
+          }
+        ],
+        "docdb.node.M20": [
+          {
+            "from": 0,
+            "price": 0.1108
+          }
+        ],
+        "docdb.node.M25": [
+          {
+            "from": 0,
+            "price": 0.1463
+          }
+        ],
+        "docdb.node.M30": [
+          {
+            "from": 0,
+            "price": 0.3429
+          }
+        ],
+        "docdb.node.M40": [
+          {
+            "from": 0,
+            "price": 0.6858
+          }
+        ],
+        "docdb.node.M50": [
+          {
+            "from": 0,
+            "price": 1.3716
+          }
+        ],
+        "docdb.node.M60": [
+          {
+            "from": 0,
+            "price": 2.7432
+          }
+        ],
+        "docdb.node.M80": [
+          {
+            "from": 0,
+            "price": 5.4864
+          }
+        ],
+        "docdb.node.M200": [
+          {
+            "from": 0,
+            "price": 10.9728
+          }
+        ],
+        "docdb.storage": [
+          {
+            "from": 0,
+            "price": 0.138
+          }
         ]
       },
       "reserved": {
@@ -17648,6 +18380,108 @@
           {
             "from": 0,
             "price": 1.2
+          }
+        ],
+        "docdb.instance.db.t4g.medium": [
+          {
+            "from": 0,
+            "price": 0.07566
+          }
+        ],
+        "docdb.iopt.db.t4g.medium": [
+          {
+            "from": 0,
+            "price": 0.0832
+          }
+        ],
+        "docdb.instance.db.r6g.large": [
+          {
+            "from": 0,
+            "price": 0.26315
+          }
+        ],
+        "docdb.iopt.db.r6g.large": [
+          {
+            "from": 0,
+            "price": 0.2895
+          }
+        ],
+        "docdb.instance.db.r6g.xlarge": [
+          {
+            "from": 0,
+            "price": 0.5263
+          }
+        ],
+        "docdb.iopt.db.r6g.xlarge": [
+          {
+            "from": 0,
+            "price": 0.5789
+          }
+        ],
+        "docdb.instance.db.r6g.2xlarge": [
+          {
+            "from": 0,
+            "price": 1.0526
+          }
+        ],
+        "docdb.iopt.db.r6g.2xlarge": [
+          {
+            "from": 0,
+            "price": 1.1579
+          }
+        ],
+        "docdb.instance.db.r6g.4xlarge": [
+          {
+            "from": 0,
+            "price": 2.1052
+          }
+        ],
+        "docdb.iopt.db.r6g.4xlarge": [
+          {
+            "from": 0,
+            "price": 2.3157
+          }
+        ],
+        "docdb.instance.db.r6g.8xlarge": [
+          {
+            "from": 0,
+            "price": 4.20964
+          }
+        ],
+        "docdb.iopt.db.r6g.8xlarge": [
+          {
+            "from": 0,
+            "price": 4.6306
+          }
+        ],
+        "docdb.instance.db.r6g.16xlarge": [
+          {
+            "from": 0,
+            "price": 8.41928
+          }
+        ],
+        "docdb.iopt.db.r6g.16xlarge": [
+          {
+            "from": 0,
+            "price": 9.2612
+          }
+        ],
+        "docdb.storage": [
+          {
+            "from": 0,
+            "price": 0.1
+          }
+        ],
+        "docdb.storage.iopt": [
+          {
+            "from": 0,
+            "price": 0.3
+          }
+        ],
+        "docdb.io": [
+          {
+            "from": 0,
+            "price": 0.2
           }
         ]
       },
@@ -18856,6 +19690,108 @@
             "from": 0,
             "price": 1.2
           }
+        ],
+        "docdb.instance.db.t4g.medium": [
+          {
+            "from": 0,
+            "price": 0.07566
+          }
+        ],
+        "docdb.iopt.db.t4g.medium": [
+          {
+            "from": 0,
+            "price": 0.0832
+          }
+        ],
+        "docdb.instance.db.r6g.large": [
+          {
+            "from": 0,
+            "price": 0.26315
+          }
+        ],
+        "docdb.iopt.db.r6g.large": [
+          {
+            "from": 0,
+            "price": 0.2895
+          }
+        ],
+        "docdb.instance.db.r6g.xlarge": [
+          {
+            "from": 0,
+            "price": 0.5263
+          }
+        ],
+        "docdb.iopt.db.r6g.xlarge": [
+          {
+            "from": 0,
+            "price": 0.5789
+          }
+        ],
+        "docdb.instance.db.r6g.2xlarge": [
+          {
+            "from": 0,
+            "price": 1.0526
+          }
+        ],
+        "docdb.iopt.db.r6g.2xlarge": [
+          {
+            "from": 0,
+            "price": 1.1579
+          }
+        ],
+        "docdb.instance.db.r6g.4xlarge": [
+          {
+            "from": 0,
+            "price": 2.1052
+          }
+        ],
+        "docdb.iopt.db.r6g.4xlarge": [
+          {
+            "from": 0,
+            "price": 2.3157
+          }
+        ],
+        "docdb.instance.db.r6g.8xlarge": [
+          {
+            "from": 0,
+            "price": 4.20964
+          }
+        ],
+        "docdb.iopt.db.r6g.8xlarge": [
+          {
+            "from": 0,
+            "price": 4.6306
+          }
+        ],
+        "docdb.instance.db.r6g.16xlarge": [
+          {
+            "from": 0,
+            "price": 8.41928
+          }
+        ],
+        "docdb.iopt.db.r6g.16xlarge": [
+          {
+            "from": 0,
+            "price": 9.2612
+          }
+        ],
+        "docdb.storage": [
+          {
+            "from": 0,
+            "price": 0.1
+          }
+        ],
+        "docdb.storage.iopt": [
+          {
+            "from": 0,
+            "price": 0.3
+          }
+        ],
+        "docdb.io": [
+          {
+            "from": 0,
+            "price": 0.2
+          }
         ]
       },
       "reserved": {
@@ -20046,6 +20982,108 @@
           {
             "from": 0,
             "price": 1.2
+          }
+        ],
+        "docdb.instance.db.t4g.medium": [
+          {
+            "from": 0,
+            "price": 0.1552
+          }
+        ],
+        "docdb.iopt.db.t4g.medium": [
+          {
+            "from": 0,
+            "price": 0.1707
+          }
+        ],
+        "docdb.instance.db.r6g.large": [
+          {
+            "from": 0,
+            "price": 0.54435
+          }
+        ],
+        "docdb.iopt.db.r6g.large": [
+          {
+            "from": 0,
+            "price": 0.5988
+          }
+        ],
+        "docdb.instance.db.r6g.xlarge": [
+          {
+            "from": 0,
+            "price": 1.0887
+          }
+        ],
+        "docdb.iopt.db.r6g.xlarge": [
+          {
+            "from": 0,
+            "price": 1.1976
+          }
+        ],
+        "docdb.instance.db.r6g.2xlarge": [
+          {
+            "from": 0,
+            "price": 2.1774
+          }
+        ],
+        "docdb.iopt.db.r6g.2xlarge": [
+          {
+            "from": 0,
+            "price": 2.3951
+          }
+        ],
+        "docdb.instance.db.r6g.4xlarge": [
+          {
+            "from": 0,
+            "price": 4.35575
+          }
+        ],
+        "docdb.iopt.db.r6g.4xlarge": [
+          {
+            "from": 0,
+            "price": 4.7913
+          }
+        ],
+        "docdb.instance.db.r6g.8xlarge": [
+          {
+            "from": 0,
+            "price": 8.7096
+          }
+        ],
+        "docdb.iopt.db.r6g.8xlarge": [
+          {
+            "from": 0,
+            "price": 9.5806
+          }
+        ],
+        "docdb.instance.db.r6g.16xlarge": [
+          {
+            "from": 0,
+            "price": 17.4192
+          }
+        ],
+        "docdb.iopt.db.r6g.16xlarge": [
+          {
+            "from": 0,
+            "price": 19.1611
+          }
+        ],
+        "docdb.storage": [
+          {
+            "from": 0,
+            "price": 0.19
+          }
+        ],
+        "docdb.storage.iopt": [
+          {
+            "from": 0,
+            "price": 0.57
+          }
+        ],
+        "docdb.io": [
+          {
+            "from": 0,
+            "price": 0.28
           }
         ]
       },
@@ -21254,6 +22292,108 @@
             "from": 0,
             "price": 1.2
           }
+        ],
+        "docdb.instance.db.t4g.medium": [
+          {
+            "from": 0,
+            "price": 0.08148
+          }
+        ],
+        "docdb.iopt.db.t4g.medium": [
+          {
+            "from": 0,
+            "price": 0.0896
+          }
+        ],
+        "docdb.instance.db.r6g.large": [
+          {
+            "from": 0,
+            "price": 0.2907
+          }
+        ],
+        "docdb.iopt.db.r6g.large": [
+          {
+            "from": 0,
+            "price": 0.3198
+          }
+        ],
+        "docdb.instance.db.r6g.xlarge": [
+          {
+            "from": 0,
+            "price": 0.5814
+          }
+        ],
+        "docdb.iopt.db.r6g.xlarge": [
+          {
+            "from": 0,
+            "price": 0.6395
+          }
+        ],
+        "docdb.instance.db.r6g.2xlarge": [
+          {
+            "from": 0,
+            "price": 1.1628
+          }
+        ],
+        "docdb.iopt.db.r6g.2xlarge": [
+          {
+            "from": 0,
+            "price": 1.2791
+          }
+        ],
+        "docdb.instance.db.r6g.4xlarge": [
+          {
+            "from": 0,
+            "price": 2.3256
+          }
+        ],
+        "docdb.iopt.db.r6g.4xlarge": [
+          {
+            "from": 0,
+            "price": 2.5582
+          }
+        ],
+        "docdb.instance.db.r6g.8xlarge": [
+          {
+            "from": 0,
+            "price": 4.64512
+          }
+        ],
+        "docdb.iopt.db.r6g.8xlarge": [
+          {
+            "from": 0,
+            "price": 5.1096
+          }
+        ],
+        "docdb.instance.db.r6g.16xlarge": [
+          {
+            "from": 0,
+            "price": 9.29024
+          }
+        ],
+        "docdb.iopt.db.r6g.16xlarge": [
+          {
+            "from": 0,
+            "price": 10.2193
+          }
+        ],
+        "docdb.storage": [
+          {
+            "from": 0,
+            "price": 0.11
+          }
+        ],
+        "docdb.storage.iopt": [
+          {
+            "from": 0,
+            "price": 0.33
+          }
+        ],
+        "docdb.io": [
+          {
+            "from": 0,
+            "price": 0.22
+          }
         ]
       },
       "reserved": {
@@ -22461,6 +23601,108 @@
             "from": 0,
             "price": 1.2
           }
+        ],
+        "docdb.instance.db.t4g.medium": [
+          {
+            "from": 0,
+            "price": 0.07566
+          }
+        ],
+        "docdb.iopt.db.t4g.medium": [
+          {
+            "from": 0,
+            "price": 0.0832
+          }
+        ],
+        "docdb.instance.db.r6g.large": [
+          {
+            "from": 0,
+            "price": 0.26315
+          }
+        ],
+        "docdb.iopt.db.r6g.large": [
+          {
+            "from": 0,
+            "price": 0.2895
+          }
+        ],
+        "docdb.instance.db.r6g.xlarge": [
+          {
+            "from": 0,
+            "price": 0.5263
+          }
+        ],
+        "docdb.iopt.db.r6g.xlarge": [
+          {
+            "from": 0,
+            "price": 0.5789
+          }
+        ],
+        "docdb.instance.db.r6g.2xlarge": [
+          {
+            "from": 0,
+            "price": 1.0526
+          }
+        ],
+        "docdb.iopt.db.r6g.2xlarge": [
+          {
+            "from": 0,
+            "price": 1.1579
+          }
+        ],
+        "docdb.instance.db.r6g.4xlarge": [
+          {
+            "from": 0,
+            "price": 2.1052
+          }
+        ],
+        "docdb.iopt.db.r6g.4xlarge": [
+          {
+            "from": 0,
+            "price": 2.3157
+          }
+        ],
+        "docdb.instance.db.r6g.8xlarge": [
+          {
+            "from": 0,
+            "price": 4.20964
+          }
+        ],
+        "docdb.iopt.db.r6g.8xlarge": [
+          {
+            "from": 0,
+            "price": 4.6306
+          }
+        ],
+        "docdb.instance.db.r6g.16xlarge": [
+          {
+            "from": 0,
+            "price": 8.41928
+          }
+        ],
+        "docdb.iopt.db.r6g.16xlarge": [
+          {
+            "from": 0,
+            "price": 9.2612
+          }
+        ],
+        "docdb.storage": [
+          {
+            "from": 0,
+            "price": 0.1
+          }
+        ],
+        "docdb.storage.iopt": [
+          {
+            "from": 0,
+            "price": 0.3
+          }
+        ],
+        "docdb.io": [
+          {
+            "from": 0,
+            "price": 0.2
+          }
         ]
       },
       "reserved": {
@@ -23655,6 +24897,108 @@
           {
             "from": 0,
             "price": 1.2
+          }
+        ],
+        "docdb.instance.db.t4g.medium": [
+          {
+            "from": 0,
+            "price": 0.08342
+          }
+        ],
+        "docdb.iopt.db.t4g.medium": [
+          {
+            "from": 0,
+            "price": 0.0918
+          }
+        ],
+        "docdb.instance.db.r6g.large": [
+          {
+            "from": 0,
+            "price": 0.2907
+          }
+        ],
+        "docdb.iopt.db.r6g.large": [
+          {
+            "from": 0,
+            "price": 0.3198
+          }
+        ],
+        "docdb.instance.db.r6g.xlarge": [
+          {
+            "from": 0,
+            "price": 0.5814
+          }
+        ],
+        "docdb.iopt.db.r6g.xlarge": [
+          {
+            "from": 0,
+            "price": 0.6395
+          }
+        ],
+        "docdb.instance.db.r6g.2xlarge": [
+          {
+            "from": 0,
+            "price": 1.1628
+          }
+        ],
+        "docdb.iopt.db.r6g.2xlarge": [
+          {
+            "from": 0,
+            "price": 1.2791
+          }
+        ],
+        "docdb.instance.db.r6g.4xlarge": [
+          {
+            "from": 0,
+            "price": 2.3256
+          }
+        ],
+        "docdb.iopt.db.r6g.4xlarge": [
+          {
+            "from": 0,
+            "price": 2.5582
+          }
+        ],
+        "docdb.instance.db.r6g.8xlarge": [
+          {
+            "from": 0,
+            "price": 4.64512
+          }
+        ],
+        "docdb.iopt.db.r6g.8xlarge": [
+          {
+            "from": 0,
+            "price": 5.1096
+          }
+        ],
+        "docdb.instance.db.r6g.16xlarge": [
+          {
+            "from": 0,
+            "price": 9.29024
+          }
+        ],
+        "docdb.iopt.db.r6g.16xlarge": [
+          {
+            "from": 0,
+            "price": 10.2193
+          }
+        ],
+        "docdb.storage": [
+          {
+            "from": 0,
+            "price": 0.11
+          }
+        ],
+        "docdb.storage.iopt": [
+          {
+            "from": 0,
+            "price": 0.33
+          }
+        ],
+        "docdb.io": [
+          {
+            "from": 0,
+            "price": 0.22
           }
         ]
       },
@@ -24863,6 +26207,108 @@
             "from": 0,
             "price": 1.2
           }
+        ],
+        "docdb.instance.db.t4g.medium": [
+          {
+            "from": 0,
+            "price": 0.08633
+          }
+        ],
+        "docdb.iopt.db.t4g.medium": [
+          {
+            "from": 0,
+            "price": 0.095
+          }
+        ],
+        "docdb.instance.db.r6g.large": [
+          {
+            "from": 0,
+            "price": 0.30875
+          }
+        ],
+        "docdb.iopt.db.r6g.large": [
+          {
+            "from": 0,
+            "price": 0.3396
+          }
+        ],
+        "docdb.instance.db.r6g.xlarge": [
+          {
+            "from": 0,
+            "price": 0.6175
+          }
+        ],
+        "docdb.iopt.db.r6g.xlarge": [
+          {
+            "from": 0,
+            "price": 0.6793
+          }
+        ],
+        "docdb.instance.db.r6g.2xlarge": [
+          {
+            "from": 0,
+            "price": 1.235
+          }
+        ],
+        "docdb.iopt.db.r6g.2xlarge": [
+          {
+            "from": 0,
+            "price": 1.3585
+          }
+        ],
+        "docdb.instance.db.r6g.4xlarge": [
+          {
+            "from": 0,
+            "price": 2.47
+          }
+        ],
+        "docdb.iopt.db.r6g.4xlarge": [
+          {
+            "from": 0,
+            "price": 2.717
+          }
+        ],
+        "docdb.instance.db.r6g.8xlarge": [
+          {
+            "from": 0,
+            "price": 4.93544
+          }
+        ],
+        "docdb.iopt.db.r6g.8xlarge": [
+          {
+            "from": 0,
+            "price": 5.429
+          }
+        ],
+        "docdb.instance.db.r6g.16xlarge": [
+          {
+            "from": 0,
+            "price": 9.87088
+          }
+        ],
+        "docdb.iopt.db.r6g.16xlarge": [
+          {
+            "from": 0,
+            "price": 10.858
+          }
+        ],
+        "docdb.storage": [
+          {
+            "from": 0,
+            "price": 0.116
+          }
+        ],
+        "docdb.storage.iopt": [
+          {
+            "from": 0,
+            "price": 0.348
+          }
+        ],
+        "docdb.io": [
+          {
+            "from": 0,
+            "price": 0.232
+          }
         ]
       },
       "reserved": {
@@ -26069,6 +27515,108 @@
           {
             "from": 0,
             "price": 1.2
+          }
+        ],
+        "docdb.instance.db.t4g.medium": [
+          {
+            "from": 0,
+            "price": 0.08924
+          }
+        ],
+        "docdb.iopt.db.t4g.medium": [
+          {
+            "from": 0,
+            "price": 0.0982
+          }
+        ],
+        "docdb.instance.db.r6g.large": [
+          {
+            "from": 0,
+            "price": 0.3173
+          }
+        ],
+        "docdb.iopt.db.r6g.large": [
+          {
+            "from": 0,
+            "price": 0.349
+          }
+        ],
+        "docdb.instance.db.r6g.xlarge": [
+          {
+            "from": 0,
+            "price": 0.6346
+          }
+        ],
+        "docdb.iopt.db.r6g.xlarge": [
+          {
+            "from": 0,
+            "price": 0.6981
+          }
+        ],
+        "docdb.instance.db.r6g.2xlarge": [
+          {
+            "from": 0,
+            "price": 1.2692
+          }
+        ],
+        "docdb.iopt.db.r6g.2xlarge": [
+          {
+            "from": 0,
+            "price": 1.3961
+          }
+        ],
+        "docdb.instance.db.r6g.4xlarge": [
+          {
+            "from": 0,
+            "price": 2.5384
+          }
+        ],
+        "docdb.iopt.db.r6g.4xlarge": [
+          {
+            "from": 0,
+            "price": 2.7922
+          }
+        ],
+        "docdb.instance.db.r6g.8xlarge": [
+          {
+            "from": 0,
+            "price": 5.0806
+          }
+        ],
+        "docdb.iopt.db.r6g.8xlarge": [
+          {
+            "from": 0,
+            "price": 5.5887
+          }
+        ],
+        "docdb.instance.db.r6g.16xlarge": [
+          {
+            "from": 0,
+            "price": 10.1612
+          }
+        ],
+        "docdb.iopt.db.r6g.16xlarge": [
+          {
+            "from": 0,
+            "price": 11.1773
+          }
+        ],
+        "docdb.storage": [
+          {
+            "from": 0,
+            "price": 0.119
+          }
+        ],
+        "docdb.storage.iopt": [
+          {
+            "from": 0,
+            "price": 0.357
+          }
+        ],
+        "docdb.io": [
+          {
+            "from": 0,
+            "price": 0.22
           }
         ]
       },
@@ -27277,6 +28825,108 @@
             "from": 0,
             "price": 1.2
           }
+        ],
+        "docdb.instance.db.t4g.medium": [
+          {
+            "from": 0,
+            "price": 0.10961
+          }
+        ],
+        "docdb.iopt.db.t4g.medium": [
+          {
+            "from": 0,
+            "price": 0.1206
+          }
+        ],
+        "docdb.instance.db.r6g.large": [
+          {
+            "from": 0,
+            "price": 0.29925
+          }
+        ],
+        "docdb.iopt.db.r6g.large": [
+          {
+            "from": 0,
+            "price": 0.3292
+          }
+        ],
+        "docdb.instance.db.r6g.xlarge": [
+          {
+            "from": 0,
+            "price": 0.5985
+          }
+        ],
+        "docdb.iopt.db.r6g.xlarge": [
+          {
+            "from": 0,
+            "price": 0.6584
+          }
+        ],
+        "docdb.instance.db.r6g.2xlarge": [
+          {
+            "from": 0,
+            "price": 1.197
+          }
+        ],
+        "docdb.iopt.db.r6g.2xlarge": [
+          {
+            "from": 0,
+            "price": 1.3167
+          }
+        ],
+        "docdb.instance.db.r6g.4xlarge": [
+          {
+            "from": 0,
+            "price": 2.394
+          }
+        ],
+        "docdb.iopt.db.r6g.4xlarge": [
+          {
+            "from": 0,
+            "price": 2.6334
+          }
+        ],
+        "docdb.instance.db.r6g.8xlarge": [
+          {
+            "from": 0,
+            "price": 4.79028
+          }
+        ],
+        "docdb.iopt.db.r6g.8xlarge": [
+          {
+            "from": 0,
+            "price": 5.2693
+          }
+        ],
+        "docdb.instance.db.r6g.16xlarge": [
+          {
+            "from": 0,
+            "price": 9.58056
+          }
+        ],
+        "docdb.iopt.db.r6g.16xlarge": [
+          {
+            "from": 0,
+            "price": 10.5386
+          }
+        ],
+        "docdb.storage": [
+          {
+            "from": 0,
+            "price": 0.11
+          }
+        ],
+        "docdb.storage.iopt": [
+          {
+            "from": 0,
+            "price": 0.33
+          }
+        ],
+        "docdb.io": [
+          {
+            "from": 0,
+            "price": 0.22
+          }
         ]
       },
       "reserved": {
@@ -28483,6 +30133,108 @@
           {
             "from": 0,
             "price": 1.2
+          }
+        ],
+        "docdb.instance.db.t4g.medium": [
+          {
+            "from": 0,
+            "price": 0.1164
+          }
+        ],
+        "docdb.iopt.db.t4g.medium": [
+          {
+            "from": 0,
+            "price": 0.128
+          }
+        ],
+        "docdb.instance.db.r6g.large": [
+          {
+            "from": 0,
+            "price": 0.3173
+          }
+        ],
+        "docdb.iopt.db.r6g.large": [
+          {
+            "from": 0,
+            "price": 0.349
+          }
+        ],
+        "docdb.instance.db.r6g.xlarge": [
+          {
+            "from": 0,
+            "price": 0.6346
+          }
+        ],
+        "docdb.iopt.db.r6g.xlarge": [
+          {
+            "from": 0,
+            "price": 0.6981
+          }
+        ],
+        "docdb.instance.db.r6g.2xlarge": [
+          {
+            "from": 0,
+            "price": 1.2692
+          }
+        ],
+        "docdb.iopt.db.r6g.2xlarge": [
+          {
+            "from": 0,
+            "price": 1.3961
+          }
+        ],
+        "docdb.instance.db.r6g.4xlarge": [
+          {
+            "from": 0,
+            "price": 2.5384
+          }
+        ],
+        "docdb.iopt.db.r6g.4xlarge": [
+          {
+            "from": 0,
+            "price": 2.7922
+          }
+        ],
+        "docdb.instance.db.r6g.8xlarge": [
+          {
+            "from": 0,
+            "price": 5.0806
+          }
+        ],
+        "docdb.iopt.db.r6g.8xlarge": [
+          {
+            "from": 0,
+            "price": 5.5887
+          }
+        ],
+        "docdb.instance.db.r6g.16xlarge": [
+          {
+            "from": 0,
+            "price": 10.1612
+          }
+        ],
+        "docdb.iopt.db.r6g.16xlarge": [
+          {
+            "from": 0,
+            "price": 11.1773
+          }
+        ],
+        "docdb.storage": [
+          {
+            "from": 0,
+            "price": 0.11
+          }
+        ],
+        "docdb.storage.iopt": [
+          {
+            "from": 0,
+            "price": 0.33
+          }
+        ],
+        "docdb.io": [
+          {
+            "from": 0,
+            "price": 0.22
           }
         ]
       },
@@ -29691,6 +31443,108 @@
             "from": 0,
             "price": 1.2
           }
+        ],
+        "docdb.instance.db.t4g.medium": [
+          {
+            "from": 0,
+            "price": 0.11543
+          }
+        ],
+        "docdb.iopt.db.t4g.medium": [
+          {
+            "from": 0,
+            "price": 0.127
+          }
+        ],
+        "docdb.instance.db.r6g.large": [
+          {
+            "from": 0,
+            "price": 0.3173
+          }
+        ],
+        "docdb.iopt.db.r6g.large": [
+          {
+            "from": 0,
+            "price": 0.349
+          }
+        ],
+        "docdb.instance.db.r6g.xlarge": [
+          {
+            "from": 0,
+            "price": 0.6346
+          }
+        ],
+        "docdb.iopt.db.r6g.xlarge": [
+          {
+            "from": 0,
+            "price": 0.6981
+          }
+        ],
+        "docdb.instance.db.r6g.2xlarge": [
+          {
+            "from": 0,
+            "price": 1.2692
+          }
+        ],
+        "docdb.iopt.db.r6g.2xlarge": [
+          {
+            "from": 0,
+            "price": 1.3961
+          }
+        ],
+        "docdb.instance.db.r6g.4xlarge": [
+          {
+            "from": 0,
+            "price": 2.5384
+          }
+        ],
+        "docdb.iopt.db.r6g.4xlarge": [
+          {
+            "from": 0,
+            "price": 2.7922
+          }
+        ],
+        "docdb.instance.db.r6g.8xlarge": [
+          {
+            "from": 0,
+            "price": 5.0806
+          }
+        ],
+        "docdb.iopt.db.r6g.8xlarge": [
+          {
+            "from": 0,
+            "price": 5.5887
+          }
+        ],
+        "docdb.instance.db.r6g.16xlarge": [
+          {
+            "from": 0,
+            "price": 10.1612
+          }
+        ],
+        "docdb.iopt.db.r6g.16xlarge": [
+          {
+            "from": 0,
+            "price": 11.1773
+          }
+        ],
+        "docdb.storage": [
+          {
+            "from": 0,
+            "price": 0.12
+          }
+        ],
+        "docdb.storage.iopt": [
+          {
+            "from": 0,
+            "price": 0.36
+          }
+        ],
+        "docdb.io": [
+          {
+            "from": 0,
+            "price": 0.24
+          }
         ]
       },
       "reserved": {
@@ -30893,6 +32747,108 @@
           {
             "from": 0,
             "price": 1.2
+          }
+        ],
+        "docdb.instance.db.t4g.medium": [
+          {
+            "from": 0,
+            "price": 0.11543
+          }
+        ],
+        "docdb.iopt.db.t4g.medium": [
+          {
+            "from": 0,
+            "price": 0.127
+          }
+        ],
+        "docdb.instance.db.r6g.large": [
+          {
+            "from": 0,
+            "price": 0.3173
+          }
+        ],
+        "docdb.iopt.db.r6g.large": [
+          {
+            "from": 0,
+            "price": 0.349
+          }
+        ],
+        "docdb.instance.db.r6g.xlarge": [
+          {
+            "from": 0,
+            "price": 0.6346
+          }
+        ],
+        "docdb.iopt.db.r6g.xlarge": [
+          {
+            "from": 0,
+            "price": 0.6981
+          }
+        ],
+        "docdb.instance.db.r6g.2xlarge": [
+          {
+            "from": 0,
+            "price": 1.2692
+          }
+        ],
+        "docdb.iopt.db.r6g.2xlarge": [
+          {
+            "from": 0,
+            "price": 1.3961
+          }
+        ],
+        "docdb.instance.db.r6g.4xlarge": [
+          {
+            "from": 0,
+            "price": 2.5384
+          }
+        ],
+        "docdb.iopt.db.r6g.4xlarge": [
+          {
+            "from": 0,
+            "price": 2.7922
+          }
+        ],
+        "docdb.instance.db.r6g.8xlarge": [
+          {
+            "from": 0,
+            "price": 5.0806
+          }
+        ],
+        "docdb.iopt.db.r6g.8xlarge": [
+          {
+            "from": 0,
+            "price": 5.5887
+          }
+        ],
+        "docdb.instance.db.r6g.16xlarge": [
+          {
+            "from": 0,
+            "price": 10.1612
+          }
+        ],
+        "docdb.iopt.db.r6g.16xlarge": [
+          {
+            "from": 0,
+            "price": 11.1773
+          }
+        ],
+        "docdb.storage": [
+          {
+            "from": 0,
+            "price": 0.11
+          }
+        ],
+        "docdb.storage.iopt": [
+          {
+            "from": 0,
+            "price": 0.33
+          }
+        ],
+        "docdb.io": [
+          {
+            "from": 0,
+            "price": 0.22
           }
         ]
       },

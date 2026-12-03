@@ -4,7 +4,7 @@ Calculadora para estimar custos mensais ao migrar recursos entre **Azure** e **A
 Serviços: **Kubernetes (AKS ⇄ EKS)**, **máquinas virtuais (Azure VM ⇄ EC2)**, **discos (Managed Disks ⇄ EBS)**,
 **armazenamento (Blob ⇄ S3, Files ⇄ EFS)**, **rede (Application Gateway ⇄ ALB, saída de dados)** e
 **bancos de dados (PostgreSQL/MySQL Flexible Server ⇄ RDS, Azure SQL Database ⇄ RDS for SQL Server,
-Cosmos DB ⇄ DynamoDB, Azure Cache for Redis ⇄ ElastiCache)** e **containers e serverless (Container Apps ⇄ Fargate,
+Cosmos DB ⇄ DynamoDB, Azure DocumentDB ⇄ Amazon DocumentDB, Azure Cache for Redis ⇄ ElastiCache)** e **containers e serverless (Container Apps ⇄ Fargate,
 Container Registry ⇄ ECR, Functions ⇄ Lambda, App Service ⇄ App Runner)** e **integração e mensageria (Service Bus ⇄
 SQS, Event Grid ⇄ EventBridge, Event Hubs ⇄ Kinesis, API Management ⇄ API Gateway)** e **rede, segurança e operação (NAT, VPN, firewall, DNS,
 segredos e logs)** e **dados e analytics (Synapse ⇄ Redshift, Data Factory ⇄ Glue)**. Backend em **NestJS 12**; o frontend é estático e servido pelo próprio Nest.
@@ -40,7 +40,8 @@ Abra http://localhost:3000. Durante o desenvolvimento use `npm run start:dev` (c
 - Máquinas virtuais: grupos de VMs com sistema operacional (Linux ou Windows com licença incluída) e disco de SO.
 - Bancos de dados: instância equivalente (mesma vCPU e memória), alta disponibilidade (HA ⇄ Multi-AZ),
   armazenamento e backup além da franquia; SQL Server com edição e licença incluída; NoSQL pelo volume de
-  leituras/escritas (serverless/on-demand ou provisionado); cache Redis pelo tamanho de memória.
+  leituras/escritas (serverless/on-demand ou provisionado); MongoDB compatível por tier ⇄ instância, armazenamento
+  e I/O; cache Redis pelo tamanho de memória.
 - Containers e serverless: réplicas com vCPU e memória, registro de imagens, funções (execuções, duração e memória)
   e planos de App Service com a configuração equivalente do App Runner.
 - Integração e mensageria: volume mensal de operações, eventos e chamadas, com a capacidade (throughput units /
@@ -132,6 +133,11 @@ O que é coletado:
   ⇄ DynamoDB Standard (on-demand por milhão de RRU/WRU; provisionado por RCU/WCU-hora). Supõe itens de até 1 KB:
   leitura = 1 RU / 0,5 RRU (leitura eventual), escrita = 5 RU / 1 WRU. No provisionado, a capacidade é a média por
   segundo × o fator de pico informado. As franquias gratuitas por conta do DynamoDB não são aplicadas.
+- **MongoDB compatível**: Azure DocumentDB, antigo Cosmos DB for MongoDB vCore (nó-hora pelo tier M10–M200, com
+  medidor burstable até o M25 e "Worker Node" do M30 em diante; GB provisionado por nó; I/O e backup incluídos) ⇄
+  Amazon DocumentDB baseado em instância (db.t4g/db.r6g; armazenamento do cluster compartilhado pelas réplicas;
+  I/O por milhão no modo padrão ou sem cobrança no I/O-Optimized, que tem instância e GB mais caros). Equivalência
+  por vCPU, um shard por cluster; HA conta 2 nós nos dois lados.
 - **Containers e serverless**:
   - Container Apps (consumo: vCPU-segundo e GiB-segundo ativos, convertidos para hora) ⇄ ECS no Fargate (Linux x86,
     vCPU-hora e GB-hora). Não inclui as requisições do Container Apps nem o armazenamento temporário do Fargate.

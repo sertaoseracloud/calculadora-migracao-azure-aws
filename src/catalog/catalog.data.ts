@@ -116,6 +116,43 @@ export const AWS_REDIS_SKUS: DbSkuDef[] = [
   { id: 'cache.r6g.4xlarge', name: 'cache.r6g.4xlarge (105,81 GB)', vcpu: 16, mem: 105.81, map: 'C6' },
 ];
 
+// MongoDB compatível: Azure DocumentDB (antigo Cosmos DB for MongoDB vCore, tier por shard) ⇄ Amazon DocumentDB
+// (instância). Equivalência por vCPU; o DocumentDB não tem instância de uso geral, só a família r (memória).
+export const AZURE_DOCDB_TIERS: DbSkuDef[] = [
+  { id: 'M10', name: 'M10 (1 vCore burstable, 2 GB)', vcpu: 1, mem: 2, map: 'db.t4g.medium' },
+  { id: 'M20', name: 'M20 (2 vCores burstable, 4 GB)', vcpu: 2, mem: 4, map: 'db.t4g.medium' },
+  { id: 'M25', name: 'M25 (2 vCores burstable, 8 GB)', vcpu: 2, mem: 8, map: 'db.r6g.large' },
+  { id: 'M30', name: 'M30 (2 vCores, 8 GB)', vcpu: 2, mem: 8, map: 'db.r6g.large' },
+  { id: 'M40', name: 'M40 (4 vCores, 16 GB)', vcpu: 4, mem: 16, map: 'db.r6g.xlarge' },
+  { id: 'M50', name: 'M50 (8 vCores, 32 GB)', vcpu: 8, mem: 32, map: 'db.r6g.2xlarge' },
+  { id: 'M60', name: 'M60 (16 vCores, 64 GB)', vcpu: 16, mem: 64, map: 'db.r6g.4xlarge' },
+  { id: 'M80', name: 'M80 (32 vCores, 128 GB)', vcpu: 32, mem: 128, map: 'db.r6g.8xlarge' },
+  { id: 'M200', name: 'M200 (64 vCores, 256 GB)', vcpu: 64, mem: 256, map: 'db.r6g.16xlarge' },
+];
+
+/** Medidor da Retail Prices API (skuName) de cada tier: burstable pelo tamanho de VM, os demais pelo "Worker Node". */
+export const AZURE_DOCDB_METERS: Record<string, string> = {
+  M10: 'B1MS',
+  M20: 'B2S',
+  M25: 'B2MS',
+  M30: 'Worker Node 2 vCore',
+  M40: 'Worker Node 4 vCore',
+  M50: 'Worker Node 8 vCore',
+  M60: 'Worker Node 16 vCore',
+  M80: 'Worker Node 32 vCore',
+  M200: 'Worker Node 64 vCore',
+};
+
+export const AWS_DOCDB_SKUS: DbSkuDef[] = [
+  { id: 'db.t4g.medium', name: 'db.t4g.medium (2 vCPU, 4 GB)', vcpu: 2, mem: 4, map: 'M20' },
+  { id: 'db.r6g.large', name: 'db.r6g.large (2 vCPU, 16 GB)', vcpu: 2, mem: 16, map: 'M30' },
+  { id: 'db.r6g.xlarge', name: 'db.r6g.xlarge (4 vCPU, 32 GB)', vcpu: 4, mem: 32, map: 'M40' },
+  { id: 'db.r6g.2xlarge', name: 'db.r6g.2xlarge (8 vCPU, 64 GB)', vcpu: 8, mem: 64, map: 'M50' },
+  { id: 'db.r6g.4xlarge', name: 'db.r6g.4xlarge (16 vCPU, 128 GB)', vcpu: 16, mem: 128, map: 'M60' },
+  { id: 'db.r6g.8xlarge', name: 'db.r6g.8xlarge (32 vCPU, 256 GB)', vcpu: 32, mem: 256, map: 'M80' },
+  { id: 'db.r6g.16xlarge', name: 'db.r6g.16xlarge (64 vCPU, 512 GB)', vcpu: 64, mem: 512, map: 'M200' },
+];
+
 // SQL Server: Azure SQL Database (vCore, Gen5, licença incluída) ⇄ RDS for SQL Server (licença incluída).
 // Equivalência por vCPU, que é o que a licença do SQL Server conta.
 export const AZURE_SQL_SKUS: DbSkuDef[] = [
@@ -298,7 +335,7 @@ export const CATALOG: Catalog = {
   meta: {
     hoursPerMonth: 730,
     note:
-      'Preços de lista obtidos das APIs oficiais da Azure e da AWS: sob demanda, ou reserva de 1/3 anos para VMs e nós (Azure Reservations; AWS Reserved Instances Standard, sem pagamento antecipado). A saída de dados só entra quando informada no serviço Rede (a franquia de 100 GB/mês da AWS é por conta e não consta da API de preços). Bancos: backup cobrado só além da franquia gratuita (do tamanho do armazenamento provisionado, nos dois provedores); HA/Multi-AZ dobra instância e armazenamento (no SQL Server usa os preços publicados de cada modo). NoSQL: itens de até 1 KB, leitura eventual no DynamoDB. Containers e serverless: réplicas ativas o tempo todo, sem requisições do Container Apps nem armazenamento temporário. Integração: eventos de até 64 KB (EventBridge) e 25 KB (Kinesis). Logs: retenção de 31 dias incluída no Log Analytics. CDN: preço pela geografia de entrega (zona do Front Door / região de preço do CloudFront), sem a franquia gratuita do CloudFront nem regras extras do Front Door. Data warehouse: par Synapse ⇄ Redshift escolhido pela memória total (não há equivalência oficial). Franquias gratuitas mensais por conta/assinatura não são aplicadas. Não incluem dados processados de load balancer, recuperação de dados de camadas frias, snapshots, impostos nem descontos negociados.',
+      'Preços de lista obtidos das APIs oficiais da Azure e da AWS: sob demanda, ou reserva de 1/3 anos para VMs e nós (Azure Reservations; AWS Reserved Instances Standard, sem pagamento antecipado). A saída de dados só entra quando informada no serviço Rede (a franquia de 100 GB/mês da AWS é por conta e não consta da API de preços). Bancos: backup cobrado só além da franquia gratuita (do tamanho do armazenamento provisionado, nos dois provedores); HA/Multi-AZ dobra instância e armazenamento (no SQL Server usa os preços publicados de cada modo). NoSQL: itens de até 1 KB, leitura eventual no DynamoDB. MongoDB: um shard por cluster; na Azure o armazenamento é provisionado por nó (dobra com HA) e na AWS é do cluster, compartilhado pelas réplicas. Containers e serverless: réplicas ativas o tempo todo, sem requisições do Container Apps nem armazenamento temporário. Integração: eventos de até 64 KB (EventBridge) e 25 KB (Kinesis). Logs: retenção de 31 dias incluída no Log Analytics. CDN: preço pela geografia de entrega (zona do Front Door / região de preço do CloudFront), sem a franquia gratuita do CloudFront nem regras extras do Front Door. Data warehouse: par Synapse ⇄ Redshift escolhido pela memória total (não há equivalência oficial). Franquias gratuitas mensais por conta/assinatura não são aplicadas. Não incluem dados processados de load balancer, recuperação de dados de camadas frias, snapshots, impostos nem descontos negociados.',
   },
 
   pricingModels: [
@@ -543,9 +580,9 @@ export const CATALOG: Catalog = {
     database: {
       id: 'database',
       kind: 'usage',
-      label: 'Bancos de dados (PostgreSQL, MySQL, SQL Server, NoSQL e Redis)',
+      label: 'Bancos de dados (PostgreSQL, MySQL, SQL Server, NoSQL, MongoDB e Redis)',
       azure: { name: 'Azure Database' },
-      aws: { name: 'RDS / DynamoDB / ElastiCache' },
+      aws: { name: 'RDS / DynamoDB / DocumentDB / ElastiCache' },
       items: [
         {
           id: 'postgresql',
@@ -634,6 +671,59 @@ export const CATALOG: Catalog = {
             },
             // Azure Standard/Premium já inclui a réplica; na AWS cada cache vira 2 nós (primário + réplica)
             { key: 'count', label: 'Caches (primário + réplica)', type: 'number', sides: 'shared', default: 1, max: 1000 },
+          ],
+        },
+        {
+          id: 'documentdb',
+          label: 'MongoDB compatível',
+          product: { azure: 'Azure DocumentDB', aws: 'Amazon DocumentDB' },
+          fields: [
+            {
+              key: 'sku',
+              label: 'Tier / instância',
+              type: 'option',
+              sides: 'both',
+              default: { azure: 'M30', aws: 'db.r6g.large' },
+              options: { azure: skuOptions(AZURE_DOCDB_TIERS), aws: skuOptions(AWS_DOCDB_SKUS) },
+              map: skuMap(AZURE_DOCDB_TIERS, AWS_DOCDB_SKUS),
+            },
+            // HA: réplica do shard em outra zona (Azure) ⇄ réplica de leitura em outra AZ (AWS); nos dois, 2 nós
+            {
+              key: 'ha',
+              label: 'Alta disponibilidade',
+              type: 'option',
+              sides: 'both',
+              default: { azure: 'zone', aws: 'replica' },
+              options: {
+                azure: [
+                  { id: 'none', name: 'Sem HA' },
+                  { id: 'zone', name: 'HA (réplica em outra zona)' },
+                ],
+                aws: [
+                  { id: 'single', name: 'Só a instância primária' },
+                  { id: 'replica', name: 'Primária + 1 réplica em outra AZ' },
+                ],
+              },
+              map: { none: 'single', zone: 'replica', single: 'none', replica: 'zone' },
+            },
+            {
+              key: 'storageMode',
+              label: 'Armazenamento',
+              type: 'option',
+              sides: 'both',
+              default: { azure: 'included', aws: 'standard' },
+              options: {
+                azure: [{ id: 'included', name: 'Premium SSD v2 (I/O incluído)' }],
+                aws: [
+                  { id: 'standard', name: 'Padrão (I/O cobrado por milhão)' },
+                  { id: 'iopt', name: 'I/O-Optimized (sem cobrança de I/O)' },
+                ],
+              },
+              map: { included: 'standard', standard: 'included', iopt: 'included' },
+            },
+            { key: 'count', label: 'Clusters', type: 'number', sides: 'shared', default: 1, max: 1000 },
+            { key: 'storageGb', label: 'Armazenamento por cluster', unit: 'GB', type: 'number', sides: 'shared', default: 128 },
+            { key: 'ioM', label: 'I/O (cobrado só no DocumentDB padrão)', unit: 'milhões/mês', type: 'number', sides: 'shared', default: 100 },
           ],
         },
       ],

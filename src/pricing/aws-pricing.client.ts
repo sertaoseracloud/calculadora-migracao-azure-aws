@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { createInterface } from 'node:readline';
 import { Readable } from 'node:stream';
 import type { ReadableStream as NodeReadableStream } from 'node:stream/web';
-import { AWS_DB_SKUS, AWS_REDIS_SKUS, AWS_SQL_SKUS, CATALOG, CDN_AWS_GEOS, REDSHIFT_NODES } from '../catalog/catalog.data.js';
+import { AWS_DB_SKUS, AWS_DOCDB_SKUS, AWS_REDIS_SKUS, AWS_SQL_SKUS, CATALOG, CDN_AWS_GEOS, REDSHIFT_NODES } from '../catalog/catalog.data.js';
 import { fetchRetry } from './fetch-retry.js';
 import type { PriceTier, RegionPrices } from './pricing.types.js';
 
@@ -192,6 +192,19 @@ export class AwsPricingClient {
     set('nosql.rcu', paid(/(^|-)ReadCapacityUnit-Hrs$/));
     set('nosql.wcu', paid(/(^|-)WriteCapacityUnit-Hrs$/));
     set('nosql.storage', paid(/(^|-)TimedStorage-ByteHrs$/));
+
+    // Amazon DocumentDB: instância (padrão e I/O-Optimized), armazenamento e I/O (exclui elastic clusters e serverless)
+    const doc = await this.offer('AmazonDocDB', region);
+    versions.AmazonDocDB = doc.version;
+    for (const s of AWS_DOCDB_SKUS) {
+      const inst = (re: RegExp) =>
+        this.onDemand(doc, region, (p) => p.productFamily === 'Database Instance' && p.attributes.instanceType === s.id && re.test(ut(p)));
+      set(`docdb.instance.${s.id}`, inst(/(^|-)InstanceUsage:/));
+      set(`docdb.iopt.${s.id}`, inst(/(^|-)InstanceUsageIOOptimized:/));
+    }
+    set('docdb.storage', this.onDemand(doc, region, (p) => p.productFamily === 'Database Storage' && /(^|-)StorageUsage$/.test(ut(p)) && !/Elastic|IO-Optimized/.test(ut(p))));
+    set('docdb.storage.iopt', this.onDemand(doc, region, (p) => p.productFamily === 'Database Storage' && /(^|-)IO-OptimizedStorageUsage$/.test(ut(p))));
+    set('docdb.io', this.onDemand(doc, region, (p) => p.productFamily === 'System Operation' && /(^|-)StorageIOUsage$/.test(ut(p))), 1e6);
 
     // Fargate (Linux x86): vCPU-hora e GB-hora
     const ecs = await this.offer('AmazonECS', region);

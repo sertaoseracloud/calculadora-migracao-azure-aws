@@ -1008,6 +1008,49 @@ export class CalculatorService {
           lines.push({ component: `Orquestração — ${label}`, source: orchestration(from), target: orchestration(to) });
           break;
         }
+        case 'documentdb': {
+          const count = num('count');
+          const gb = num('storageGb');
+          const ioM = num('ioM');
+          const hours = CATALOG.meta.hoursPerMonth;
+          const reg = (p: Provider) => (p === from ? sReg : tReg);
+          const val = (key: string, p: Provider) => String(v[p === from ? key : targetKey(key)]);
+          // HA: 2 nós por cluster nos dois provedores (réplica do shard / réplica de leitura)
+          const nodes = (p: Provider) => (['zone', 'replica'].includes(val('ha', p)) ? 2 : 1);
+          const iopt = (p: Provider) => p === 'aws' && val('storageMode', p) === 'iopt';
+          const instance = (p: Provider) =>
+            side(
+              p,
+              reg(p),
+              p === 'azure' ? `docdb.node.${val('sku', p)}` : `docdb.${iopt(p) ? 'iopt' : 'instance'}.${val('sku', p)}`,
+              count * nodes(p) * hours,
+              `${product(p)} ${opt('sku', p)?.name ?? val('sku', p)}${nodes(p) > 1 ? ` · ${opt('ha', p)?.name}` : ''}`,
+              `${fmt(count)} × ${fmt(nodes(p))} ${nodes(p) > 1 ? 'nós' : 'nó'} × ${fmt(hours)} h`,
+              '/h por nó',
+            );
+          lines.push({ component: `Instância — ${label}`, source: instance(from), target: instance(to) });
+          // Azure provisiona o disco por nó; na AWS o volume é do cluster, compartilhado pelas réplicas
+          const storage = (p: Provider) => {
+            const perNode = p === 'azure' ? nodes(p) : 1;
+            return side(
+              p,
+              reg(p),
+              iopt(p) ? 'docdb.storage.iopt' : 'docdb.storage',
+              count * gb * perNode,
+              `${product(p)} · ${opt('storageMode', p)?.name ?? ''}`,
+              `${fmt(count)} × ${fmt(gb)} GB${perNode > 1 ? ' × 2 nós' : ''}`,
+              '/GB-mês',
+            );
+          };
+          lines.push({ component: `Armazenamento — ${label}`, source: storage(from), target: storage(to) });
+          const io = (p: Provider): LineSide => {
+            if (p === 'azure' || iopt(p))
+              return { desc: `${product(p)} — I/O incluído no preço`, qty: '—', unit: 0, unitLabel: '', monthly: 0 };
+            return side(p, reg(p), 'docdb.io', count * ioM, product(p), `${fmt(count)} × ${fmt(ioM)} milhões de I/O`, '/milhão de I/O');
+          };
+          lines.push({ component: `I/O — ${label}`, source: io(from), target: io(to) });
+          break;
+        }
         case 'redis': {
           const count = num('count');
           const hours = CATALOG.meta.hoursPerMonth;
