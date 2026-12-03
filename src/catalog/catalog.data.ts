@@ -163,6 +163,25 @@ export const ACR_INCLUDED_GB: Record<string, number> = { basic: 10, standard: 10
 /** VPN Gateway VpnGw1–3: conexões site-to-site incluídas no preço do gateway. */
 export const VPN_INCLUDED_S2S = 10;
 
+/**
+ * CDN: o preço depende de onde o conteúdo é entregue, não da região do recurso.
+ * Azure Front Door Standard/Premium cobra por zona (1: América do Norte, Europa, Oriente Médio e África;
+ * 2: Ásia-Pacífico e Japão; 3: América do Sul; 4: Austrália e Nova Zelândia; 5: Índia);
+ * CloudFront cobra por região de preço (US, EU, SA, JP, AP, AU, IN, ME).
+ */
+export const CDN_GEOS: { id: string; name: string; azure: string; aws: string }[] = [
+  { id: 'na', name: 'América do Norte', azure: 'z1', aws: 'us' },
+  { id: 'eu', name: 'Europa', azure: 'z1', aws: 'eu' },
+  { id: 'sa', name: 'América do Sul', azure: 'z3', aws: 'sa' },
+  { id: 'asia', name: 'Ásia-Pacífico', azure: 'z2', aws: 'ap' },
+  { id: 'japan', name: 'Japão', azure: 'z2', aws: 'jp' },
+  { id: 'oceania', name: 'Austrália e Nova Zelândia', azure: 'z4', aws: 'au' },
+  { id: 'india', name: 'Índia', azure: 'z5', aws: 'in' },
+  { id: 'mea', name: 'Oriente Médio e África', azure: 'z1', aws: 'me' },
+];
+export const CDN_AZURE_ZONES = ['z1', 'z2', 'z3', 'z4', 'z5'];
+export const CDN_AWS_GEOS = ['us', 'eu', 'sa', 'jp', 'ap', 'au', 'in', 'me'];
+
 /** Azure Functions Flex Consumption: tamanhos de memória de instância (MB). */
 export const FLEX_MEMORY_MB = [512, 2048, 4096] as const;
 
@@ -279,7 +298,7 @@ export const CATALOG: Catalog = {
   meta: {
     hoursPerMonth: 730,
     note:
-      'Preços de lista obtidos das APIs oficiais da Azure e da AWS: sob demanda, ou reserva de 1/3 anos para VMs e nós (Azure Reservations; AWS Reserved Instances Standard, sem pagamento antecipado). A saída de dados só entra quando informada no serviço Rede (a franquia de 100 GB/mês da AWS é por conta e não consta da API de preços). Bancos: backup cobrado só além da franquia gratuita (do tamanho do armazenamento provisionado, nos dois provedores); HA/Multi-AZ dobra instância e armazenamento (no SQL Server usa os preços publicados de cada modo). NoSQL: itens de até 1 KB, leitura eventual no DynamoDB. Containers e serverless: réplicas ativas o tempo todo, sem requisições do Container Apps nem armazenamento temporário. Integração: eventos de até 64 KB (EventBridge) e 25 KB (Kinesis). Logs: retenção de 31 dias incluída no Log Analytics. Data warehouse: par Synapse ⇄ Redshift escolhido pela memória total (não há equivalência oficial). Franquias gratuitas mensais por conta/assinatura não são aplicadas. Não incluem dados processados de load balancer, recuperação de dados de camadas frias, snapshots, impostos nem descontos negociados.',
+      'Preços de lista obtidos das APIs oficiais da Azure e da AWS: sob demanda, ou reserva de 1/3 anos para VMs e nós (Azure Reservations; AWS Reserved Instances Standard, sem pagamento antecipado). A saída de dados só entra quando informada no serviço Rede (a franquia de 100 GB/mês da AWS é por conta e não consta da API de preços). Bancos: backup cobrado só além da franquia gratuita (do tamanho do armazenamento provisionado, nos dois provedores); HA/Multi-AZ dobra instância e armazenamento (no SQL Server usa os preços publicados de cada modo). NoSQL: itens de até 1 KB, leitura eventual no DynamoDB. Containers e serverless: réplicas ativas o tempo todo, sem requisições do Container Apps nem armazenamento temporário. Integração: eventos de até 64 KB (EventBridge) e 25 KB (Kinesis). Logs: retenção de 31 dias incluída no Log Analytics. CDN: preço pela geografia de entrega (zona do Front Door / região de preço do CloudFront), sem a franquia gratuita do CloudFront nem regras extras do Front Door. Data warehouse: par Synapse ⇄ Redshift escolhido pela memória total (não há equivalência oficial). Franquias gratuitas mensais por conta/assinatura não são aplicadas. Não incluem dados processados de load balancer, recuperação de dados de camadas frias, snapshots, impostos nem descontos negociados.',
   },
 
   pricingModels: [
@@ -463,7 +482,7 @@ export const CATALOG: Catalog = {
     network: {
       id: 'network',
       kind: 'usage',
-      label: 'Rede (Application Gateway e saída de dados)',
+      label: 'Rede (Application Gateway, CDN e saída de dados)',
       azure: { name: 'Azure Networking' },
       aws: { name: 'AWS Networking' },
       items: [
@@ -483,6 +502,40 @@ export const CATALOG: Catalog = {
           label: 'Saída de dados para a internet',
           product: { azure: 'Bandwidth (rede Microsoft)', aws: 'Data Transfer Out' },
           fields: [{ key: 'gb', label: 'Volume', unit: 'GB/mês', type: 'number', sides: 'shared', default: 1000 }],
+        },
+        {
+          id: 'cdn',
+          label: 'CDN',
+          product: { azure: 'Azure Front Door', aws: 'Amazon CloudFront' },
+          fields: [
+            {
+              key: 'tier',
+              label: 'Camada',
+              type: 'option',
+              sides: 'both',
+              default: { azure: 'standard', aws: 'standard' },
+              options: {
+                azure: [
+                  { id: 'standard', name: 'Front Door Standard' },
+                  { id: 'premium', name: 'Front Door Premium (WAF gerenciado, Private Link)' },
+                ],
+                aws: [{ id: 'standard', name: 'CloudFront (pago por uso)' }],
+              },
+              map: { standard: 'standard', premium: 'standard' },
+            },
+            { key: 'profiles', label: 'Perfis do Front Door', type: 'number', sides: 'shared', default: 1, max: 100 },
+            {
+              key: 'geo',
+              label: 'Onde o conteúdo é entregue',
+              type: 'option',
+              sides: 'shared',
+              default: { azure: 'na', aws: 'na' },
+              options: { azure: CDN_GEOS.map(({ id, name }) => ({ id, name })), aws: CDN_GEOS.map(({ id, name }) => ({ id, name })) },
+            },
+            { key: 'gb', label: 'Dados entregues', unit: 'GB/mês', type: 'number', sides: 'shared', default: 1000 },
+            { key: 'requestsM', label: 'Requisições HTTPS', unit: 'milhões/mês', type: 'number', sides: 'shared', default: 100 },
+            { key: 'originGb', label: 'Dados da borda para a origem', unit: 'GB/mês', type: 'number', sides: 'shared', default: 50 },
+          ],
         },
       ],
     },

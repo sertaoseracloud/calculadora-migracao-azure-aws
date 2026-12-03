@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { APP_SERVICE_PLANS, AZURE_DB_SKUS, SYNAPSE_DWU, AZURE_REDIS_SKUS, CATALOG } from '../catalog/catalog.data.js';
+import { APP_SERVICE_PLANS, AZURE_DB_SKUS, CDN_AZURE_ZONES, SYNAPSE_DWU, AZURE_REDIS_SKUS, CATALOG } from '../catalog/catalog.data.js';
 import { fetchRetry } from './fetch-retry.js';
 import type { DiskTierPrice, PriceTier, RegionPrices } from './pricing.types.js';
 
@@ -153,6 +153,24 @@ export class AzurePricingClient {
       `serviceName eq 'Bandwidth' and armRegionName eq '${region}' and productName eq 'Rtn Preference: MGN' and meterName eq 'Standard Data Transfer Out'`,
     );
     set('egress', egress);
+
+    // Front Door Standard/Premium: preço global por zona de entrega (igual em todas as regiões)
+    const afd = await this.query(`productName eq 'Azure Front Door' and priceType eq 'Consumption'`);
+    const afdRows = (sku: string, meter: string, zone?: string) =>
+      afd.filter((i) => i.skuName === sku && i.meterName === `${sku} ${meter}` && (!zone || i.armRegionName === zone));
+    for (const sku of ['Standard', 'Premium']) {
+      set(`cdn.base.${sku.toLowerCase()}`, afdRows(sku, 'Base Fees', 'Zone 1'));
+      for (const z of CDN_AZURE_ZONES) {
+        const zone = `Zone ${z.slice(1)}`;
+        if (sku === 'Standard') {
+          set(`cdn.egress.${z}`, afdRows(sku, 'Data Transfer Out', zone));
+          set(`cdn.origin.${z}`, afdRows(sku, 'Data Transfer In', zone));
+        }
+        // requisições por 10 mil (faixas em 10 mil) → por milhão
+        const req = toTiers(afdRows(sku, 'Requests', zone)).map((t) => ({ from: t.from / 100, price: Math.round(t.price * 100 * 1e9) / 1e9 }));
+        if (req.length) u[`cdn.requests.${sku.toLowerCase()}.${z}`] = req;
+      }
+    }
 
     for (const engine of ['PostgreSQL', 'MySQL'] as const) await this.database(region, engine, u);
 

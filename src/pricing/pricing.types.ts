@@ -1,4 +1,4 @@
-import { APP_SERVICE_PLANS, AWS_DB_SKUS, REDSHIFT_NODES, SYNAPSE_DWU, AWS_REDIS_SKUS, AWS_SQL_SKUS, AZURE_DB_SKUS, AZURE_REDIS_SKUS } from '../catalog/catalog.data.js';
+import { APP_SERVICE_PLANS, AWS_DB_SKUS, CDN_AWS_GEOS, CDN_AZURE_ZONES, REDSHIFT_NODES, SYNAPSE_DWU, AWS_REDIS_SKUS, AWS_SQL_SKUS, AZURE_DB_SKUS, AZURE_REDIS_SKUS } from '../catalog/catalog.data.js';
 import type { DbSkuDef, Provider } from '../catalog/catalog.types.js';
 
 export type ReservationTerm = '1yr' | '3yr';
@@ -98,6 +98,17 @@ const AZURE_EXTRA_KEYS: Record<string, string> = {
   'dns.zone': 'zona-mês',
   'dns.queries': 'milhão de consultas',
   'secrets.ops': 'milhão de operações',
+  // CDN (Front Door Standard/Premium): taxa base por perfil e preços por zona de entrega
+  'cdn.base.standard': 'perfil-mês',
+  'cdn.base.premium': 'perfil-mês',
+  ...Object.fromEntries(
+    CDN_AZURE_ZONES.flatMap((z) => [
+      [`cdn.egress.${z}`, 'GB'],
+      [`cdn.origin.${z}`, 'GB'],
+      [`cdn.requests.standard.${z}`, 'milhão de requisições'],
+      [`cdn.requests.premium.${z}`, 'milhão de requisições'],
+    ]),
+  ),
   'logs.ingest': 'GB',
   'logs.retention': 'GB-mês',
   // dados e analytics
@@ -145,6 +156,13 @@ function awsExtraKeys(): Record<string, string> {
     'firewall.gb': 'GB',
     'dns.zone': 'zona-mês',
     'dns.queries': 'milhão de consultas',
+    ...Object.fromEntries(
+      CDN_AWS_GEOS.flatMap((g) => [
+        [`cdn.egress.${g}`, 'GB'],
+        [`cdn.origin.${g}`, 'GB'],
+        [`cdn.requests.${g}`, 'milhão de requisições'],
+      ]),
+    ),
     'secrets.secret': 'segredo-mês',
     'secrets.ops': 'milhão de requisições',
     'logs.ingest': 'GB',

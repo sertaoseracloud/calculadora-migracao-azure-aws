@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { createInterface } from 'node:readline';
 import { Readable } from 'node:stream';
 import type { ReadableStream as NodeReadableStream } from 'node:stream/web';
-import { AWS_DB_SKUS, AWS_REDIS_SKUS, AWS_SQL_SKUS, CATALOG, REDSHIFT_NODES } from '../catalog/catalog.data.js';
+import { AWS_DB_SKUS, AWS_REDIS_SKUS, AWS_SQL_SKUS, CATALOG, CDN_AWS_GEOS, REDSHIFT_NODES } from '../catalog/catalog.data.js';
 import { fetchRetry } from './fetch-retry.js';
 import type { PriceTier, RegionPrices } from './pricing.types.js';
 
@@ -248,6 +248,16 @@ export class AwsPricingClient {
     versions.AmazonRoute53 = r53.version;
     set('dns.zone', this.onDemand(r53, region, (p) => ut(p) === 'HostedZone'));
     set('dns.queries', this.onDemand(r53, region, (p) => ut(p) === 'DNS-Queries'), 1e6);
+
+    // CloudFront: oferta global, preço por região de preço da borda (US, EU, SA, JP, AP, AU, IN, ME)
+    const cf = (await (await fetchRetry(`${AWS_BULK}/AmazonCloudFront/current/index.json`)).json()) as AwsOffer;
+    versions.AmazonCloudFront = cf.version;
+    for (const g of CDN_AWS_GEOS) {
+      const geo = g.toUpperCase();
+      set(`cdn.egress.${g}`, this.onDemand(cf, region, (p) => ut(p) === `${geo}-DataTransfer-Out-Bytes`));
+      set(`cdn.origin.${g}`, this.onDemand(cf, region, (p) => ut(p) === `${geo}-DataTransfer-Out-OBytes`));
+      set(`cdn.requests.${g}`, this.onDemand(cf, region, (p) => ut(p) === `${geo}-Requests-Tier2-HTTPS`), 1e6);
+    }
     const sm = await this.offer('AWSSecretsManager', region);
     versions.AWSSecretsManager = sm.version;
     set('secrets.secret', this.onDemand(sm, region, (p) => /(^|-)AWSSecretsManager-Secrets?$/.test(ut(p))));
