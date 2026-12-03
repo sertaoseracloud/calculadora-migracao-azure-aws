@@ -1918,6 +1918,12 @@
             "from": 0,
             "price": 0.1
           }
+        ],
+        "warehouse.serverless.tb": [
+          {
+            "from": 0,
+            "price": 5
+          }
         ]
       },
       "reserved": {
@@ -3482,6 +3488,12 @@
             "from": 0,
             "price": 0.1
           }
+        ],
+        "warehouse.serverless.tb": [
+          {
+            "from": 0,
+            "price": 5
+          }
         ]
       },
       "reserved": {
@@ -5044,6 +5056,12 @@
             "from": 0,
             "price": 0.2
           }
+        ],
+        "warehouse.serverless.tb": [
+          {
+            "from": 0,
+            "price": 9
+          }
         ]
       },
       "reserved": {
@@ -6603,6 +6621,12 @@
           {
             "from": 0,
             "price": 0.13
+          }
+        ],
+        "warehouse.serverless.tb": [
+          {
+            "from": 0,
+            "price": 5
           }
         ]
       },
@@ -8168,6 +8192,12 @@
             "from": 0,
             "price": 0.1
           }
+        ],
+        "warehouse.serverless.tb": [
+          {
+            "from": 0,
+            "price": 5
+          }
         ]
       },
       "reserved": {
@@ -9731,6 +9761,12 @@
           {
             "from": 0,
             "price": 0.12
+          }
+        ],
+        "warehouse.serverless.tb": [
+          {
+            "from": 0,
+            "price": 5.5
           }
         ]
       },
@@ -11296,6 +11332,12 @@
             "from": 0,
             "price": 0.125
           }
+        ],
+        "warehouse.serverless.tb": [
+          {
+            "from": 0,
+            "price": 6.25
+          }
         ]
       },
       "reserved": {
@@ -12859,6 +12901,12 @@
           {
             "from": 0,
             "price": 0.13
+          }
+        ],
+        "warehouse.serverless.tb": [
+          {
+            "from": 0,
+            "price": 5
           }
         ]
       },
@@ -14424,6 +14472,12 @@
             "from": 0,
             "price": 0.14
           }
+        ],
+        "warehouse.serverless.tb": [
+          {
+            "from": 0,
+            "price": 6
+          }
         ]
       },
       "reserved": {
@@ -15987,6 +16041,12 @@
           {
             "from": 0,
             "price": 0.13
+          }
+        ],
+        "warehouse.serverless.tb": [
+          {
+            "from": 0,
+            "price": 6.75
           }
         ]
       },
@@ -17552,6 +17612,12 @@
             "from": 0,
             "price": 0.145
           }
+        ],
+        "warehouse.serverless.tb": [
+          {
+            "from": 0,
+            "price": 6
+          }
         ]
       },
       "reserved": {
@@ -19116,6 +19182,12 @@
             "from": 0,
             "price": 0.145
           }
+        ],
+        "warehouse.serverless.tb": [
+          {
+            "from": 0,
+            "price": 6.5
+          }
         ]
       },
       "reserved": {
@@ -20606,6 +20678,12 @@
           {
             "from": 0,
             "price": 0.1
+          }
+        ],
+        "warehouse.serverless.rpu": [
+          {
+            "from": 0,
+            "price": 0.375
           }
         ]
       },
@@ -22120,6 +22198,12 @@
             "from": 0,
             "price": 0.1
           }
+        ],
+        "warehouse.serverless.rpu": [
+          {
+            "from": 0,
+            "price": 0.36
+          }
         ]
       },
       "reserved": {
@@ -23616,6 +23700,12 @@
           {
             "from": 0,
             "price": 0.19
+          }
+        ],
+        "warehouse.serverless.rpu": [
+          {
+            "from": 0,
+            "price": 0.5976
           }
         ]
       },
@@ -25130,6 +25220,12 @@
             "from": 0,
             "price": 0.11
           }
+        ],
+        "warehouse.serverless.rpu": [
+          {
+            "from": 0,
+            "price": 0.387
+          }
         ]
       },
       "reserved": {
@@ -26643,6 +26739,12 @@
             "from": 0,
             "price": 0.1
           }
+        ],
+        "warehouse.serverless.rpu": [
+          {
+            "from": 0,
+            "price": 0.36
+          }
         ]
       },
       "reserved": {
@@ -28143,6 +28245,12 @@
           {
             "from": 0,
             "price": 0.11
+          }
+        ],
+        "warehouse.serverless.rpu": [
+          {
+            "from": 0,
+            "price": 0.4125
           }
         ]
       },
@@ -29657,6 +29765,12 @@
             "from": 0,
             "price": 0.116
           }
+        ],
+        "warehouse.serverless.rpu": [
+          {
+            "from": 0,
+            "price": 0.467
+          }
         ]
       },
       "reserved": {
@@ -31169,6 +31283,12 @@
           {
             "from": 0,
             "price": 0.119
+          }
+        ],
+        "warehouse.serverless.rpu": [
+          {
+            "from": 0,
+            "price": 0.451
           }
         ]
       },
@@ -32683,6 +32803,12 @@
             "from": 0,
             "price": 0.114
           }
+        ],
+        "warehouse.serverless.rpu": [
+          {
+            "from": 0,
+            "price": 0.4275
+          }
         ]
       },
       "reserved": {
@@ -34195,6 +34321,12 @@
           {
             "from": 0,
             "price": 0.12
+          }
+        ],
+        "warehouse.serverless.rpu": [
+          {
+            "from": 0,
+            "price": 0.45
           }
         ]
       },
@@ -35709,6 +35841,12 @@
             "from": 0,
             "price": 0.12
           }
+        ],
+        "warehouse.serverless.rpu": [
+          {
+            "from": 0,
+            "price": 0.494
+          }
         ]
       },
       "reserved": {
@@ -37217,6 +37355,12 @@
           {
             "from": 0,
             "price": 0.12
+          }
+        ],
+        "warehouse.serverless.rpu": [
+          {
+            "from": 0,
+            "price": 0.419
           }
         ]
       },

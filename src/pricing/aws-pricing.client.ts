@@ -324,13 +324,15 @@ export class AwsPricingClient {
       this.onDemand(cw, region, (p) => p.productFamily === 'Storage Snapshot' && /^([A-Z0-9]+-)?TimedStorage-ByteHrs$/.test(ut(p)) && !/^Global-/.test(ut(p))).slice(0, 1),
     );
 
-    // Dados e analytics: Redshift RA3 provisionado (nó-hora + managed storage) e Glue
+    // Dados e analytics: Redshift RA3 provisionado (nó-hora + managed storage), Redshift Serverless e Glue
     const rs = await this.offer('AmazonRedshift', region);
     versions.AmazonRedshift = rs.version;
     for (const node of REDSHIFT_NODES) {
       set(`warehouse.node.${node}`, this.onDemand(rs, region, (p) => p.productFamily === 'Compute Instance' && ut(p).endsWith(`Node:${node}`)));
     }
     set('warehouse.storage', this.onDemand(rs, region, (p) => /(^|-)RMS:ra3\./.test(ut(p))).slice(0, 1));
+    // Redshift Serverless sob demanda (exclui as reservas de capacidade "-CR-")
+    set('warehouse.serverless.rpu', this.onDemand(rs, region, (p) => /(^|-)Redshift:ServerlessUsage$/.test(ut(p))));
     const glue = await this.offer('AWSGlue', region);
     versions.AWSGlue = glue.version;
     set('etl.glue', this.onDemand(glue, region, (p) => /(^|-)ETL-DPU-Hour$/.test(ut(p))));

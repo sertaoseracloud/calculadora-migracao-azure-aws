@@ -709,4 +709,30 @@ describe('CalculatorService', () => {
       expect(calc.calculate(swapped).missing).toEqual([]);
     });
   });
+  describe('Data warehouse serverless (Synapse serverless ⇄ Redshift Serverless)', () => {
+    const item = (values: Record<string, number | string> = {}, from: 'azure' | 'aws' = 'azure') => {
+      const r = calc.defaultResource(from, 'analytics') as UsageResource;
+      const def = calc.defaultUsageItem('analytics', 'serverlessWarehouse', from);
+      return calc.calculate({ ...r, items: [{ ...def, values: { ...def.values, ...values } }] });
+    };
+    const line = (res: ReturnType<typeof item>, c: string) => res.lines.find((l) => l.component.startsWith(c))!;
+
+    it('TB lido na Azure ⇄ RPU-hora ativa na AWS; Data Lake ⇄ managed storage', () => {
+      const res = item();
+      // 10 TB × 5 ⇄ 8 RPUs × 60 h × 0,375
+      expect(line(res, 'Computação').source.monthly).toBe(50);
+      expect(line(res, 'Computação').target.monthly).toBe(180);
+      // Blob Hot por faixa: 1.000 GB × 0,02 + 24 GB × 0,01 ⇄ 1.024 GB × 0,024
+      expect(line(res, 'Armazenamento').source.monthly).toBeCloseTo(20.24, 2);
+      expect(line(res, 'Armazenamento').target.monthly).toBeCloseTo(24.58, 2);
+      expect(res.missing).toEqual([]);
+    });
+
+    it('horas ativas limitadas ao mês e direção AWS → Azure', () => {
+      const res = item({ rpu: 32, activeHours: 1000, tbScanned: 2 }, 'aws');
+      expect(line(res, 'Computação').source.monthly).toBeCloseTo(32 * 730 * 0.375, 2);
+      expect(line(res, 'Computação').target.monthly).toBe(10);
+      expect(res.missing).toEqual([]);
+    });
+  });
 });
