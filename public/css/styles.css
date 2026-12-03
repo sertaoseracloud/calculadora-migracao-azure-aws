@@ -64,9 +64,11 @@ code { background: rgba(0, 0, 0, 0.06); padding: 1px 5px; border-radius: 4px; }
 
 /* ---------- layout ---------- */
 .layout {
-  display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 18px;
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px;
   padding: 18px 28px 32px; max-width: 1500px; margin: 0 auto;
 }
+/* grid próprio: o comparativo fica fixo só enquanto a configuração está na tela */
+.workspace { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 18px; }
 .span-all { grid-column: 1 / -1; }
 .card { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px 20px; }
 .result { align-self: start; position: sticky; top: 14px; }
@@ -176,7 +178,7 @@ td.down { color: var(--down); }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
 @media (max-width: 1100px) {
-  .layout { grid-template-columns: 1fr; }
+  .workspace { grid-template-columns: 1fr; }
   .result { position: static; }
 }
 @media (max-width: 680px) {
