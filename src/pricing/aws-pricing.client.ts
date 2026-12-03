@@ -250,7 +250,7 @@ export class AwsPricingClient {
     set('dns.queries', this.onDemand(r53, region, (p) => ut(p) === 'DNS-Queries'), 1e6);
     const sm = await this.offer('AWSSecretsManager', region);
     versions.AWSSecretsManager = sm.version;
-    set('secrets.secret', this.onDemand(sm, region, (p) => /(^|-)AWSSecretsManager-Secrets$/.test(ut(p))));
+    set('secrets.secret', this.onDemand(sm, region, (p) => /(^|-)AWSSecretsManager-Secrets?$/.test(ut(p))));
     set('secrets.ops', this.onDemand(sm, region, (p) => /(^|-)AWSSecretsManager-?APIRequests?$/.test(ut(p))), 1e6);
     const cw = await this.offer('AmazonCloudWatch', region);
     versions.AmazonCloudWatch = cw.version;
