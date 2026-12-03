@@ -1,0 +1,21 @@
+identity/LineItemId,bill/BillingPeriodStartDate,lineItem/UsageStartDate,lineItem/UsageEndDate,lineItem/LineItemType,lineItem/ProductCode,lineItem/UsageType,lineItem/ResourceId,lineItem/UsageAmount,lineItem/UnblendedCost,lineItem/CurrencyCode,lineItem/AvailabilityZone,product/instanceType,product/operatingSystem,product/regionCode,product/ProductName,resourceTags/user:eks:cluster-name,resourceTags/user:eks:nodegroup-name
+1,2026-11-01T00:00:00Z,2026-11-01T00:00:00Z,2026-11-16T00:00:00Z,Usage,AmazonEC2,BoxUsage:m5.xlarge,i-0001,360,69.12,USD,us-east-1a,m5.xlarge,Linux,us-east-1,Amazon Elastic Compute Cloud,,
+2,2026-11-01T00:00:00Z,2026-11-16T00:00:00Z,2026-12-01T00:00:00Z,Usage,AmazonEC2,BoxUsage:m5.xlarge,i-0001,360,69.12,USD,us-east-1a,m5.xlarge,Linux,us-east-1,Amazon Elastic Compute Cloud,,
+3,2026-11-01T00:00:00Z,2026-11-01T00:00:00Z,2026-12-01T00:00:00Z,Usage,AmazonEC2,BoxUsage:m6i.2xlarge,i-0002,720,529.92,USD,us-east-1b,m6i.2xlarge,Windows,us-east-1,Amazon Elastic Compute Cloud,,
+4,2026-11-01T00:00:00Z,2026-11-01T00:00:00Z,2026-12-01T00:00:00Z,DiscountedUsage,AmazonEC2,BoxUsage:c6i.2xlarge,i-0003,720,0,USD,us-east-1a,c6i.2xlarge,Linux,us-east-1,Amazon Elastic Compute Cloud,prod,ng-1
+5,2026-11-01T00:00:00Z,2026-11-01T00:00:00Z,2026-12-01T00:00:00Z,Usage,AmazonEC2,BoxUsage:c6i.2xlarge,i-0004,720,244.8,USD,us-east-1b,c6i.2xlarge,Linux,us-east-1,Amazon Elastic Compute Cloud,prod,ng-1
+6,2026-11-01T00:00:00Z,2026-11-20T00:00:00Z,2026-12-01T00:00:00Z,Usage,AmazonEC2,BoxUsage:c6i.2xlarge,i-0005,288,97.92,USD,us-east-1c,c6i.2xlarge,Linux,us-east-1,Amazon Elastic Compute Cloud,prod,ng-1
+7,2026-11-01T00:00:00Z,2026-11-01T00:00:00Z,2026-12-01T00:00:00Z,Usage,AmazonEKS,USE1-AmazonEKS-Hours:perCluster,arn:aws:eks:us-east-1:123456789012:cluster/prod,720,72,USD,,,,us-east-1,Amazon Elastic Container Service for Kubernetes,,
+8,2026-11-01T00:00:00Z,2026-11-01T00:00:00Z,2026-12-01T00:00:00Z,Usage,AmazonEC2,EBS:VolumeUsage.gp3,vol-0001,100,8,USD,us-east-1a,,,us-east-1,Amazon Elastic Compute Cloud,,
+9,2026-11-01T00:00:00Z,2026-11-01T00:00:00Z,2026-12-01T00:00:00Z,Usage,AmazonEC2,EBS:VolumeUsage.gp2,vol-0002,500,50,USD,us-east-1a,,,us-east-1,Amazon Elastic Compute Cloud,,
+10,2026-11-01T00:00:00Z,2026-11-01T00:00:00Z,2026-12-01T00:00:00Z,Usage,AmazonEC2,EBS:VolumeUsage.io2,vol-0003,200,25,USD,us-east-1a,,,us-east-1,Amazon Elastic Compute Cloud,,
+11,2026-11-01T00:00:00Z,2026-11-01T00:00:00Z,2026-12-01T00:00:00Z,Usage,AmazonS3,TimedStorage-ByteHrs,bucket-app,1000,23,USD,,,,us-east-1,Amazon Simple Storage Service,,
+12,2026-11-01T00:00:00Z,2026-11-01T00:00:00Z,2026-12-01T00:00:00Z,Usage,AmazonS3,Requests-Tier1,bucket-app,2000000,10,USD,,,,us-east-1,Amazon Simple Storage Service,,
+13,2026-11-01T00:00:00Z,2026-11-01T00:00:00Z,2026-12-01T00:00:00Z,Usage,AmazonS3,Requests-Tier2,bucket-app,10000000,4,USD,,,,us-east-1,Amazon Simple Storage Service,,
+14,2026-11-01T00:00:00Z,2026-11-01T00:00:00Z,2026-12-01T00:00:00Z,Usage,AmazonS3,TimedStorage-GDA-ByteHrs,bucket-archive,5000,4.95,USD,,,,us-east-1,Amazon Simple Storage Service,,
+15,2026-11-01T00:00:00Z,2026-11-01T00:00:00Z,2026-12-01T00:00:00Z,Usage,AmazonEC2,DataTransfer-Out-Bytes,,400,36,USD,,,,us-east-1,Amazon Elastic Compute Cloud,,
+16,2026-11-01T00:00:00Z,2026-11-01T00:00:00Z,2026-12-01T00:00:00Z,Usage,AmazonRDS,InstanceUsage:db.m6i.large,arn:aws:rds:us-east-1:123:db:pg,720,300,USD,,,,us-east-1,Amazon Relational Database Service,,
+17,2026-11-01T00:00:00Z,2026-11-01T00:00:00Z,2026-12-01T00:00:00Z,Tax,AmazonEC2,,,0,50,USD,,,,,Amazon Elastic Compute Cloud,,
+18,2026-11-01T00:00:00Z,2026-11-01T00:00:00Z,2026-12-01T00:00:00Z,RIFee,AmazonEC2,HeavyUsage:c6i.2xlarge,,720,100,USD,,,,us-east-1,Amazon Elastic Compute Cloud,,
+19,2026-11-01T00:00:00Z,2026-11-01T00:00:00Z,2026-12-01T00:00:00Z,Usage,AmazonEC2,SAE1-BoxUsage:t3.medium,i-0006,720,48.96,USD,sa-east-1a,t3.medium,Linux,sa-east-1,Amazon Elastic Compute Cloud,,
+20,2026-11-01T00:00:00Z,2026-11-01T00:00:00Z,2026-12-01T00:00:00Z,Usage,AmazonEC2,APE1-BoxUsage:m6i.large,i-0007,720,92,USD,ap-east-1a,m6i.large,Linux,ap-east-1,Amazon Elastic Compute Cloud,,

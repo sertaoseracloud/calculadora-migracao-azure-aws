@@ -142,6 +142,7 @@
             <button type="button" id="exportJson" class="btn">Exportar JSON</button>
             <button type="button" id="printBtn" class="btn">Imprimir / PDF</button>
             <label class="btn ghost file">Importar JSON<input id="importJson" type="file" accept="application/json,.json" hidden /></label>
+            <label class="btn ghost file" title="Exportação de custos detalhados da Azure (Cost Management) ou Cost and Usage Report da AWS (CUR / CUR 2.0), em CSV ou CSV.gz">Importar ambiente atual<input id="importCosts" type="file" accept=".csv,.gz,text/csv,application/gzip" hidden /></label>
             <button type="button" id="clearReport" class="btn danger">Limpar</button>
           </div>
         </div>
@@ -163,6 +164,7 @@
             <tfoot id="reportFoot"></tfoot>
           </table>
         </div>
+        <div id="costImport" class="cost-import hidden"></div>
         <p id="reportVariation" class="variation hidden"></p>
         <div class="templates">
           <label>Modelo de arquitetura
@@ -171,7 +173,7 @@
           <button type="button" id="applyTemplate" class="btn">Adicionar modelo ao relatório</button>
           <p id="templateDesc" class="hint"></p>
         </div>
-        <p id="reportEmpty" class="empty">Nenhum recurso no relatório ainda. Configure um recurso acima e clique em <b>Adicionar ao relatório</b>, ou comece por um modelo de arquitetura.</p>
+        <p id="reportEmpty" class="empty">Nenhum recurso no relatório ainda. Configure um recurso acima e clique em <b>Adicionar ao relatório</b>, ou comece por um modelo de arquitetura ou pela importação do ambiente atual (exportação de custos da Azure ou da AWS).</p>
       </section>
 
       <!-- HISTÓRICO DE PREÇOS -->

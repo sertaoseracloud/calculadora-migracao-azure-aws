@@ -1,0 +1,21 @@
+date,meterCategory,meterSubCategory,meterName,unitOfMeasure,quantity,costInBillingCurrency,billingCurrency,resourceLocation,resourceId,additionalInfo,chargeType
+11/01/2026,Virtual Machines,Dsv5 Series,D4s v5,1 Hour,360,69.12,USD,EastUS,/subscriptions/s1/resourceGroups/rg-app/providers/Microsoft.Compute/virtualMachines/web1,"{""ServiceType"":""Standard_D4s_v5"",""VCPUs"":4}",Usage
+11/30/2026,Virtual Machines,Dsv5 Series,D4s v5,1 Hour,360,69.12,USD,EastUS,/subscriptions/s1/resourceGroups/rg-app/providers/Microsoft.Compute/virtualMachines/web1,"{""ServiceType"":""Standard_D4s_v5"",""VCPUs"":4}",Usage
+11/15/2026,Virtual Machines,Dsv5 Series,D4s v5,10 Hours,72,138.24,USD,eastus,/subscriptions/s1/resourceGroups/rg-app/providers/Microsoft.Compute/virtualMachines/web2,"{""ServiceType"":""Standard_D4s_v5"",""VCPUs"":4}",Usage
+11/15/2026,Virtual Machines,Easv5 Series Windows,E8as v5,1 Hour,720,630.72,USD,East US,/subscriptions/s1/resourceGroups/rg-db/providers/Microsoft.Compute/virtualMachines/sql1,"{""ServiceType"":""Standard_E8as_v5"",""ImageType"":""Windows Server"",""VCPUs"":8}",Usage
+11/15/2026,Virtual Machines,Dsv5 Series,D8s v5,10 Hours,216,829.44,USD,eastus,/subscriptions/s1/resourceGroups/MC_rg-app_aks-prod_eastus/providers/Microsoft.Compute/virtualMachineScaleSets/aks-nodepool1-12345678-vmss,"{""ServiceType"":""Standard_D8s_v5"",""VCPUs"":8}",Usage
+11/15/2026,Azure Kubernetes Service,Standard,Standard Uptime SLA,1 Hour,720,72,USD,eastus,/subscriptions/s1/resourceGroups/rg-app/providers/Microsoft.ContainerService/managedClusters/aks-prod,,Usage
+11/15/2026,Storage,Premium SSD Managed Disks,P10 LRS Disk,1/Month,1,19.71,USD,eastus,/subscriptions/s1/resourceGroups/rg-app/providers/Microsoft.Compute/disks/web1-os,,Usage
+11/15/2026,Storage,Premium SSD Managed Disks,P10 LRS Disk,1/Month,1,19.71,USD,eastus,/subscriptions/s1/resourceGroups/rg-app/providers/Microsoft.Compute/disks/web2-os,,Usage
+11/15/2026,Storage,Premium SSD Managed Disks,P30 LRS Disk,1/Month,1,135.17,USD,eastus,/subscriptions/s1/resourceGroups/rg-db/providers/Microsoft.Compute/disks/sql1-data,,Usage
+11/15/2026,Storage,Standard HDD Managed Disks,S10 LRS Disk,1/Month,2,11.8,USD,eastus,/subscriptions/s1/resourceGroups/rg-app/providers/Microsoft.Compute/disks/backup,,Usage
+11/15/2026,Storage,Tiered Block Blob,Hot LRS Data Stored,1 GB/Month,500,9.2,USD,eastus,/subscriptions/s1/resourceGroups/rg-app/providers/Microsoft.Storage/storageAccounts/stapp,,Usage
+11/15/2026,Storage,Tiered Block Blob,Hot LRS Write Operations,10K,100,5.5,USD,eastus,/subscriptions/s1/resourceGroups/rg-app/providers/Microsoft.Storage/storageAccounts/stapp,,Usage
+11/15/2026,Storage,Tiered Block Blob,Hot Read Operations,10K,500,2.2,USD,eastus,/subscriptions/s1/resourceGroups/rg-app/providers/Microsoft.Storage/storageAccounts/stapp,,Usage
+11/15/2026,Bandwidth,Rtn Preference: MGN,Standard Data Transfer Out,1 GB,300,26.1,USD,eastus,/subscriptions/s1/resourceGroups/rg-app/providers/Microsoft.Network/publicIPAddresses/pip,,Usage
+11/15/2026,Bandwidth,Inter-Region,Inter-Region Data Transfer Out,1 GB,50,1,USD,eastus,/subscriptions/s1/resourceGroups/rg-app/providers/Microsoft.Network/publicIPAddresses/pip,,Usage
+11/15/2026,Azure Database for PostgreSQL,Flexible Server General Purpose Ddsv5 Series Compute,vCore,1 Hour,1440,250,USD,eastus,/subscriptions/s1/resourceGroups/rg-db/providers/Microsoft.DBforPostgreSQL/flexibleServers/pg,,Usage
+11/15/2026,Load Balancer,Standard,Standard Data Processed,1 GB,1000,5,USD,eastus,/subscriptions/s1/resourceGroups/rg-app/providers/Microsoft.Network/loadBalancers/lb,,Usage
+11/15/2026,Virtual Machines,Dsv5 Series,D2s v5,1 Hour,720,70.08,USD,southcentralus,/subscriptions/s1/resourceGroups/rg-dr/providers/Microsoft.Compute/virtualMachines/dr1,"{""ServiceType"":""Standard_D2s_v5"",""VCPUs"":2}",Usage
+11/15/2026,Virtual Machines Licenses,,Windows Server,1 Hour,0,0,USD,eastus,,,Usage
+11/02/2026,Virtual Machines,Reservation-Base VM,D4s v5,1,1,1000,USD,,,,Purchase

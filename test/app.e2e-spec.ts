@@ -1,6 +1,8 @@
 import { INestApplication, StandardSchemaValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+import { readFileSync } from 'node:fs';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { gzipSync } from 'node:zlib';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import request from 'supertest';
@@ -288,6 +290,31 @@ describe('API (e2e)', () => {
     expect(v.body.source.diff).toBeCloseTo(2 * 730 * 0.012, 2);
     expect(v.body.target.diff).toBe(0);
     expect(v.body.items).toHaveLength(1);
+    await request(http).delete('/api/reports/resources').expect(204);
+  });
+
+  it('importa o ambiente atual a partir da exportação de custos', async () => {
+    const http = app.getHttpServer();
+    const csv = readFileSync(join(import.meta.dirname, 'fixtures', 'aws-cur.csv'));
+
+    const p = await request(http).post('/api/reports/cost-import').set('Content-Type', 'text/csv').send(csv.toString('utf8')).expect(200);
+    expect(p.body).toMatchObject({ provider: 'aws', format: 'aws-cur', rows: 20 });
+    expect(p.body.resources.length).toBeGreaterThan(3);
+
+    // CSV.gz dá o mesmo resultado
+    const gz = await request(http).post('/api/reports/cost-import').set('Content-Type', 'application/gzip').send(gzipSync(csv)).expect(200);
+    expect(gz.body.monthly).toEqual(p.body.monthly);
+
+    await request(http).post('/api/reports/cost-import').set('Content-Type', 'text/csv').send('a,b\n1,2\n').expect(400);
+    await request(http).post('/api/reports/cost-import').set('Content-Type', 'text/csv').send('').expect(400);
+    await request(http).post('/api/reports/cost-import').send({ csv: 'x' }).expect(415);
+
+    // a prévia não grava; a importação usa o endpoint existente
+    expect((await request(http).get('/api/reports/resources').expect(200)).body).toHaveLength(0);
+    const imp = await request(http).post('/api/reports/import').send({ resources: p.body.resources }).expect(201);
+    expect(imp.body.imported).toBe(p.body.resources.length);
+    const sum = await request(http).get('/api/reports/summary').expect(200);
+    expect(sum.body.sourceTotal).toBeGreaterThan(0);
     await request(http).delete('/api/reports/resources').expect(204);
   });
 });

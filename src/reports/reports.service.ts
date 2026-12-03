@@ -1,4 +1,6 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { gunzipSync } from 'node:zlib';
+import { previewCostImport } from '../importer/cost-import.js';
 import type { Provider } from '../catalog/catalog.types.js';
 import { randomUUID } from 'node:crypto';
 import { CalculatorService } from '../calculator/calculator.service.js';
@@ -77,6 +79,28 @@ export class ReportsService {
     const resources = this.calc.buildTemplate(id, from, region);
     if (!resources) throw new NotFoundException('Modelo não encontrado.');
     return this.import(resources);
+  }
+
+  /** Lê a exportação de custos (CSV ou CSV.gz) e devolve os recursos sugeridos, sem gravar no relatório. */
+  previewCostImport(body: Buffer) {
+    if (!body.length) throw new BadRequestException('Envie o arquivo CSV da exportação de custos.');
+    let buf = body;
+    if (buf[0] === 0x1f && buf[1] === 0x8b) {
+      try {
+        buf = gunzipSync(buf);
+      } catch {
+        throw new BadRequestException('Arquivo .gz inválido.');
+      }
+    }
+    if (buf.subarray(0, 4).toString('latin1') === 'PAR1') {
+      throw new BadRequestException('Arquivos Parquet não são suportados: exporte o relatório em CSV.');
+    }
+    if (buf[0] === 0x50 && buf[1] === 0x4b) throw new BadRequestException('Descompacte o arquivo .zip e envie o CSV.');
+    try {
+      return previewCostImport(this.calc, buf.toString('utf8'));
+    } catch (e) {
+      throw new BadRequestException(e instanceof Error ? e.message : String(e));
+    }
   }
 
   async summary() {

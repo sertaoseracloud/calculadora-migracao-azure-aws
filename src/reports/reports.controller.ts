@@ -1,5 +1,5 @@
-import { Body, Controller, Delete, Get, Header, HttpCode, Param, Post, Put, Query, Res } from '@nestjs/common';
-import type { Response } from 'express';
+import { Body, Controller, Delete, Get, Header, HttpCode, Param, PayloadTooLargeException, Post, Put, Query, Req, Res, UnsupportedMediaTypeException } from '@nestjs/common';
+import type { Request, Response } from 'express';
 import { z } from 'zod';
 import { resourceListSchema, resourceSchema, type Resource } from '../calculator/resource.schema.js';
 import { ReportExportService } from './report-export.service.js';
@@ -17,6 +17,26 @@ const templateBody = z.object({ from: z.enum(['azure', 'aws']).default('azure'),
 const variationQuery = z.object({ days: z.coerce.number().int().min(1).max(3650).default(30) });
 
 const importSchema = z.union([resourceListSchema, z.object({ resources: resourceListSchema })]);
+
+/** Limite da exportação de custos enviada (CSV descompactado pode ser bem maior). */
+export const COST_IMPORT_MAX_BYTES = 300 * 1024 * 1024;
+
+/** Lê o corpo bruto (CSV/CSV.gz); o body parser do Nest só trata JSON e formulários. */
+async function readRawBody(req: Request, max: number): Promise<Buffer> {
+  if (req.body && typeof req.body === 'object' && Object.keys(req.body).length) {
+    throw new UnsupportedMediaTypeException('Envie o arquivo como text/csv ou application/gzip, não JSON.');
+  }
+  const declared = Number(req.headers['content-length'] ?? 0);
+  if (declared > max) throw new PayloadTooLargeException('Arquivo acima de 300 MB.');
+  const chunks: Buffer[] = [];
+  let size = 0;
+  for await (const chunk of req as AsyncIterable<Buffer>) {
+    size += chunk.length;
+    if (size > max) throw new PayloadTooLargeException('Arquivo acima de 300 MB.');
+    chunks.push(chunk);
+  }
+  return Buffer.concat(chunks);
+}
 
 const stamp = () => new Date().toISOString().slice(0, 10);
 
@@ -74,6 +94,13 @@ export class ReportsController {
   @Get('summary')
   summary() {
     return this.reports.summary();
+  }
+
+  /** Prévia da importação do ambiente atual a partir da exportação de custos (Azure Cost Management / AWS CUR). */
+  @Post('cost-import')
+  @HttpCode(200)
+  async costImport(@Req() req: Request) {
+    return this.reports.previewCostImport(await readRawBody(req, COST_IMPORT_MAX_BYTES));
   }
 
   @Get('variation')
