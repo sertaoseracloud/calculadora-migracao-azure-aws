@@ -369,7 +369,7 @@ export const CATALOG: Catalog = {
   meta: {
     hoursPerMonth: 730,
     note:
-      'Preços de lista obtidos das APIs oficiais da Azure e da AWS: sob demanda, ou reserva de 1/3 anos para VMs e nós (Azure Reservations; AWS Reserved Instances Standard, sem pagamento antecipado). A saída de dados só entra quando informada no serviço Rede (a franquia de 100 GB/mês da AWS é por conta e não consta da API de preços). Bancos: backup cobrado só além da franquia gratuita (do tamanho do armazenamento provisionado, nos dois provedores); HA/Multi-AZ dobra instância e armazenamento (no SQL Server usa os preços publicados de cada modo). NoSQL: itens de até 1 KB, leitura eventual no DynamoDB. MongoDB: um shard por cluster; na Azure o armazenamento é provisionado por nó (dobra com HA) e na AWS é do cluster, compartilhado pelas réplicas. Containers e serverless: réplicas ativas o tempo todo, sem requisições do Container Apps nem armazenamento temporário. Integração: eventos de até 64 KB (EventBridge) e 25 KB (Kinesis). Logs: retenção de 31 dias incluída no Log Analytics. Link dedicado: ExpressRoute Standard (sem Premium, Local nem Direct) com o peering na geografia da região; Direct Connect com 2 conexões por circuito e preço mais comum entre os locais da região; sem custos do parceiro de conectividade nem cross-connect. CDN: preço pela geografia de entrega (zona do Front Door / região de preço do CloudFront), sem a franquia gratuita do CloudFront nem regras extras do Front Door. Data warehouse: par Synapse ⇄ Redshift escolhido pela memória total (não há equivalência oficial). Franquias gratuitas mensais por conta/assinatura não são aplicadas. Não incluem dados processados de load balancer, recuperação de dados de camadas frias, snapshots, impostos nem descontos negociados.',
+      'Preços de lista obtidos das APIs oficiais da Azure e da AWS: sob demanda, ou reserva de 1/3 anos para VMs e nós (Azure Reservations; AWS Reserved Instances Standard, sem pagamento antecipado). A saída de dados só entra quando informada no serviço Rede (a franquia de 100 GB/mês da AWS é por conta e não consta da API de preços). Bancos: backup cobrado só além da franquia gratuita (do tamanho do armazenamento provisionado, nos dois provedores); HA/Multi-AZ dobra instância e armazenamento (no SQL Server usa os preços publicados de cada modo). NoSQL: itens de até 1 KB, leitura eventual no DynamoDB. MongoDB: um shard por cluster; na Azure o armazenamento é provisionado por nó (dobra com HA) e na AWS é do cluster, compartilhado pelas réplicas. Containers e serverless: réplicas ativas o tempo todo, sem requisições do Container Apps nem armazenamento temporário. Integração: eventos de até 64 KB (EventBridge) e 25 KB (Kinesis). Logs: retenção de 31 dias incluída no Log Analytics. Link dedicado: ExpressRoute Standard (sem Premium, Local nem Direct) com o peering na geografia da região; Direct Connect com 2 conexões por circuito e preço mais comum entre os locais da região; sem custos do parceiro de conectividade nem cross-connect. Backup de VMs: instância protegida da Azure por faixa de tamanho (até 50 GB = meia instância; depois, uma a cada 500 GB); na AWS só o armazenamento dos snapshots do EBS, sem cópia entre regiões. CDN: preço pela geografia de entrega (zona do Front Door / região de preço do CloudFront), sem a franquia gratuita do CloudFront nem regras extras do Front Door. Data warehouse: par Synapse ⇄ Redshift escolhido pela memória total (não há equivalência oficial). Franquias gratuitas mensais por conta/assinatura não são aplicadas. Não incluem dados processados de load balancer, recuperação de dados de camadas frias, snapshots, impostos nem descontos negociados.',
   },
 
   pricingModels: [
@@ -901,7 +901,7 @@ export const CATALOG: Catalog = {
     operations: {
       id: 'operations',
       kind: 'usage',
-      label: 'Rede, segurança e operação (NAT, VPN, link dedicado, firewall, DNS, segredos e logs)',
+      label: 'Rede, segurança e operação (NAT, VPN, link dedicado, backup, firewall, DNS, segredos e logs)',
       azure: { name: 'Azure Networking / Security / Monitor' },
       aws: { name: 'AWS Networking / Security / CloudWatch' },
       items: [
@@ -992,6 +992,36 @@ export const CATALOG: Catalog = {
             },
             { key: 'gateways', label: 'Gateways', type: 'number', sides: 'shared', default: 1, max: 100 },
             { key: 'gb', label: 'Saída de dados pelo link', unit: 'GB/mês', type: 'number', sides: 'shared', default: 5000 },
+          ],
+        },
+        {
+          id: 'backup',
+          label: 'Backup de VMs',
+          product: { azure: 'Azure Backup', aws: 'AWS Backup (snapshots do EBS)' },
+          fields: [
+            {
+              key: 'tier',
+              label: 'Armazenamento do backup',
+              type: 'option',
+              sides: 'both',
+              default: { azure: 'grs', aws: 'standard' },
+              options: {
+                azure: [
+                  { id: 'lrs', name: 'Cofre Standard LRS' },
+                  { id: 'grs', name: 'Cofre Standard GRS (geo-redundante)' },
+                ],
+                aws: [
+                  { id: 'standard', name: 'Snapshot do EBS (camada padrão)' },
+                  { id: 'archive', name: 'Snapshot do EBS (camada de arquivamento, mín. 90 dias)' },
+                ],
+              },
+              map: { lrs: 'standard', grs: 'standard', standard: 'lrs', archive: 'lrs' },
+            },
+            { key: 'vms', label: 'VMs protegidas', type: 'number', sides: 'shared', default: 10, max: 10000 },
+            // tamanho usado (dados nos discos, sem o temporário): define as instâncias protegidas da Azure
+            { key: 'sizeGb', label: 'Dados por VM', unit: 'GB', type: 'number', sides: 'shared', default: 100 },
+            // soma dos pontos de recuperação retidos (depende da retenção e da taxa de mudança)
+            { key: 'storedGb', label: 'Armazenamento de backup por VM', unit: 'GB', type: 'number', sides: 'shared', default: 200 },
           ],
         },
         {

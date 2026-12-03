@@ -6,7 +6,7 @@ Serviços: **Kubernetes (AKS ⇄ EKS)**, **máquinas virtuais (Azure VM ⇄ EC2)
 **bancos de dados (PostgreSQL/MySQL Flexible Server ⇄ RDS, Azure SQL Database ⇄ RDS for SQL Server,
 Cosmos DB ⇄ DynamoDB, Azure DocumentDB ⇄ Amazon DocumentDB, Azure Cache for Redis ⇄ ElastiCache)** e **containers e serverless (Container Apps ⇄ Fargate,
 Container Registry ⇄ ECR, Functions ⇄ Lambda, App Service ⇄ App Runner)** e **integração e mensageria (Service Bus ⇄
-SQS, Event Grid ⇄ EventBridge, Event Hubs ⇄ Kinesis, API Management ⇄ API Gateway)** e **rede, segurança e operação (NAT, VPN, ExpressRoute ⇄ Direct Connect, firewall, DNS,
+SQS, Event Grid ⇄ EventBridge, Event Hubs ⇄ Kinesis, API Management ⇄ API Gateway)** e **rede, segurança e operação (NAT, VPN, ExpressRoute ⇄ Direct Connect, Azure Backup ⇄ AWS Backup, firewall, DNS,
 segredos e logs)** e **dados e analytics (Synapse ⇄ Redshift, Data Factory ⇄ Glue)**. Backend em **NestJS 12**; o frontend é estático e servido pelo próprio Nest.
 
 ## Como rodar
@@ -46,7 +46,7 @@ Abra http://localhost:3000. Durante o desenvolvimento use `npm run start:dev` (c
   e planos de App Service com a configuração equivalente do App Runner.
 - Integração e mensageria: volume mensal de operações, eventos e chamadas, com a capacidade (throughput units /
   shards, unidades do API Management) quando o serviço cobra por ela.
-- Rede, segurança e operação: NAT gateway, VPN site-to-site, link dedicado, firewall gerenciado, DNS público,
+- Rede, segurança e operação: NAT gateway, VPN site-to-site, link dedicado, backup de VMs, firewall gerenciado, DNS público,
   segredos e logs.
 - Dados e analytics: data warehouse (capacidade, horas ligado e GB armazenados) e ETL (execuções, duração e
   capacidade por execução em cada provedor).
@@ -168,6 +168,10 @@ O que é coletado:
     locais da região; gateway sem custo). O circuito do ExpressRoute já tem o par redundante, então cada circuito
     vira 2 conexões no Direct Connect. Supõe o peering na mesma geografia da região e usa o preço mais comum entre os
     locais do Direct Connect da região; custos do parceiro de conectividade e cross-connect não entram.
+  - Backup de VMs: Azure Backup (instância protegida por VM pela faixa de tamanho dos dados — até 50 GB conta meia
+    instância, acima disso uma a cada 500 GB — mais o armazenamento do cofre Standard LRS ou GRS) ⇄ AWS Backup de
+    EC2, que é cobrado como snapshot do EBS (camada padrão ou de arquivamento, sem taxa por recurso). O armazenamento
+    de backup por VM é a soma dos pontos de recuperação retidos; cópia entre regiões e restauração não entram.
   - Azure Firewall Standard (implantação-hora + GB) ⇄ Network Firewall (endpoint-hora por zona + GB). As unidades de
     capacidade do Azure Firewall não entram.
   - Azure DNS ⇄ Route 53: zonas hospedadas e consultas, por faixa de volume.

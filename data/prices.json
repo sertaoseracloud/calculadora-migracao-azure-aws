@@ -1846,6 +1846,24 @@
             "from": 0,
             "price": 2.151
           }
+        ],
+        "backup.instance": [
+          {
+            "from": 0,
+            "price": 10
+          }
+        ],
+        "backup.storage.lrs": [
+          {
+            "from": 0,
+            "price": 0.0224
+          }
+        ],
+        "backup.storage.grs": [
+          {
+            "from": 0,
+            "price": 0.0448
+          }
         ]
       },
       "reserved": {
@@ -3374,6 +3392,24 @@
             "from": 0,
             "price": 2.151
           }
+        ],
+        "backup.instance": [
+          {
+            "from": 0,
+            "price": 10
+          }
+        ],
+        "backup.storage.lrs": [
+          {
+            "from": 0,
+            "price": 0.0224
+          }
+        ],
+        "backup.storage.grs": [
+          {
+            "from": 0,
+            "price": 0.0448
+          }
         ]
       },
       "reserved": {
@@ -4900,6 +4936,24 @@
             "from": 0,
             "price": 2.151
           }
+        ],
+        "backup.instance": [
+          {
+            "from": 0,
+            "price": 10
+          }
+        ],
+        "backup.storage.lrs": [
+          {
+            "from": 0,
+            "price": 0.0304
+          }
+        ],
+        "backup.storage.grs": [
+          {
+            "from": 0,
+            "price": 0.061
+          }
         ]
       },
       "reserved": {
@@ -6423,6 +6477,24 @@
           {
             "from": 0,
             "price": 2.151
+          }
+        ],
+        "backup.instance": [
+          {
+            "from": 0,
+            "price": 10
+          }
+        ],
+        "backup.storage.lrs": [
+          {
+            "from": 0,
+            "price": 0.0224
+          }
+        ],
+        "backup.storage.grs": [
+          {
+            "from": 0,
+            "price": 0.0448
           }
         ]
       },
@@ -7952,6 +8024,24 @@
             "from": 0,
             "price": 2.151
           }
+        ],
+        "backup.instance": [
+          {
+            "from": 0,
+            "price": 10
+          }
+        ],
+        "backup.storage.lrs": [
+          {
+            "from": 0,
+            "price": 0.0224
+          }
+        ],
+        "backup.storage.grs": [
+          {
+            "from": 0,
+            "price": 0.0448
+          }
         ]
       },
       "reserved": {
@@ -9479,6 +9569,24 @@
           {
             "from": 0,
             "price": 2.151
+          }
+        ],
+        "backup.instance": [
+          {
+            "from": 0,
+            "price": 10
+          }
+        ],
+        "backup.storage.lrs": [
+          {
+            "from": 0,
+            "price": 0.0246
+          }
+        ],
+        "backup.storage.grs": [
+          {
+            "from": 0,
+            "price": 0.0528
           }
         ]
       },
@@ -11008,6 +11116,24 @@
             "from": 0,
             "price": 2.151
           }
+        ],
+        "backup.instance": [
+          {
+            "from": 0,
+            "price": 10
+          }
+        ],
+        "backup.storage.lrs": [
+          {
+            "from": 0,
+            "price": 0.028
+          }
+        ],
+        "backup.storage.grs": [
+          {
+            "from": 0,
+            "price": 0.056
+          }
         ]
       },
       "reserved": {
@@ -12535,6 +12661,24 @@
           {
             "from": 0,
             "price": 2.151
+          }
+        ],
+        "backup.instance": [
+          {
+            "from": 0,
+            "price": 10
+          }
+        ],
+        "backup.storage.lrs": [
+          {
+            "from": 0,
+            "price": 0.03
+          }
+        ],
+        "backup.storage.grs": [
+          {
+            "from": 0,
+            "price": 0.06
           }
         ]
       },
@@ -14064,6 +14208,24 @@
             "from": 0,
             "price": 2.151
           }
+        ],
+        "backup.instance": [
+          {
+            "from": 0,
+            "price": 10
+          }
+        ],
+        "backup.storage.lrs": [
+          {
+            "from": 0,
+            "price": 0.0246
+          }
+        ],
+        "backup.storage.grs": [
+          {
+            "from": 0,
+            "price": 0.0493
+          }
         ]
       },
       "reserved": {
@@ -15591,6 +15753,24 @@
           {
             "from": 0,
             "price": 2.151
+          }
+        ],
+        "backup.instance": [
+          {
+            "from": 0,
+            "price": 10
+          }
+        ],
+        "backup.storage.lrs": [
+          {
+            "from": 0,
+            "price": 0.0224
+          }
+        ],
+        "backup.storage.grs": [
+          {
+            "from": 0,
+            "price": 0.0448
           }
         ]
       },
@@ -17120,6 +17300,24 @@
             "from": 0,
             "price": 2.151
           }
+        ],
+        "backup.instance": [
+          {
+            "from": 0,
+            "price": 10
+          }
+        ],
+        "backup.storage.lrs": [
+          {
+            "from": 0,
+            "price": 0.0224
+          }
+        ],
+        "backup.storage.grs": [
+          {
+            "from": 0,
+            "price": 0.0448
+          }
         ]
       },
       "reserved": {
@@ -18648,6 +18846,24 @@
             "from": 0,
             "price": 2.151
           }
+        ],
+        "backup.instance": [
+          {
+            "from": 0,
+            "price": 10
+          }
+        ],
+        "backup.storage.lrs": [
+          {
+            "from": 0,
+            "price": 0.0246
+          }
+        ],
+        "backup.storage.grs": [
+          {
+            "from": 0,
+            "price": 0.0493
+          }
         ]
       },
       "reserved": {
@@ -20000,6 +20216,18 @@
           {
             "from": 0,
             "price": 0.02
+          }
+        ],
+        "backup.snapshot": [
+          {
+            "from": 0,
+            "price": 0.05
+          }
+        ],
+        "backup.snapshot.archive": [
+          {
+            "from": 0,
+            "price": 0.0125
           }
         ]
       },
@@ -21376,6 +21604,18 @@
             "from": 0,
             "price": 0.02
           }
+        ],
+        "backup.snapshot.archive": [
+          {
+            "from": 0,
+            "price": 0.0125
+          }
+        ],
+        "backup.snapshot": [
+          {
+            "from": 0,
+            "price": 0.05
+          }
         ]
       },
       "reserved": {
@@ -22734,6 +22974,18 @@
           {
             "from": 0,
             "price": 0.11
+          }
+        ],
+        "backup.snapshot.archive": [
+          {
+            "from": 0,
+            "price": 0.017
+          }
+        ],
+        "backup.snapshot": [
+          {
+            "from": 0,
+            "price": 0.068
           }
         ]
       },
@@ -24110,6 +24362,18 @@
             "from": 0,
             "price": 0.02
           }
+        ],
+        "backup.snapshot.archive": [
+          {
+            "from": 0,
+            "price": 0.0125
+          }
+        ],
+        "backup.snapshot": [
+          {
+            "from": 0,
+            "price": 0.05
+          }
         ]
       },
       "reserved": {
@@ -25485,6 +25749,18 @@
             "from": 0,
             "price": 0.02
           }
+        ],
+        "backup.snapshot": [
+          {
+            "from": 0,
+            "price": 0.05
+          }
+        ],
+        "backup.snapshot.archive": [
+          {
+            "from": 0,
+            "price": 0.0125
+          }
         ]
       },
       "reserved": {
@@ -26847,6 +27123,18 @@
           {
             "from": 0,
             "price": 0.02
+          }
+        ],
+        "backup.snapshot": [
+          {
+            "from": 0,
+            "price": 0.055
+          }
+        ],
+        "backup.snapshot.archive": [
+          {
+            "from": 0,
+            "price": 0.01375
           }
         ]
       },
@@ -28223,6 +28511,18 @@
             "from": 0,
             "price": 0.02
           }
+        ],
+        "backup.snapshot.archive": [
+          {
+            "from": 0,
+            "price": 0.01325
+          }
+        ],
+        "backup.snapshot": [
+          {
+            "from": 0,
+            "price": 0.053
+          }
         ]
       },
       "reserved": {
@@ -29597,6 +29897,18 @@
           {
             "from": 0,
             "price": 0.02
+          }
+        ],
+        "backup.snapshot": [
+          {
+            "from": 0,
+            "price": 0.054
+          }
+        ],
+        "backup.snapshot.archive": [
+          {
+            "from": 0,
+            "price": 0.0135
           }
         ]
       },
@@ -30973,6 +31285,18 @@
             "from": 0,
             "price": 0.045
           }
+        ],
+        "backup.snapshot.archive": [
+          {
+            "from": 0,
+            "price": 0.0125
+          }
+        ],
+        "backup.snapshot": [
+          {
+            "from": 0,
+            "price": 0.05
+          }
         ]
       },
       "reserved": {
@@ -32347,6 +32671,18 @@
           {
             "from": 0,
             "price": 0.041
+          }
+        ],
+        "backup.snapshot.archive": [
+          {
+            "from": 0,
+            "price": 0.0125
+          }
+        ],
+        "backup.snapshot": [
+          {
+            "from": 0,
+            "price": 0.05
           }
         ]
       },
@@ -33723,6 +34059,18 @@
             "from": 0,
             "price": 0.041
           }
+        ],
+        "backup.snapshot": [
+          {
+            "from": 0,
+            "price": 0.05
+          }
+        ],
+        "backup.snapshot.archive": [
+          {
+            "from": 0,
+            "price": 0.0125
+          }
         ]
       },
       "reserved": {
@@ -35093,6 +35441,18 @@
           {
             "from": 0,
             "price": 0.042
+          }
+        ],
+        "backup.snapshot": [
+          {
+            "from": 0,
+            "price": 0.055
+          }
+        ],
+        "backup.snapshot.archive": [
+          {
+            "from": 0,
+            "price": 0.01375
           }
         ]
       },

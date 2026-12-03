@@ -948,6 +948,34 @@ export class CalculatorService {
           lines.push({ component: `Saída de dados — ${label}`, source: egress(from), target: egress(to) });
           break;
         }
+        case 'backup': {
+          const vms = num('vms');
+          const sizeGb = num('sizeGb');
+          const storedGb = num('storedGb');
+          const reg = (p: Provider) => (p === from ? sReg : tReg);
+          const tier = (p: Provider) => String(v[p === from ? 'tier' : 'tTier']);
+          // Azure: instâncias protegidas por VM — até 50 GB conta meia; acima, uma a cada 500 GB (preço da API = unidade de 500 GB)
+          const units = sizeGb <= 50 ? 0.5 : Math.ceil(sizeGb / 500);
+          const instance = (p: Provider): LineSide =>
+            p === 'azure'
+              ? side(
+                  p,
+                  reg(p),
+                  'backup.instance',
+                  vms * units,
+                  `${product(p)} · instância protegida (${fmt(sizeGb)} GB por VM)`,
+                  `${fmt(vms)} VM(s) × ${fmt(units)} instância(s)`,
+                  '/instância-mês',
+                )
+              : { desc: `${product(p)} — sem taxa por recurso protegido`, qty: '—', unit: 0, unitLabel: '', monthly: 0 };
+          lines.push({ component: `Instâncias protegidas — ${label}`, source: instance(from), target: instance(to) });
+          const storage = (p: Provider) => {
+            const key = p === 'azure' ? `backup.storage.${tier(p)}` : tier(p) === 'archive' ? 'backup.snapshot.archive' : 'backup.snapshot';
+            return side(p, reg(p), key, vms * storedGb, `${product(p)} · ${opt('tier', p)?.name ?? tier(p)}`, `${fmt(vms)} × ${fmt(storedGb)} GB`, '/GB-mês');
+          };
+          lines.push({ component: `Armazenamento — ${label}`, source: storage(from), target: storage(to) });
+          break;
+        }
         case 'firewall': {
           const count = num('count');
           const zones = Math.max(1, num('zones'));

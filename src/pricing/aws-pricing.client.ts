@@ -382,7 +382,8 @@ export class AwsPricingClient {
       const isCompute = line.includes('"Compute Instance"');
       const isStorage = line.includes('"Storage"');
       const isNat = line.includes('"NAT Gateway"');
-      if (!isCompute && !isStorage && !isNat) continue;
+      const isSnapshot = line.includes('"Storage Snapshot"');
+      if (!isCompute && !isStorage && !isNat && !isSnapshot) continue;
 
       const f = parseCsvLine(line);
       const term = f[idx.TermType];
@@ -423,6 +424,12 @@ export class AwsPricingClient {
         const price = [{ from: 0, price: Number(f[idx.PricePerUnit]) }];
         if (/(^|-)NatGateway-Hours$/.test(usage)) r.usage['nat.hour'] = price;
         if (/(^|-)NatGateway-Bytes$/.test(usage)) r.usage['nat.gb'] = price;
+      } else if (isSnapshot && f[idx['Product Family']] === 'Storage Snapshot') {
+        // snapshots do EBS (é como o AWS Backup cobra o backup de EC2): camada padrão e de arquivamento
+        const usage = f[idx.usageType] ?? '';
+        const price = [{ from: 0, price: Number(f[idx.PricePerUnit]) }];
+        if (/(^|-)EBS:SnapshotUsage$/.test(usage)) r.usage['backup.snapshot'] = price;
+        if (/(^|-)EBS:SnapshotArchiveStorage$/.test(usage)) r.usage['backup.snapshot.archive'] = price;
       }
     }
     this.logger.log(`AWS ${region}: ${lines.toLocaleString('pt-BR')} linhas EC2 processadas`);

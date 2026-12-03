@@ -255,6 +255,12 @@ export class AzurePricingClient {
     const erGw = await q(`serviceName eq 'ExpressRoute' and productName eq 'ExpressRoute Gateway' and armRegionName eq '${region}'`);
     for (const g of ER_GATEWAYS) set(`link.gateway.${g}`, toTiers(pick(erGw, g, `${g} Gateway`)));
 
+    // Azure Backup de VMs: instância protegida (por 500 GB) e armazenamento do cofre Standard
+    const bk = await q(`serviceName eq 'Backup' and armRegionName eq '${region}'`);
+    set('backup.instance', toTiers(pick(bk, 'Azure VM', 'Azure VM Protected Instance')));
+    set('backup.storage.lrs', toTiers(pick(bk, 'Standard', 'Standard LRS Data Stored')));
+    set('backup.storage.grs', toTiers(pick(bk, 'Standard', 'Standard GRS Data Stored')));
+
     const fw = await q(`serviceName eq 'Azure Firewall' and armRegionName eq '${region}'`);
     set('firewall.hour', toTiers(pick(fw, 'Standard', 'Standard Deployment')));
     set('firewall.gb', toTiers(pick(fw, 'Standard', 'Standard Data Processed')));

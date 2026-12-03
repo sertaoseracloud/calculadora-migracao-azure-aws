@@ -622,4 +622,33 @@ describe('CalculatorService', () => {
       expect(swapped.items[0].values).toMatchObject({ speed: '5g', plan: 'dedicated', tPlan: 'unlimited', gateway: 'dxgw', tGateway: 'ErGw1AZ' });
     });
   });
+
+  describe('Backup de VMs (Azure Backup ⇄ AWS Backup)', () => {
+    const backup = (values: Record<string, number | string>) => {
+      const r = calc.defaultResource('azure', 'operations') as UsageResource;
+      const def = calc.defaultUsageItem('operations', 'backup', 'azure');
+      return calc.calculate({ ...r, items: [{ ...def, values: { ...def.values, ...values } }] });
+    };
+
+    it('instância protegida por faixa de tamanho na Azure; na AWS só o armazenamento dos snapshots', () => {
+      const res = backup({});
+      const line = (c: string) => res.lines.find((l) => l.component.startsWith(c))!;
+      // 10 VMs de 100 GB = 10 instâncias × US$ 10; GRS 2.000 GB × 0,0448 ⇄ snapshot 2.000 GB × 0,05
+      expect(line('Instâncias protegidas').source.monthly).toBe(100);
+      expect(line('Instâncias protegidas').target.monthly).toBe(0);
+      expect(line('Armazenamento').source.monthly).toBeCloseTo(2000 * 0.0448, 2);
+      expect(line('Armazenamento').target.monthly).toBeCloseTo(2000 * 0.05, 2);
+      expect(res.missing).toEqual([]);
+    });
+
+    it('até 50 GB conta meia instância; acima de 500 GB, uma a cada 500 GB; arquivamento usa o preço próprio', () => {
+      const small = backup({ sizeGb: 40, vms: 4 });
+      expect(small.lines.find((l) => l.component.startsWith('Instâncias'))!.source.monthly).toBe(20);
+      const big = backup({ sizeGb: 1200, vms: 1, storedGb: 1000, tier: 'lrs', tTier: 'archive' });
+      const line = (c: string) => big.lines.find((l) => l.component.startsWith(c))!;
+      expect(line('Instâncias').source.monthly).toBe(30);
+      expect(line('Armazenamento').source.monthly).toBeCloseTo(22.4, 2);
+      expect(line('Armazenamento').target.monthly).toBeCloseTo(12.5, 2);
+    });
+  });
 });

@@ -37,6 +37,7 @@ com várias dimensões de cobrança (2+ semanas).
 | API gateway | API Management | API Gateway |
 | NAT | NAT Gateway | NAT Gateway |
 | VPN site-to-site ✅ | VPN Gateway | Site-to-Site VPN |
+| Backup de VMs | Azure Backup | AWS Backup (snapshots do EBS) |
 | Link dedicado | ExpressRoute (Standard) | Direct Connect |
 | Firewall gerenciado | Azure Firewall Standard | Network Firewall |
 | DNS público | Azure DNS | Route 53 |
@@ -114,9 +115,9 @@ Cobrança por volume (mensagens, eventos, chamadas). Exige que o usuário inform
 | API gateway | API Management | API Gateway (`AmazonApiGateway`) | Unidade-hora por camada ⇄ por chamada | M |
 | Mensageria gerenciada | Service Bus Premium | Amazon MQ (`AmazonMQ`) | Unidade de mensageria-hora ⇄ broker-hora | M |
 
-## Fase 5 — Rede, segurança e operação 🟡 em grande parte entregue
+## Fase 5 — Rede, segurança e operação ✅ entregue
 
-**Entregues:** NAT, VPN site-to-site, link dedicado, firewall gerenciado, DNS, segredos e logs, no serviço "Rede,
+**Entregues:** NAT, VPN site-to-site, link dedicado, backup de VMs, firewall gerenciado, DNS, segredos e logs, no serviço "Rede,
 segurança e operação". O preço do NAT Gateway da Azure apareceu na Retail Prices API (região "Global"). **CDN** (Front
 Door Standard/Premium ⇄ CloudFront) no serviço "Rede", com o preço pela geografia de entrega escolhida no item (zona
 do Front Door / região de preço do CloudFront).
@@ -127,9 +128,11 @@ do Front Door / região de preço do CloudFront).
 > (porta) e a saída para os locais da própria região. Ficam de fora ExpressRoute Premium, Local e Direct, Global
 > Reach, e os custos do parceiro de conectividade.
 
-**Pendentes:**
-- **Backup** (Azure Backup ⇄ AWS Backup): a Azure cobra por instância protegida em faixas de tamanho, e a AWS por GB
-  de cada tipo de recurso; precisa de um modelo próprio.
+> **Backup:** entrou o backup de VMs, o caso mais comum. A Azure cobra a instância protegida pela faixa de tamanho
+> dos dados (a API publica só a unidade de 500 GB; até 50 GB vale meia unidade, pela página de preços) mais o
+> armazenamento do cofre; o AWS Backup de EC2 é cobrado como snapshot do EBS (preço do CSV do EC2), sem taxa por
+> recurso. Backup de bancos, arquivos e blobs ficam de fora: cada provedor já inclui uma franquia de backup nos
+> bancos gerenciados da calculadora.
 
 Custos "escondidos" que costumam surpreender depois da migração.
 
@@ -143,7 +146,7 @@ Custos "escondidos" que costumam surpreender depois da migração.
 | DNS ✅ | Azure DNS (`Azure DNS`) | Route 53 (`AmazonRoute53`) | Zona-mês + milhões de consultas | P |
 | Segredos e chaves ✅ | Key Vault | KMS (`awskms`) / Secrets Manager (`AWSSecretsManager`) | Chave/segredo-mês + operações | P |
 | Logs e métricas ✅ | Azure Monitor / Log Analytics | CloudWatch (`AmazonCloudWatch`) | GB ingerido + retenção | M |
-| Backup | Azure Backup (`Backup`) | AWS Backup (`AWSBackup`) | Instância protegida + GB armazenado | M |
+| Backup ✅ | Azure Backup (`Backup`) | AWS Backup (snapshots do EBS no `AmazonEC2`) | Instância protegida + GB armazenado | M |
 
 ## Fase 6 — Dados e analytics ✅ entregue
 
