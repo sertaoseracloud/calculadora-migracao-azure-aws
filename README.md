@@ -1,13 +1,20 @@
 # Calculadora de Migração Azure ⇄ AWS (NestJS)
 
-Calculadora para estimar custos mensais ao migrar recursos entre **Azure** e **AWS** (nos dois sentidos).
-Serviços: **Kubernetes (AKS ⇄ EKS)**, **máquinas virtuais (Azure VM ⇄ EC2)**, **discos (Managed Disks ⇄ EBS)**,
-**armazenamento (Blob ⇄ S3, Files ⇄ EFS)**, **rede (Application Gateway ⇄ ALB, saída de dados)** e
-**bancos de dados (PostgreSQL/MySQL Flexible Server ⇄ RDS, Azure SQL Database ⇄ RDS for SQL Server,
-Cosmos DB ⇄ DynamoDB, Azure DocumentDB ⇄ Amazon DocumentDB, Azure Cache for Redis ⇄ ElastiCache)** e **containers e serverless (Container Apps ⇄ Fargate,
-Container Registry ⇄ ECR, Functions ⇄ Lambda, App Service ⇄ App Runner)** e **integração e mensageria (Service Bus ⇄
-SQS, Event Grid ⇄ EventBridge/SNS, Event Hubs ⇄ Kinesis/MSK, Service Bus Premium ⇄ Amazon MQ, API Management ⇄ API Gateway)** e **rede, segurança e operação (NAT, VPN, ExpressRoute ⇄ Direct Connect, Azure Backup ⇄ AWS Backup, firewall, DNS,
-segredos e logs)** e **dados e analytics (Synapse ⇄ Redshift, Synapse serverless ⇄ Redshift Serverless, Data Factory ⇄ Glue)**. Backend em **NestJS 12**; o frontend é estático e servido pelo próprio Nest.
+Estima o custo mensal de um ambiente na Azure e na AWS, nos dois sentidos da migração, com preços das APIs
+oficiais. Backend em NestJS 12; o frontend é estático e servido pelo próprio Nest.
+
+| Serviço | Azure | AWS |
+|---|---|---|
+| Kubernetes | AKS | EKS |
+| Máquinas virtuais | Azure VM | EC2 |
+| Discos | Managed Disks | EBS |
+| Armazenamento | Blob Storage, Azure Files | S3, EFS |
+| Rede | Application Gateway, Front Door, saída de dados | ALB, CloudFront, Data Transfer Out |
+| Bancos de dados | PostgreSQL/MySQL Flexible Server, Azure SQL Database, Cosmos DB, Azure DocumentDB, Azure Cache for Redis | RDS, RDS for SQL Server, DynamoDB, Amazon DocumentDB, ElastiCache |
+| Containers e serverless | Container Apps, Container Registry, Functions, App Service | Fargate, ECR, Lambda, App Runner |
+| Integração e mensageria | Service Bus, Event Grid, Event Hubs, API Management | SQS, EventBridge, SNS, Kinesis, Amazon MQ, MSK, API Gateway |
+| Rede, segurança e operação | NAT Gateway, VPN Gateway, ExpressRoute, Azure Backup, Azure Firewall, Azure DNS, Key Vault, Log Analytics | NAT Gateway, Site-to-Site VPN, Direct Connect, AWS Backup, Network Firewall, Route 53, Secrets Manager, CloudWatch Logs |
+| Dados e analytics | Synapse (dedicated e serverless), Data Factory | Redshift, Redshift Serverless, Glue |
 
 ## Como rodar
 
@@ -210,8 +217,8 @@ O que é coletado:
     execuções de atividade) ⇄ Glue ETL ou Flex (DPU-hora; gatilhos e workflows não são cobrados). A capacidade por
     execução é informada por lado (1 DPU = 4 vCPU: 8 vCores ⇄ 2 DPUs).
 
-Não incluídos: dados processados do LB do Kubernetes, recuperação de dados de camadas frias, snapshots, impostos e
-descontos negociados. A franquia de 100 GB/mês de saída da AWS é por conta e não aparece na API de preços, então
+Não incluídos: dados processados do LB do Kubernetes, recuperação de dados de camadas frias, snapshots avulsos e
+impostos. Descontos negociados só entram pelo campo de desconto adicional. A franquia de 100 GB/mês de saída da AWS é por conta e não aparece na API de preços, então
 não é aplicada.
 
 ### Variáveis de ambiente
