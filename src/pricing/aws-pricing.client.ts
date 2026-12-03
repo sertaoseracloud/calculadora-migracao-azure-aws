@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { createInterface } from 'node:readline';
 import { Readable } from 'node:stream';
 import type { ReadableStream as NodeReadableStream } from 'node:stream/web';
-import { LINK_DEDICATED_PORTS, LINK_SPEEDS, AWS_DB_SKUS, AWS_DOCDB_SKUS, AWS_REDIS_SKUS, AWS_SQL_SKUS, CATALOG, CDN_AWS_GEOS, REDSHIFT_NODES } from '../catalog/catalog.data.js';
+import { LINK_DEDICATED_PORTS, LINK_SPEEDS, AWS_DB_SKUS, AWS_DOCDB_SKUS, AWS_REDIS_SKUS, AWS_SQL_SKUS, CATALOG, CDN_AWS_GEOS, MQ_BROKERS, MSK_BROKERS, REDSHIFT_NODES } from '../catalog/catalog.data.js';
 import { fetchRetry } from './fetch-retry.js';
 import type { PriceTier, RegionPrices } from './pricing.types.js';
 
@@ -243,6 +243,29 @@ export class AwsPricingClient {
     versions.AmazonKinesis = kin.version;
     set('streaming.unit', this.onDemand(kin, region, (p) => /(^|-)Storage-ShardHour$/.test(ut(p))));
     set('streaming.ingress', this.onDemand(kin, region, (p) => /(^|-)PutRequestPayloadUnits$/.test(ut(p))), 1e6);
+    // descarta a franquia gratuita mensal (faixa de preço zero) e cobra desde a primeira unidade
+    const noFree = (rows: { usd: number; from: number }[]) => rows.filter((r) => r.usd > 0).map((r) => ({ ...r, from: 0 }));
+    const sns = await this.offer('AmazonSNS', region);
+    versions.AmazonSNS = sns.version;
+    set('sns.publish', noFree(this.onDemand(sns, region, (p) => /(^|-)Requests-Tier1$/.test(ut(p)))), 1e6);
+    set('sns.http', noFree(this.onDemand(sns, region, (p) => /(^|-)DeliveryAttempts-HTTP$/.test(ut(p)))), 1e6);
+    /** tipo de uso exato, com ou sem o prefixo da região (ex.: USE1-Kafka.m7g.large) */
+    const isUsage = (usage: string, name: string) => usage === name || usage.endsWith(`-${name}`);
+    // Amazon MQ for RabbitMQ: o tipo de uso abrevia os tamanhos maiores (mq.m7g.2xl)
+    const mq = await this.offer('AmazonMQ', region);
+    versions.AmazonMQ = mq.version;
+    for (const b of MQ_BROKERS) {
+      const usage = (kind: string) => (p: AwsProduct) => isUsage(ut(p), `RabbitMQ-${kind}-InstanceUsage:${b.usage}`);
+      set(`broker.single.${b.id}`, this.onDemand(mq, region, usage('Single')));
+      set(`broker.cluster.${b.id}`, this.onDemand(mq, region, usage('3')));
+    }
+    set('broker.storage', this.onDemand(mq, region, (p) => /(^|-)TimedStorage-RabbitMQ-ByteHrs$/.test(ut(p))));
+    const msk = await this.offer('AmazonMSK', region);
+    versions.AmazonMSK = msk.version;
+    for (const b of MSK_BROKERS) {
+      set(`kafka.broker.${b.id}`, this.onDemand(msk, region, (p) => isUsage(ut(p), b.id.replace(/^kafka/, 'Kafka'))));
+    }
+    set('kafka.storage', this.onDemand(msk, region, (p) => /(^|-)Kafka\.Storage\.GP2$/.test(ut(p))));
     const apigw = await this.offer('AmazonApiGateway', region);
     versions.AmazonApiGateway = apigw.version;
     set('api.rest', this.onDemand(apigw, region, (p) => /(^|-)ApiGatewayRequest$/.test(ut(p))), 1e6);

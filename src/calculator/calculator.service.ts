@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import { ACR_INCLUDED_GB, APP_RUNNER_CONFIGS, AZURE_SQL_SKUS, CATALOG, CDN_GEOS, FLEX_MEMORY_MB, LINK_DEDICATED_PORTS, LINK_SPEEDS, NOSQL_UNITS, REDSHIFT_CONFIGS, VPN_INCLUDED_S2S } from '../catalog/catalog.data.js';
+import { ACR_INCLUDED_GB, APP_RUNNER_CONFIGS, AZURE_SQL_SKUS, BROKER_UNITS, CATALOG, CDN_GEOS, FLEX_MEMORY_MB, KAFKA_INCLUDED_GB_PER_PU, KAFKA_PUS, LINK_DEDICATED_PORTS, MSK_BROKERS_PER_CLUSTER, LINK_SPEEDS, NOSQL_UNITS, REDSHIFT_CONFIGS, VPN_INCLUDED_S2S } from '../catalog/catalog.data.js';
 import {
   otherProvider,
   targetKey,
@@ -853,6 +853,83 @@ export class CalculatorService {
           // Kinesis cobra por PUT payload unit de 25 KB: um evento de até 25 KB = 1 unidade
           const ingress = (p: Provider) => side(p, reg(p), 'streaming.ingress', eventsM, product(p), `${fmt(eventsM)} milhão(ões) de eventos`, '/milhão');
           lines.push({ component: `Ingestão — ${label}`, source: ingress(from), target: ingress(to) });
+          break;
+        }
+        case 'notifications': {
+          const publishesM = num('publishesM');
+          const deliveriesM = publishesM * num('subscribers');
+          const reg = (p: Provider) => (p === from ? sReg : tReg);
+          // campo compartilhado: o mesmo destino nos dois lados
+          const target = String(v.target);
+          const targetName = (p: Provider) => def.fields.find((f) => f.key === 'target')!.options![p].find((o) => o.id === target)?.name ?? target;
+          // Event Grid cobra cada publicação e cada tentativa de entrega como uma operação; o SNS separa as duas
+          const publish = (p: Provider) =>
+            side(p, reg(p), p === 'azure' ? 'events.ops' : 'sns.publish', publishesM, `${product(p)} · publicações`, `${fmt(publishesM)} milhão(ões)`, '/milhão');
+          lines.push({ component: `Publicações — ${label}`, source: publish(from), target: publish(to) });
+          const deliver = (p: Provider): LineSide => {
+            const desc = `${product(p)} · entregas (${targetName(p)})`;
+            if (p === 'aws' && target !== 'http') return { desc: `${desc} — sem custo para SQS e Lambda`, qty: '—', unit: 0, unitLabel: '', monthly: 0 };
+            return side(p, reg(p), p === 'azure' ? 'events.ops' : 'sns.http', deliveriesM, desc, `${fmt(deliveriesM)} milhão(ões)`, '/milhão');
+          };
+          lines.push({ component: `Entregas — ${label}`, source: deliver(from), target: deliver(to) });
+          break;
+        }
+        case 'broker': {
+          const count = Math.max(1, num('count'));
+          const storageGb = num('storageGb');
+          const hours = CATALOG.meta.hoursPerMonth;
+          const reg = (p: Provider) => (p === from ? sReg : tReg);
+          const size = (p: Provider) => String(v[p === from ? 'size' : 'tSize']);
+          const deploy = (p: Provider) => String(v[p === from ? 'deploy' : 'tDeploy']);
+          const nodes = (p: Provider) => (p === 'aws' && deploy(p) === 'cluster' ? 3 : 1);
+          const capacity = (p: Provider) => {
+            if (p === 'azure') {
+              const units = BROKER_UNITS.find((u) => u.id === size(p))?.vcpu ?? 1;
+              return side(p, reg(p), 'broker.unit', count * units * hours, `${product(p)} · ${opt('size', p)?.name ?? size(p)}`, `${fmt(count)} × ${fmt(units)} × ${fmt(hours)} h`, '/unidade-hora');
+            }
+            const key = `broker.${deploy(p)}.${size(p)}`;
+            return side(p, reg(p), key, count * hours, `${product(p)} · ${size(p)} · ${opt('deploy', p)?.name ?? deploy(p)}`, `${fmt(count)} × ${fmt(hours)} h`, '/h');
+          };
+          lines.push({ component: `Capacidade — ${label}`, source: capacity(from), target: capacity(to) });
+          // Service Bus Premium inclui o armazenamento; no Amazon MQ cada nó tem o próprio volume
+          const storage = (p: Provider): LineSide =>
+            p === 'azure'
+              ? { desc: `${product(p)} — armazenamento incluído`, qty: '—', unit: 0, unitLabel: '', monthly: 0 }
+              : side(p, reg(p), 'broker.storage', count * nodes(p) * storageGb, `${product(p)} · armazenamento`, `${fmt(count * nodes(p))} nó(s) × ${fmt(storageGb)} GB`, '/GB-mês');
+          lines.push({ component: `Armazenamento — ${label}`, source: storage(from), target: storage(to) });
+          break;
+        }
+        case 'kafka': {
+          const count = Math.max(1, num('count'));
+          const storageGb = num('storageGb');
+          const hours = CATALOG.meta.hoursPerMonth;
+          const reg = (p: Provider) => (p === from ? sReg : tReg);
+          const size = (p: Provider) => String(v[p === from ? 'size' : 'tSize']);
+          const units = KAFKA_PUS.find((u) => u.id === size('azure'))?.vcpu ?? 1;
+          const capacity = (p: Provider) =>
+            p === 'azure'
+              ? side(p, reg(p), 'kafka.unit', count * units * hours, `${product(p)} · ${opt('size', p)?.name ?? size(p)}`, `${fmt(count)} × ${fmt(units)} × ${fmt(hours)} h`, '/unidade-hora')
+              : side(
+                  p,
+                  reg(p),
+                  `kafka.broker.${size(p)}`,
+                  count * MSK_BROKERS_PER_CLUSTER * hours,
+                  `${product(p)} · ${fmt(MSK_BROKERS_PER_CLUSTER)} × ${size(p)}`,
+                  `${fmt(count)} × ${fmt(MSK_BROKERS_PER_CLUSTER)} brokers × ${fmt(hours)} h`,
+                  '/broker-hora',
+                );
+          lines.push({ component: `Capacidade — ${label}`, source: capacity(from), target: capacity(to) });
+          // Event Hubs Premium inclui 1 TB por unidade; o MSK guarda uma réplica em cada broker
+          const storage = (p: Provider): LineSide => {
+            if (p === 'aws') {
+              const gb = count * MSK_BROKERS_PER_CLUSTER * storageGb;
+              return side(p, reg(p), 'kafka.storage', gb, `${product(p)} · armazenamento (3 réplicas)`, `${fmt(count)} × ${fmt(MSK_BROKERS_PER_CLUSTER)} × ${fmt(storageGb)} GB`, '/GB-mês');
+            }
+            const extra = Math.max(0, storageGb - units * KAFKA_INCLUDED_GB_PER_PU);
+            if (!extra) return { desc: `${product(p)} — até ${fmt(units * KAFKA_INCLUDED_GB_PER_PU)} GB incluídos`, qty: '—', unit: 0, unitLabel: '', monthly: 0 };
+            return side(p, reg(p), 'kafka.storage', count * extra, `${product(p)} · retenção além do incluído`, `${fmt(count)} × ${fmt(extra)} GB`, '/GB-mês');
+          };
+          lines.push({ component: `Armazenamento — ${label}`, source: storage(from), target: storage(to) });
           break;
         }
         case 'apiGateway': {

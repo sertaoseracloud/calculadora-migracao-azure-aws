@@ -38,7 +38,10 @@
           "AmazonEC2": "20261201195509",
           "AmazonCloudFront": "20261019150500",
           "AmazonDocDB": "20261123175123",
-          "AWSDirectConnect": "20261119204549"
+          "AWSDirectConnect": "20261119204549",
+          "AmazonSNS": "20261125150242",
+          "AmazonMQ": "20260911124456",
+          "AmazonMSK": "20261126175202"
         },
         "us-east-2": {
           "AmazonEKS": "20261111153557",
@@ -68,7 +71,10 @@
           "AmazonEC2": "20261201195509",
           "AmazonCloudFront": "20261019150500",
           "AmazonDocDB": "20261123175123",
-          "AWSDirectConnect": "20261119204549"
+          "AWSDirectConnect": "20261119204549",
+          "AmazonSNS": "20261125150242",
+          "AmazonMQ": "20260911124456",
+          "AmazonMSK": "20261126175202"
         },
         "sa-east-1": {
           "AmazonEKS": "20261111153557",
@@ -97,7 +103,10 @@
           "AmazonEC2": "20261201195509",
           "AmazonCloudFront": "20261019150500",
           "AmazonDocDB": "20261123175123",
-          "AWSDirectConnect": "20261119204549"
+          "AWSDirectConnect": "20261119204549",
+          "AmazonSNS": "20261125150242",
+          "AmazonMQ": "20260911124456",
+          "AmazonMSK": "20261126175202"
         },
         "eu-west-1": {
           "AmazonEKS": "20261111153557",
@@ -127,7 +136,10 @@
           "AmazonEC2": "20261201195509",
           "AmazonCloudFront": "20261019150500",
           "AmazonDocDB": "20261123175123",
-          "AWSDirectConnect": "20261119204549"
+          "AWSDirectConnect": "20261119204549",
+          "AmazonSNS": "20261125150242",
+          "AmazonMQ": "20260911124456",
+          "AmazonMSK": "20261126175202"
         },
         "us-west-2": {
           "AmazonEKS": "20261111153557",
@@ -157,7 +169,10 @@
           "AmazonEC2": "20261201195509",
           "AmazonCloudFront": "20261019150500",
           "AmazonDocDB": "20261123175123",
-          "AWSDirectConnect": "20261119204549"
+          "AWSDirectConnect": "20261119204549",
+          "AmazonSNS": "20261125150242",
+          "AmazonMQ": "20260911124456",
+          "AmazonMSK": "20261126175202"
         },
         "ca-central-1": {
           "AmazonEKS": "20261111153557",
@@ -186,7 +201,10 @@
           "AmazonEC2": "20261201195509",
           "AmazonCloudFront": "20261019150500",
           "AmazonDocDB": "20261123175123",
-          "AWSDirectConnect": "20261119204549"
+          "AWSDirectConnect": "20261119204549",
+          "AmazonSNS": "20261125150242",
+          "AmazonMQ": "20260911124456",
+          "AmazonMSK": "20261126175202"
         },
         "eu-west-2": {
           "AmazonEKS": "20261111153557",
@@ -216,7 +234,10 @@
           "AmazonEC2": "20261201195509",
           "AmazonCloudFront": "20261019150500",
           "AmazonDocDB": "20261123175123",
-          "AWSDirectConnect": "20261119204549"
+          "AWSDirectConnect": "20261119204549",
+          "AmazonSNS": "20261125150242",
+          "AmazonMQ": "20260911124456",
+          "AmazonMSK": "20261126175202"
         },
         "eu-central-1": {
           "AmazonEKS": "20261111153557",
@@ -246,7 +267,10 @@
           "AmazonEC2": "20261201195509",
           "AmazonCloudFront": "20261019150500",
           "AmazonDocDB": "20261123175123",
-          "AWSDirectConnect": "20261119204549"
+          "AWSDirectConnect": "20261119204549",
+          "AmazonSNS": "20261125150242",
+          "AmazonMQ": "20260911124456",
+          "AmazonMSK": "20261126175202"
         },
         "ap-south-1": {
           "AmazonEKS": "20261111153557",
@@ -276,7 +300,10 @@
           "AmazonEC2": "20261201195509",
           "AmazonCloudFront": "20261019150500",
           "AmazonDocDB": "20261123175123",
-          "AWSDirectConnect": "20261119204549"
+          "AWSDirectConnect": "20261119204549",
+          "AmazonSNS": "20261125150242",
+          "AmazonMQ": "20260911124456",
+          "AmazonMSK": "20261126175202"
         },
         "ap-southeast-1": {
           "AmazonEKS": "20261111153557",
@@ -306,7 +333,10 @@
           "AmazonEC2": "20261201195509",
           "AmazonCloudFront": "20261019150500",
           "AmazonDocDB": "20261123175123",
-          "AWSDirectConnect": "20261119204549"
+          "AWSDirectConnect": "20261119204549",
+          "AmazonSNS": "20261125150242",
+          "AmazonMQ": "20260911124456",
+          "AmazonMSK": "20261126175202"
         },
         "ap-northeast-1": {
           "AmazonEKS": "20261111153557",
@@ -336,7 +366,10 @@
           "AmazonEC2": "20261201195509",
           "AmazonCloudFront": "20261019150500",
           "AmazonDocDB": "20261123175123",
-          "AWSDirectConnect": "20261119204549"
+          "AWSDirectConnect": "20261119204549",
+          "AmazonSNS": "20261125150242",
+          "AmazonMQ": "20260911124456",
+          "AmazonMSK": "20261126175202"
         },
         "ap-southeast-2": {
           "AmazonEKS": "20261111153557",
@@ -366,7 +399,10 @@
           "AmazonEC2": "20261201195509",
           "AmazonCloudFront": "20261019150500",
           "AmazonDocDB": "20261123175123",
-          "AWSDirectConnect": "20261119204549"
+          "AWSDirectConnect": "20261119204549",
+          "AmazonSNS": "20261125150242",
+          "AmazonMQ": "20260911124456",
+          "AmazonMSK": "20261126175202"
         }
       }
     }
@@ -1863,6 +1899,24 @@
           {
             "from": 0,
             "price": 0.0448
+          }
+        ],
+        "broker.unit": [
+          {
+            "from": 0,
+            "price": 0.9275
+          }
+        ],
+        "kafka.unit": [
+          {
+            "from": 0,
+            "price": 1.027
+          }
+        ],
+        "kafka.storage": [
+          {
+            "from": 0,
+            "price": 0.1
           }
         ]
       },
@@ -3410,6 +3464,24 @@
             "from": 0,
             "price": 0.0448
           }
+        ],
+        "broker.unit": [
+          {
+            "from": 0,
+            "price": 0.9275
+          }
+        ],
+        "kafka.unit": [
+          {
+            "from": 0,
+            "price": 1.027
+          }
+        ],
+        "kafka.storage": [
+          {
+            "from": 0,
+            "price": 0.1
+          }
         ]
       },
       "reserved": {
@@ -4954,6 +5026,24 @@
             "from": 0,
             "price": 0.061
           }
+        ],
+        "broker.unit": [
+          {
+            "from": 0,
+            "price": 0.9275
+          }
+        ],
+        "kafka.unit": [
+          {
+            "from": 0,
+            "price": 2.055
+          }
+        ],
+        "kafka.storage": [
+          {
+            "from": 0,
+            "price": 0.2
+          }
         ]
       },
       "reserved": {
@@ -6495,6 +6585,24 @@
           {
             "from": 0,
             "price": 0.0448
+          }
+        ],
+        "broker.unit": [
+          {
+            "from": 0,
+            "price": 0.9275
+          }
+        ],
+        "kafka.unit": [
+          {
+            "from": 0,
+            "price": 1.336
+          }
+        ],
+        "kafka.storage": [
+          {
+            "from": 0,
+            "price": 0.13
           }
         ]
       },
@@ -8042,6 +8150,24 @@
             "from": 0,
             "price": 0.0448
           }
+        ],
+        "broker.unit": [
+          {
+            "from": 0,
+            "price": 0.9275
+          }
+        ],
+        "kafka.unit": [
+          {
+            "from": 0,
+            "price": 1.027
+          }
+        ],
+        "kafka.storage": [
+          {
+            "from": 0,
+            "price": 0.1
+          }
         ]
       },
       "reserved": {
@@ -9587,6 +9713,24 @@
           {
             "from": 0,
             "price": 0.0528
+          }
+        ],
+        "broker.unit": [
+          {
+            "from": 0,
+            "price": 0.9275
+          }
+        ],
+        "kafka.unit": [
+          {
+            "from": 0,
+            "price": 1.233
+          }
+        ],
+        "kafka.storage": [
+          {
+            "from": 0,
+            "price": 0.12
           }
         ]
       },
@@ -11134,6 +11278,24 @@
             "from": 0,
             "price": 0.056
           }
+        ],
+        "broker.unit": [
+          {
+            "from": 0,
+            "price": 0.9275
+          }
+        ],
+        "kafka.unit": [
+          {
+            "from": 0,
+            "price": 1.284
+          }
+        ],
+        "kafka.storage": [
+          {
+            "from": 0,
+            "price": 0.125
+          }
         ]
       },
       "reserved": {
@@ -12679,6 +12841,24 @@
           {
             "from": 0,
             "price": 0.06
+          }
+        ],
+        "broker.unit": [
+          {
+            "from": 0,
+            "price": 0.9275
+          }
+        ],
+        "kafka.unit": [
+          {
+            "from": 0,
+            "price": 1.336
+          }
+        ],
+        "kafka.storage": [
+          {
+            "from": 0,
+            "price": 0.13
           }
         ]
       },
@@ -14226,6 +14406,24 @@
             "from": 0,
             "price": 0.0493
           }
+        ],
+        "broker.unit": [
+          {
+            "from": 0,
+            "price": 0.9275
+          }
+        ],
+        "kafka.unit": [
+          {
+            "from": 0,
+            "price": 1.438
+          }
+        ],
+        "kafka.storage": [
+          {
+            "from": 0,
+            "price": 0.14
+          }
         ]
       },
       "reserved": {
@@ -15771,6 +15969,24 @@
           {
             "from": 0,
             "price": 0.0448
+          }
+        ],
+        "broker.unit": [
+          {
+            "from": 0,
+            "price": 0.9275
+          }
+        ],
+        "kafka.unit": [
+          {
+            "from": 0,
+            "price": 1.336
+          }
+        ],
+        "kafka.storage": [
+          {
+            "from": 0,
+            "price": 0.13
           }
         ]
       },
@@ -17318,6 +17534,24 @@
             "from": 0,
             "price": 0.0448
           }
+        ],
+        "broker.unit": [
+          {
+            "from": 0,
+            "price": 0.9275
+          }
+        ],
+        "kafka.unit": [
+          {
+            "from": 0,
+            "price": 1.49
+          }
+        ],
+        "kafka.storage": [
+          {
+            "from": 0,
+            "price": 0.145
+          }
         ]
       },
       "reserved": {
@@ -18864,6 +19098,24 @@
             "from": 0,
             "price": 0.0493
           }
+        ],
+        "broker.unit": [
+          {
+            "from": 0,
+            "price": 0.9275
+          }
+        ],
+        "kafka.unit": [
+          {
+            "from": 0,
+            "price": 1.49
+          }
+        ],
+        "kafka.storage": [
+          {
+            "from": 0,
+            "price": 0.145
+          }
         ]
       },
       "reserved": {
@@ -20228,6 +20480,132 @@
           {
             "from": 0,
             "price": 0.0125
+          }
+        ],
+        "sns.publish": [
+          {
+            "from": 0,
+            "price": 0.5
+          }
+        ],
+        "sns.http": [
+          {
+            "from": 0,
+            "price": 0.6
+          }
+        ],
+        "broker.single.mq.m7g.medium": [
+          {
+            "from": 0,
+            "price": 0.1367
+          }
+        ],
+        "broker.cluster.mq.m7g.medium": [
+          {
+            "from": 0,
+            "price": 0.41
+          }
+        ],
+        "broker.single.mq.m7g.large": [
+          {
+            "from": 0,
+            "price": 0.2734
+          }
+        ],
+        "broker.cluster.mq.m7g.large": [
+          {
+            "from": 0,
+            "price": 0.8201
+          }
+        ],
+        "broker.single.mq.m7g.xlarge": [
+          {
+            "from": 0,
+            "price": 0.5467
+          }
+        ],
+        "broker.cluster.mq.m7g.xlarge": [
+          {
+            "from": 0,
+            "price": 1.6402
+          }
+        ],
+        "broker.single.mq.m7g.2xlarge": [
+          {
+            "from": 0,
+            "price": 1.0934
+          }
+        ],
+        "broker.cluster.mq.m7g.2xlarge": [
+          {
+            "from": 0,
+            "price": 3.2803
+          }
+        ],
+        "broker.single.mq.m7g.4xlarge": [
+          {
+            "from": 0,
+            "price": 2.1869
+          }
+        ],
+        "broker.cluster.mq.m7g.4xlarge": [
+          {
+            "from": 0,
+            "price": 6.5606
+          }
+        ],
+        "broker.single.mq.m7g.8xlarge": [
+          {
+            "from": 0,
+            "price": 4.3738
+          }
+        ],
+        "broker.cluster.mq.m7g.8xlarge": [
+          {
+            "from": 0,
+            "price": 13.1213
+          }
+        ],
+        "broker.storage": [
+          {
+            "from": 0,
+            "price": 0.1
+          }
+        ],
+        "kafka.broker.kafka.m7g.large": [
+          {
+            "from": 0,
+            "price": 0.204
+          }
+        ],
+        "kafka.broker.kafka.m7g.xlarge": [
+          {
+            "from": 0,
+            "price": 0.408
+          }
+        ],
+        "kafka.broker.kafka.m7g.2xlarge": [
+          {
+            "from": 0,
+            "price": 0.816
+          }
+        ],
+        "kafka.broker.kafka.m7g.4xlarge": [
+          {
+            "from": 0,
+            "price": 1.632
+          }
+        ],
+        "kafka.broker.kafka.m7g.8xlarge": [
+          {
+            "from": 0,
+            "price": 3.264
+          }
+        ],
+        "kafka.storage": [
+          {
+            "from": 0,
+            "price": 0.1
           }
         ]
       },
@@ -21616,6 +21994,132 @@
             "from": 0,
             "price": 0.05
           }
+        ],
+        "sns.publish": [
+          {
+            "from": 0,
+            "price": 0.5
+          }
+        ],
+        "sns.http": [
+          {
+            "from": 0,
+            "price": 0.6
+          }
+        ],
+        "broker.single.mq.m7g.medium": [
+          {
+            "from": 0,
+            "price": 0.1367
+          }
+        ],
+        "broker.cluster.mq.m7g.medium": [
+          {
+            "from": 0,
+            "price": 0.41
+          }
+        ],
+        "broker.single.mq.m7g.large": [
+          {
+            "from": 0,
+            "price": 0.2734
+          }
+        ],
+        "broker.cluster.mq.m7g.large": [
+          {
+            "from": 0,
+            "price": 0.8201
+          }
+        ],
+        "broker.single.mq.m7g.xlarge": [
+          {
+            "from": 0,
+            "price": 0.5467
+          }
+        ],
+        "broker.cluster.mq.m7g.xlarge": [
+          {
+            "from": 0,
+            "price": 1.6402
+          }
+        ],
+        "broker.single.mq.m7g.2xlarge": [
+          {
+            "from": 0,
+            "price": 1.0934
+          }
+        ],
+        "broker.cluster.mq.m7g.2xlarge": [
+          {
+            "from": 0,
+            "price": 3.2803
+          }
+        ],
+        "broker.single.mq.m7g.4xlarge": [
+          {
+            "from": 0,
+            "price": 2.1869
+          }
+        ],
+        "broker.cluster.mq.m7g.4xlarge": [
+          {
+            "from": 0,
+            "price": 6.5606
+          }
+        ],
+        "broker.single.mq.m7g.8xlarge": [
+          {
+            "from": 0,
+            "price": 4.3738
+          }
+        ],
+        "broker.cluster.mq.m7g.8xlarge": [
+          {
+            "from": 0,
+            "price": 13.1213
+          }
+        ],
+        "broker.storage": [
+          {
+            "from": 0,
+            "price": 0.1
+          }
+        ],
+        "kafka.broker.kafka.m7g.large": [
+          {
+            "from": 0,
+            "price": 0.204
+          }
+        ],
+        "kafka.broker.kafka.m7g.xlarge": [
+          {
+            "from": 0,
+            "price": 0.408
+          }
+        ],
+        "kafka.broker.kafka.m7g.2xlarge": [
+          {
+            "from": 0,
+            "price": 0.816
+          }
+        ],
+        "kafka.broker.kafka.m7g.4xlarge": [
+          {
+            "from": 0,
+            "price": 1.632
+          }
+        ],
+        "kafka.broker.kafka.m7g.8xlarge": [
+          {
+            "from": 0,
+            "price": 3.264
+          }
+        ],
+        "kafka.storage": [
+          {
+            "from": 0,
+            "price": 0.1
+          }
         ]
       },
       "reserved": {
@@ -22986,6 +23490,132 @@
           {
             "from": 0,
             "price": 0.068
+          }
+        ],
+        "sns.publish": [
+          {
+            "from": 0,
+            "price": 0.5
+          }
+        ],
+        "sns.http": [
+          {
+            "from": 0,
+            "price": 0.6
+          }
+        ],
+        "broker.single.mq.m7g.medium": [
+          {
+            "from": 0,
+            "price": 0.2178
+          }
+        ],
+        "broker.cluster.mq.m7g.medium": [
+          {
+            "from": 0,
+            "price": 0.6533
+          }
+        ],
+        "broker.single.mq.m7g.large": [
+          {
+            "from": 0,
+            "price": 0.4358
+          }
+        ],
+        "broker.cluster.mq.m7g.large": [
+          {
+            "from": 0,
+            "price": 1.3075
+          }
+        ],
+        "broker.single.mq.m7g.xlarge": [
+          {
+            "from": 0,
+            "price": 0.8713
+          }
+        ],
+        "broker.cluster.mq.m7g.xlarge": [
+          {
+            "from": 0,
+            "price": 2.614
+          }
+        ],
+        "broker.single.mq.m7g.2xlarge": [
+          {
+            "from": 0,
+            "price": 1.7427
+          }
+        ],
+        "broker.cluster.mq.m7g.2xlarge": [
+          {
+            "from": 0,
+            "price": 5.228
+          }
+        ],
+        "broker.single.mq.m7g.4xlarge": [
+          {
+            "from": 0,
+            "price": 3.4853
+          }
+        ],
+        "broker.cluster.mq.m7g.4xlarge": [
+          {
+            "from": 0,
+            "price": 10.456
+          }
+        ],
+        "broker.single.mq.m7g.8xlarge": [
+          {
+            "from": 0,
+            "price": 6.9707
+          }
+        ],
+        "broker.cluster.mq.m7g.8xlarge": [
+          {
+            "from": 0,
+            "price": 20.912
+          }
+        ],
+        "broker.storage": [
+          {
+            "from": 0,
+            "price": 0.19
+          }
+        ],
+        "kafka.broker.kafka.m7g.large": [
+          {
+            "from": 0,
+            "price": 0.3253
+          }
+        ],
+        "kafka.broker.kafka.m7g.xlarge": [
+          {
+            "from": 0,
+            "price": 0.6503
+          }
+        ],
+        "kafka.broker.kafka.m7g.2xlarge": [
+          {
+            "from": 0,
+            "price": 1.3005
+          }
+        ],
+        "kafka.broker.kafka.m7g.4xlarge": [
+          {
+            "from": 0,
+            "price": 2.601
+          }
+        ],
+        "kafka.broker.kafka.m7g.8xlarge": [
+          {
+            "from": 0,
+            "price": 5.202
+          }
+        ],
+        "kafka.storage": [
+          {
+            "from": 0,
+            "price": 0.19
           }
         ]
       },
@@ -24374,6 +25004,132 @@
             "from": 0,
             "price": 0.05
           }
+        ],
+        "sns.publish": [
+          {
+            "from": 0,
+            "price": 0.5
+          }
+        ],
+        "sns.http": [
+          {
+            "from": 0,
+            "price": 0.6
+          }
+        ],
+        "broker.single.mq.m7g.medium": [
+          {
+            "from": 0,
+            "price": 0.1524
+          }
+        ],
+        "broker.cluster.mq.m7g.medium": [
+          {
+            "from": 0,
+            "price": 0.4573
+          }
+        ],
+        "broker.single.mq.m7g.large": [
+          {
+            "from": 0,
+            "price": 0.3049
+          }
+        ],
+        "broker.cluster.mq.m7g.large": [
+          {
+            "from": 0,
+            "price": 0.9146
+          }
+        ],
+        "broker.single.mq.m7g.xlarge": [
+          {
+            "from": 0,
+            "price": 0.6094
+          }
+        ],
+        "broker.cluster.mq.m7g.xlarge": [
+          {
+            "from": 0,
+            "price": 1.8281
+          }
+        ],
+        "broker.single.mq.m7g.2xlarge": [
+          {
+            "from": 0,
+            "price": 1.2187
+          }
+        ],
+        "broker.cluster.mq.m7g.2xlarge": [
+          {
+            "from": 0,
+            "price": 3.6562
+          }
+        ],
+        "broker.single.mq.m7g.4xlarge": [
+          {
+            "from": 0,
+            "price": 2.4375
+          }
+        ],
+        "broker.cluster.mq.m7g.4xlarge": [
+          {
+            "from": 0,
+            "price": 7.3124
+          }
+        ],
+        "broker.single.mq.m7g.8xlarge": [
+          {
+            "from": 0,
+            "price": 4.8749
+          }
+        ],
+        "broker.cluster.mq.m7g.8xlarge": [
+          {
+            "from": 0,
+            "price": 14.6248
+          }
+        ],
+        "broker.storage": [
+          {
+            "from": 0,
+            "price": 0.11
+          }
+        ],
+        "kafka.broker.kafka.m7g.large": [
+          {
+            "from": 0,
+            "price": 0.2275
+          }
+        ],
+        "kafka.broker.kafka.m7g.xlarge": [
+          {
+            "from": 0,
+            "price": 0.4548
+          }
+        ],
+        "kafka.broker.kafka.m7g.2xlarge": [
+          {
+            "from": 0,
+            "price": 0.9095
+          }
+        ],
+        "kafka.broker.kafka.m7g.4xlarge": [
+          {
+            "from": 0,
+            "price": 1.819
+          }
+        ],
+        "kafka.broker.kafka.m7g.8xlarge": [
+          {
+            "from": 0,
+            "price": 3.638
+          }
+        ],
+        "kafka.storage": [
+          {
+            "from": 0,
+            "price": 0.11
+          }
         ]
       },
       "reserved": {
@@ -25761,6 +26517,132 @@
             "from": 0,
             "price": 0.0125
           }
+        ],
+        "sns.publish": [
+          {
+            "from": 0,
+            "price": 0.5
+          }
+        ],
+        "sns.http": [
+          {
+            "from": 0,
+            "price": 0.6
+          }
+        ],
+        "broker.single.mq.m7g.medium": [
+          {
+            "from": 0,
+            "price": 0.1367
+          }
+        ],
+        "broker.cluster.mq.m7g.medium": [
+          {
+            "from": 0,
+            "price": 0.41
+          }
+        ],
+        "broker.single.mq.m7g.large": [
+          {
+            "from": 0,
+            "price": 0.2734
+          }
+        ],
+        "broker.cluster.mq.m7g.large": [
+          {
+            "from": 0,
+            "price": 0.8201
+          }
+        ],
+        "broker.single.mq.m7g.xlarge": [
+          {
+            "from": 0,
+            "price": 0.5467
+          }
+        ],
+        "broker.cluster.mq.m7g.xlarge": [
+          {
+            "from": 0,
+            "price": 1.6402
+          }
+        ],
+        "broker.single.mq.m7g.2xlarge": [
+          {
+            "from": 0,
+            "price": 1.0934
+          }
+        ],
+        "broker.cluster.mq.m7g.2xlarge": [
+          {
+            "from": 0,
+            "price": 3.2803
+          }
+        ],
+        "broker.single.mq.m7g.4xlarge": [
+          {
+            "from": 0,
+            "price": 2.1869
+          }
+        ],
+        "broker.cluster.mq.m7g.4xlarge": [
+          {
+            "from": 0,
+            "price": 6.5606
+          }
+        ],
+        "broker.single.mq.m7g.8xlarge": [
+          {
+            "from": 0,
+            "price": 4.3738
+          }
+        ],
+        "broker.cluster.mq.m7g.8xlarge": [
+          {
+            "from": 0,
+            "price": 13.1213
+          }
+        ],
+        "broker.storage": [
+          {
+            "from": 0,
+            "price": 0.1
+          }
+        ],
+        "kafka.broker.kafka.m7g.large": [
+          {
+            "from": 0,
+            "price": 0.204
+          }
+        ],
+        "kafka.broker.kafka.m7g.xlarge": [
+          {
+            "from": 0,
+            "price": 0.408
+          }
+        ],
+        "kafka.broker.kafka.m7g.2xlarge": [
+          {
+            "from": 0,
+            "price": 0.816
+          }
+        ],
+        "kafka.broker.kafka.m7g.4xlarge": [
+          {
+            "from": 0,
+            "price": 1.632
+          }
+        ],
+        "kafka.broker.kafka.m7g.8xlarge": [
+          {
+            "from": 0,
+            "price": 3.264
+          }
+        ],
+        "kafka.storage": [
+          {
+            "from": 0,
+            "price": 0.1
+          }
         ]
       },
       "reserved": {
@@ -27135,6 +28017,132 @@
           {
             "from": 0,
             "price": 0.01375
+          }
+        ],
+        "sns.publish": [
+          {
+            "from": 0,
+            "price": 0.5
+          }
+        ],
+        "sns.http": [
+          {
+            "from": 0,
+            "price": 0.6
+          }
+        ],
+        "broker.single.mq.m7g.medium": [
+          {
+            "from": 0,
+            "price": 0.1524
+          }
+        ],
+        "broker.cluster.mq.m7g.medium": [
+          {
+            "from": 0,
+            "price": 0.4573
+          }
+        ],
+        "broker.single.mq.m7g.large": [
+          {
+            "from": 0,
+            "price": 0.3049
+          }
+        ],
+        "broker.cluster.mq.m7g.large": [
+          {
+            "from": 0,
+            "price": 0.9146
+          }
+        ],
+        "broker.single.mq.m7g.xlarge": [
+          {
+            "from": 0,
+            "price": 0.6094
+          }
+        ],
+        "broker.cluster.mq.m7g.xlarge": [
+          {
+            "from": 0,
+            "price": 1.8281
+          }
+        ],
+        "broker.single.mq.m7g.2xlarge": [
+          {
+            "from": 0,
+            "price": 1.2187
+          }
+        ],
+        "broker.cluster.mq.m7g.2xlarge": [
+          {
+            "from": 0,
+            "price": 3.6562
+          }
+        ],
+        "broker.single.mq.m7g.4xlarge": [
+          {
+            "from": 0,
+            "price": 2.4378
+          }
+        ],
+        "broker.cluster.mq.m7g.4xlarge": [
+          {
+            "from": 0,
+            "price": 7.3134
+          }
+        ],
+        "broker.single.mq.m7g.8xlarge": [
+          {
+            "from": 0,
+            "price": 4.8756
+          }
+        ],
+        "broker.cluster.mq.m7g.8xlarge": [
+          {
+            "from": 0,
+            "price": 14.6268
+          }
+        ],
+        "broker.storage": [
+          {
+            "from": 0,
+            "price": 0.11
+          }
+        ],
+        "kafka.broker.kafka.m7g.large": [
+          {
+            "from": 0,
+            "price": 0.2275
+          }
+        ],
+        "kafka.broker.kafka.m7g.xlarge": [
+          {
+            "from": 0,
+            "price": 0.4548
+          }
+        ],
+        "kafka.broker.kafka.m7g.2xlarge": [
+          {
+            "from": 0,
+            "price": 0.9095
+          }
+        ],
+        "kafka.broker.kafka.m7g.4xlarge": [
+          {
+            "from": 0,
+            "price": 1.8193
+          }
+        ],
+        "kafka.broker.kafka.m7g.8xlarge": [
+          {
+            "from": 0,
+            "price": 3.6385
+          }
+        ],
+        "kafka.storage": [
+          {
+            "from": 0,
+            "price": 0.11
           }
         ]
       },
@@ -28523,6 +29531,132 @@
             "from": 0,
             "price": 0.053
           }
+        ],
+        "sns.publish": [
+          {
+            "from": 0,
+            "price": 0.5
+          }
+        ],
+        "sns.http": [
+          {
+            "from": 0,
+            "price": 0.6
+          }
+        ],
+        "broker.single.mq.m7g.medium": [
+          {
+            "from": 0,
+            "price": 0.1581
+          }
+        ],
+        "broker.cluster.mq.m7g.medium": [
+          {
+            "from": 0,
+            "price": 0.4744
+          }
+        ],
+        "broker.single.mq.m7g.large": [
+          {
+            "from": 0,
+            "price": 0.3162
+          }
+        ],
+        "broker.cluster.mq.m7g.large": [
+          {
+            "from": 0,
+            "price": 0.9487
+          }
+        ],
+        "broker.single.mq.m7g.xlarge": [
+          {
+            "from": 0,
+            "price": 0.6321
+          }
+        ],
+        "broker.cluster.mq.m7g.xlarge": [
+          {
+            "from": 0,
+            "price": 1.8964
+          }
+        ],
+        "broker.single.mq.m7g.2xlarge": [
+          {
+            "from": 0,
+            "price": 1.2643
+          }
+        ],
+        "broker.cluster.mq.m7g.2xlarge": [
+          {
+            "from": 0,
+            "price": 3.7929
+          }
+        ],
+        "broker.single.mq.m7g.4xlarge": [
+          {
+            "from": 0,
+            "price": 2.5289
+          }
+        ],
+        "broker.cluster.mq.m7g.4xlarge": [
+          {
+            "from": 0,
+            "price": 7.5867
+          }
+        ],
+        "broker.single.mq.m7g.8xlarge": [
+          {
+            "from": 0,
+            "price": 5.0578
+          }
+        ],
+        "broker.cluster.mq.m7g.8xlarge": [
+          {
+            "from": 0,
+            "price": 15.1735
+          }
+        ],
+        "broker.storage": [
+          {
+            "from": 0,
+            "price": 0.116
+          }
+        ],
+        "kafka.broker.kafka.m7g.large": [
+          {
+            "from": 0,
+            "price": 0.236
+          }
+        ],
+        "kafka.broker.kafka.m7g.xlarge": [
+          {
+            "from": 0,
+            "price": 0.47175
+          }
+        ],
+        "kafka.broker.kafka.m7g.2xlarge": [
+          {
+            "from": 0,
+            "price": 0.9435
+          }
+        ],
+        "kafka.broker.kafka.m7g.4xlarge": [
+          {
+            "from": 0,
+            "price": 1.88725
+          }
+        ],
+        "kafka.broker.kafka.m7g.8xlarge": [
+          {
+            "from": 0,
+            "price": 3.7745
+          }
+        ],
+        "kafka.storage": [
+          {
+            "from": 0,
+            "price": 0.116
+          }
         ]
       },
       "reserved": {
@@ -29909,6 +31043,132 @@
           {
             "from": 0,
             "price": 0.0135
+          }
+        ],
+        "sns.publish": [
+          {
+            "from": 0,
+            "price": 0.5
+          }
+        ],
+        "sns.http": [
+          {
+            "from": 0,
+            "price": 0.6
+          }
+        ],
+        "broker.single.mq.m7g.medium": [
+          {
+            "from": 0,
+            "price": 0.1638
+          }
+        ],
+        "broker.cluster.mq.m7g.medium": [
+          {
+            "from": 0,
+            "price": 0.4914
+          }
+        ],
+        "broker.single.mq.m7g.large": [
+          {
+            "from": 0,
+            "price": 0.3276
+          }
+        ],
+        "broker.cluster.mq.m7g.large": [
+          {
+            "from": 0,
+            "price": 0.9829
+          }
+        ],
+        "broker.single.mq.m7g.xlarge": [
+          {
+            "from": 0,
+            "price": 0.6549
+          }
+        ],
+        "broker.cluster.mq.m7g.xlarge": [
+          {
+            "from": 0,
+            "price": 1.9648
+          }
+        ],
+        "broker.single.mq.m7g.2xlarge": [
+          {
+            "from": 0,
+            "price": 1.3099
+          }
+        ],
+        "broker.cluster.mq.m7g.2xlarge": [
+          {
+            "from": 0,
+            "price": 3.9296
+          }
+        ],
+        "broker.single.mq.m7g.4xlarge": [
+          {
+            "from": 0,
+            "price": 2.62
+          }
+        ],
+        "broker.cluster.mq.m7g.4xlarge": [
+          {
+            "from": 0,
+            "price": 7.8601
+          }
+        ],
+        "broker.single.mq.m7g.8xlarge": [
+          {
+            "from": 0,
+            "price": 5.2401
+          }
+        ],
+        "broker.cluster.mq.m7g.8xlarge": [
+          {
+            "from": 0,
+            "price": 15.7202
+          }
+        ],
+        "broker.storage": [
+          {
+            "from": 0,
+            "price": 0.119
+          }
+        ],
+        "kafka.broker.kafka.m7g.large": [
+          {
+            "from": 0,
+            "price": 0.2445
+          }
+        ],
+        "kafka.broker.kafka.m7g.xlarge": [
+          {
+            "from": 0,
+            "price": 0.4888
+          }
+        ],
+        "kafka.broker.kafka.m7g.2xlarge": [
+          {
+            "from": 0,
+            "price": 0.9775
+          }
+        ],
+        "kafka.broker.kafka.m7g.4xlarge": [
+          {
+            "from": 0,
+            "price": 1.9553
+          }
+        ],
+        "kafka.broker.kafka.m7g.8xlarge": [
+          {
+            "from": 0,
+            "price": 3.9105
+          }
+        ],
+        "kafka.storage": [
+          {
+            "from": 0,
+            "price": 0.119
           }
         ]
       },
@@ -31297,6 +32557,132 @@
             "from": 0,
             "price": 0.05
           }
+        ],
+        "sns.publish": [
+          {
+            "from": 0,
+            "price": 0.5
+          }
+        ],
+        "sns.http": [
+          {
+            "from": 0,
+            "price": 0.6
+          }
+        ],
+        "broker.single.mq.m7g.medium": [
+          {
+            "from": 0,
+            "price": 0.0978
+          }
+        ],
+        "broker.cluster.mq.m7g.medium": [
+          {
+            "from": 0,
+            "price": 0.2935
+          }
+        ],
+        "broker.single.mq.m7g.large": [
+          {
+            "from": 0,
+            "price": 0.1953
+          }
+        ],
+        "broker.cluster.mq.m7g.large": [
+          {
+            "from": 0,
+            "price": 0.5859
+          }
+        ],
+        "broker.single.mq.m7g.xlarge": [
+          {
+            "from": 0,
+            "price": 0.3906
+          }
+        ],
+        "broker.cluster.mq.m7g.xlarge": [
+          {
+            "from": 0,
+            "price": 1.1718
+          }
+        ],
+        "broker.single.mq.m7g.2xlarge": [
+          {
+            "from": 0,
+            "price": 0.7816
+          }
+        ],
+        "broker.cluster.mq.m7g.2xlarge": [
+          {
+            "from": 0,
+            "price": 2.3447
+          }
+        ],
+        "broker.single.mq.m7g.4xlarge": [
+          {
+            "from": 0,
+            "price": 1.5631
+          }
+        ],
+        "broker.cluster.mq.m7g.4xlarge": [
+          {
+            "from": 0,
+            "price": 4.6893
+          }
+        ],
+        "broker.single.mq.m7g.8xlarge": [
+          {
+            "from": 0,
+            "price": 3.1259
+          }
+        ],
+        "broker.cluster.mq.m7g.8xlarge": [
+          {
+            "from": 0,
+            "price": 9.3777
+          }
+        ],
+        "broker.storage": [
+          {
+            "from": 0,
+            "price": 0.114
+          }
+        ],
+        "kafka.broker.kafka.m7g.large": [
+          {
+            "from": 0,
+            "price": 0.1458
+          }
+        ],
+        "kafka.broker.kafka.m7g.xlarge": [
+          {
+            "from": 0,
+            "price": 0.2915
+          }
+        ],
+        "kafka.broker.kafka.m7g.2xlarge": [
+          {
+            "from": 0,
+            "price": 0.5833
+          }
+        ],
+        "kafka.broker.kafka.m7g.4xlarge": [
+          {
+            "from": 0,
+            "price": 1.1665
+          }
+        ],
+        "kafka.broker.kafka.m7g.8xlarge": [
+          {
+            "from": 0,
+            "price": 2.3328
+          }
+        ],
+        "kafka.storage": [
+          {
+            "from": 0,
+            "price": 0.114
+          }
         ]
       },
       "reserved": {
@@ -32683,6 +34069,132 @@
           {
             "from": 0,
             "price": 0.05
+          }
+        ],
+        "sns.publish": [
+          {
+            "from": 0,
+            "price": 0.5
+          }
+        ],
+        "sns.http": [
+          {
+            "from": 0,
+            "price": 0.6
+          }
+        ],
+        "broker.single.mq.m7g.medium": [
+          {
+            "from": 0,
+            "price": 0.1709
+          }
+        ],
+        "broker.cluster.mq.m7g.medium": [
+          {
+            "from": 0,
+            "price": 0.5126
+          }
+        ],
+        "broker.single.mq.m7g.large": [
+          {
+            "from": 0,
+            "price": 0.3417
+          }
+        ],
+        "broker.cluster.mq.m7g.large": [
+          {
+            "from": 0,
+            "price": 1.0251
+          }
+        ],
+        "broker.single.mq.m7g.xlarge": [
+          {
+            "from": 0,
+            "price": 0.6834
+          }
+        ],
+        "broker.cluster.mq.m7g.xlarge": [
+          {
+            "from": 0,
+            "price": 2.0502
+          }
+        ],
+        "broker.single.mq.m7g.2xlarge": [
+          {
+            "from": 0,
+            "price": 1.3668
+          }
+        ],
+        "broker.cluster.mq.m7g.2xlarge": [
+          {
+            "from": 0,
+            "price": 4.1004
+          }
+        ],
+        "broker.single.mq.m7g.4xlarge": [
+          {
+            "from": 0,
+            "price": 2.7336
+          }
+        ],
+        "broker.cluster.mq.m7g.4xlarge": [
+          {
+            "from": 0,
+            "price": 8.2008
+          }
+        ],
+        "broker.single.mq.m7g.8xlarge": [
+          {
+            "from": 0,
+            "price": 5.4672
+          }
+        ],
+        "broker.cluster.mq.m7g.8xlarge": [
+          {
+            "from": 0,
+            "price": 16.4016
+          }
+        ],
+        "broker.storage": [
+          {
+            "from": 0,
+            "price": 0.12
+          }
+        ],
+        "kafka.broker.kafka.m7g.large": [
+          {
+            "from": 0,
+            "price": 0.255
+          }
+        ],
+        "kafka.broker.kafka.m7g.xlarge": [
+          {
+            "from": 0,
+            "price": 0.51
+          }
+        ],
+        "kafka.broker.kafka.m7g.2xlarge": [
+          {
+            "from": 0,
+            "price": 1.02
+          }
+        ],
+        "kafka.broker.kafka.m7g.4xlarge": [
+          {
+            "from": 0,
+            "price": 2.04
+          }
+        ],
+        "kafka.broker.kafka.m7g.8xlarge": [
+          {
+            "from": 0,
+            "price": 4.08
+          }
+        ],
+        "kafka.storage": [
+          {
+            "from": 0,
+            "price": 0.12
           }
         ]
       },
@@ -34071,6 +35583,132 @@
             "from": 0,
             "price": 0.0125
           }
+        ],
+        "sns.publish": [
+          {
+            "from": 0,
+            "price": 0.5
+          }
+        ],
+        "sns.http": [
+          {
+            "from": 0,
+            "price": 0.6
+          }
+        ],
+        "broker.single.mq.m7g.medium": [
+          {
+            "from": 0,
+            "price": 0.1765
+          }
+        ],
+        "broker.cluster.mq.m7g.medium": [
+          {
+            "from": 0,
+            "price": 0.5296
+          }
+        ],
+        "broker.single.mq.m7g.large": [
+          {
+            "from": 0,
+            "price": 0.3531
+          }
+        ],
+        "broker.cluster.mq.m7g.large": [
+          {
+            "from": 0,
+            "price": 1.0593
+          }
+        ],
+        "broker.single.mq.m7g.xlarge": [
+          {
+            "from": 0,
+            "price": 0.7062
+          }
+        ],
+        "broker.cluster.mq.m7g.xlarge": [
+          {
+            "from": 0,
+            "price": 2.1185
+          }
+        ],
+        "broker.single.mq.m7g.2xlarge": [
+          {
+            "from": 0,
+            "price": 1.4124
+          }
+        ],
+        "broker.cluster.mq.m7g.2xlarge": [
+          {
+            "from": 0,
+            "price": 4.2371
+          }
+        ],
+        "broker.single.mq.m7g.4xlarge": [
+          {
+            "from": 0,
+            "price": 2.8247
+          }
+        ],
+        "broker.cluster.mq.m7g.4xlarge": [
+          {
+            "from": 0,
+            "price": 8.4742
+          }
+        ],
+        "broker.single.mq.m7g.8xlarge": [
+          {
+            "from": 0,
+            "price": 5.6494
+          }
+        ],
+        "broker.cluster.mq.m7g.8xlarge": [
+          {
+            "from": 0,
+            "price": 16.9483
+          }
+        ],
+        "broker.storage": [
+          {
+            "from": 0,
+            "price": 0.12
+          }
+        ],
+        "kafka.broker.kafka.m7g.large": [
+          {
+            "from": 0,
+            "price": 0.2635
+          }
+        ],
+        "kafka.broker.kafka.m7g.xlarge": [
+          {
+            "from": 0,
+            "price": 0.527
+          }
+        ],
+        "kafka.broker.kafka.m7g.2xlarge": [
+          {
+            "from": 0,
+            "price": 1.054
+          }
+        ],
+        "kafka.broker.kafka.m7g.4xlarge": [
+          {
+            "from": 0,
+            "price": 2.108
+          }
+        ],
+        "kafka.broker.kafka.m7g.8xlarge": [
+          {
+            "from": 0,
+            "price": 4.216
+          }
+        ],
+        "kafka.storage": [
+          {
+            "from": 0,
+            "price": 0.12
+          }
         ]
       },
       "reserved": {
@@ -35453,6 +37091,132 @@
           {
             "from": 0,
             "price": 0.01375
+          }
+        ],
+        "sns.publish": [
+          {
+            "from": 0,
+            "price": 0.5
+          }
+        ],
+        "sns.http": [
+          {
+            "from": 0,
+            "price": 0.6
+          }
+        ],
+        "broker.single.mq.m7g.medium": [
+          {
+            "from": 0,
+            "price": 0.1709
+          }
+        ],
+        "broker.cluster.mq.m7g.medium": [
+          {
+            "from": 0,
+            "price": 0.5126
+          }
+        ],
+        "broker.single.mq.m7g.large": [
+          {
+            "from": 0,
+            "price": 0.3417
+          }
+        ],
+        "broker.cluster.mq.m7g.large": [
+          {
+            "from": 0,
+            "price": 1.0251
+          }
+        ],
+        "broker.single.mq.m7g.xlarge": [
+          {
+            "from": 0,
+            "price": 0.6834
+          }
+        ],
+        "broker.cluster.mq.m7g.xlarge": [
+          {
+            "from": 0,
+            "price": 2.0502
+          }
+        ],
+        "broker.single.mq.m7g.2xlarge": [
+          {
+            "from": 0,
+            "price": 1.3668
+          }
+        ],
+        "broker.cluster.mq.m7g.2xlarge": [
+          {
+            "from": 0,
+            "price": 4.1004
+          }
+        ],
+        "broker.single.mq.m7g.4xlarge": [
+          {
+            "from": 0,
+            "price": 2.7336
+          }
+        ],
+        "broker.cluster.mq.m7g.4xlarge": [
+          {
+            "from": 0,
+            "price": 8.2008
+          }
+        ],
+        "broker.single.mq.m7g.8xlarge": [
+          {
+            "from": 0,
+            "price": 5.4672
+          }
+        ],
+        "broker.cluster.mq.m7g.8xlarge": [
+          {
+            "from": 0,
+            "price": 16.4016
+          }
+        ],
+        "broker.storage": [
+          {
+            "from": 0,
+            "price": 0.12
+          }
+        ],
+        "kafka.broker.kafka.m7g.large": [
+          {
+            "from": 0,
+            "price": 0.255
+          }
+        ],
+        "kafka.broker.kafka.m7g.xlarge": [
+          {
+            "from": 0,
+            "price": 0.51
+          }
+        ],
+        "kafka.broker.kafka.m7g.2xlarge": [
+          {
+            "from": 0,
+            "price": 1.02
+          }
+        ],
+        "kafka.broker.kafka.m7g.4xlarge": [
+          {
+            "from": 0,
+            "price": 2.04
+          }
+        ],
+        "kafka.broker.kafka.m7g.8xlarge": [
+          {
+            "from": 0,
+            "price": 4.08
+          }
+        ],
+        "kafka.storage": [
+          {
+            "from": 0,
+            "price": 0.12
           }
         ]
       },

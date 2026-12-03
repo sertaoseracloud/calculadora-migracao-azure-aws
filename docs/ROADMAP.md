@@ -34,6 +34,9 @@ com várias dimensões de cobrança (2+ semanas).
 | Filas | Service Bus Standard | SQS |
 | Eventos (pub/sub) | Event Grid | EventBridge |
 | Streaming | Event Hubs Standard | Kinesis Data Streams |
+| Notificações (fan-out) | Event Grid | SNS Standard |
+| Broker de mensagens | Service Bus Premium | Amazon MQ for RabbitMQ |
+| Kafka gerenciado | Event Hubs Premium | MSK provisionado |
 | API gateway | API Management | API Gateway |
 | NAT | NAT Gateway | NAT Gateway |
 | VPN site-to-site ✅ | VPN Gateway | Site-to-Site VPN |
@@ -101,19 +104,24 @@ O App Runner não está disponível em sa-east-1 nem em ca-central-1.
 
 ## Fase 4 — Integração e mensageria ✅ entregue
 
-Itens do serviço "Integração e mensageria". **Fora desta entrega:** SNS (o par de pub/sub escolhido foi Event Grid ⇄
-EventBridge), MSK e Service Bus Premium ⇄ Amazon MQ — o Service Bus não fala os protocolos do RabbitMQ/ActiveMQ,
-então não há equivalência direta de capacidade.
+Itens do serviço "Integração e mensageria": filas, eventos, streaming, notificações (Event Grid ⇄ SNS), broker
+gerenciado (Service Bus Premium ⇄ Amazon MQ for RabbitMQ), Kafka gerenciado (Event Hubs Premium ⇄ MSK provisionado) e
+API gateway.
+
+> **Mensageria gerenciada e Kafka:** o Service Bus não fala os protocolos do RabbitMQ/ActiveMQ e as unidades Premium
+> do Event Hubs não têm equivalência publicada com os brokers do MSK, então o par padrão de capacidade (1 unidade ⇄
+> instância m7g.large, dobrando a cada dobra) é uma aproximação que o usuário ajusta. O MSK entra com 3 brokers por
+> cluster e 3 réplicas dos dados retidos; o Amazon MQ, só com RabbitMQ (instância única ou cluster de 3 nós).
 
 Cobrança por volume (mensagens, eventos, chamadas). Exige que o usuário informe o volume mensal esperado.
 
 | Serviço | Azure | AWS | Como é cobrado | Esforço |
 |---|---|---|---|---|
 | Filas | Service Bus | SQS (`AWSQueueService`) | Operações / milhão de requisições | M |
-| Pub/sub e eventos | Event Grid | EventBridge (`AWSEvents`) / SNS (`AmazonSNS`) | Operações / eventos publicados | M |
-| Streaming | Event Hubs | Kinesis (`AmazonKinesis`) / MSK (`AmazonMSK`) | Unidades de throughput ⇄ shards ou brokers | G |
+| Pub/sub e eventos ✅ | Event Grid | EventBridge (`AWSEvents`) / SNS (`AmazonSNS`) | Operações / eventos publicados | M |
+| Streaming ✅ | Event Hubs | Kinesis (`AmazonKinesis`) / MSK (`AmazonMSK`) | Unidades de throughput ⇄ shards ou brokers | G |
 | API gateway | API Management | API Gateway (`AmazonApiGateway`) | Unidade-hora por camada ⇄ por chamada | M |
-| Mensageria gerenciada | Service Bus Premium | Amazon MQ (`AmazonMQ`) | Unidade de mensageria-hora ⇄ broker-hora | M |
+| Mensageria gerenciada ✅ | Service Bus Premium | Amazon MQ (`AmazonMQ`) | Unidade de mensageria-hora ⇄ broker-hora | M |
 
 ## Fase 5 — Rede, segurança e operação ✅ entregue
 
