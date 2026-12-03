@@ -113,6 +113,12 @@ O que é coletado:
   escritas e leituras); Azure Files Hot/Cool ⇄ EFS Standard/IA.
 - **Rede**: Application Gateway Standard v2 (fixo + capacity unit) ⇄ ALB (hora + LCU); saída para a internet pelo
   roteamento padrão da Azure ⇄ Data Transfer Out da AWS, por faixa de volume.
+- **CDN**: Azure Front Door Standard/Premium (taxa base por perfil; dados entregues por faixa, requisições e dados
+  da borda para a origem, por zona de entrega) ⇄ Amazon CloudFront (dados entregues por faixa, requisições HTTPS e
+  dados para a origem, por região de preço). O preço segue a geografia de entrega escolhida no item (América do
+  Norte, Europa, América do Sul, Ásia-Pacífico, Japão, Austrália, Índia, Oriente Médio e África), não a região do
+  recurso. A franquia gratuita do CloudFront (por conta) e regras/WAF extras do Front Door não são aplicadas. Na
+  importação do ambiente atual, linhas do Front Door e do CloudFront viram itens de CDN.
 - **Bancos de dados**: PostgreSQL e MySQL Flexible Server (Burstable B*, General Purpose Ddsv5 e Memory Optimized
   Edsv5; preço por instância ou por vCore × vCores), armazenamento SSD e backup LRS ⇄ RDS Single-AZ, gp3 e backup
   além da franquia. HA com redundância de zona e Multi-AZ mantêm uma standby igual, então dobram instância e

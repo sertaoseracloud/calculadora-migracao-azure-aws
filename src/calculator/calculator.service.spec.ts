@@ -499,4 +499,47 @@ describe('CalculatorService', () => {
     const t = calc.buildTemplate('serverless', 'aws', 'ap-northeast-1')!;
     expect(t.every((r) => r.source.region === 'ap-northeast-1' && r.target.region === 'japaneast')).toBe(true);
   });
+
+  describe('CDN', () => {
+    const cdn = (values: Record<string, number | string>, from: 'azure' | 'aws' = 'azure') => {
+      const r = calc.defaultResource(from, 'network') as UsageResource;
+      return calc.calculate({ ...r, items: [{ ...calc.defaultUsageItem('network', 'cdn', from), values: { ...calc.defaultUsageItem('network', 'cdn', from).values, ...values } }] });
+    };
+
+    it('Front Door Standard ⇄ CloudFront na América do Norte: taxa base, entrega por faixas, requisições e origem', () => {
+      const res = cdn({ gb: 12000, requestsM: 100, originGb: 50, profiles: 1, geo: 'na' });
+      const line = (c: string) => res.lines.find((l) => l.component.startsWith(c))!;
+      expect(line('Taxa base').source.monthly).toBe(35);
+      expect(line('Taxa base').target.monthly).toBe(0);
+      // Azure: 10.000 × 0,0825 + 2.000 × 0,065; AWS: 10.240 × 0,085 + 1.760 × 0,08
+      expect(line('Dados entregues').source.monthly).toBeCloseTo(825 + 130, 2);
+      expect(line('Dados entregues').target.monthly).toBeCloseTo(870.4 + 140.8, 2);
+      expect(line('Requisições').source.monthly).toBeCloseTo(90, 2);
+      expect(line('Requisições').target.monthly).toBeCloseTo(100, 2);
+      expect(line('Borda → origem').source.monthly).toBeCloseTo(1, 2);
+      expect(res.missing).toEqual([]);
+    });
+
+    it('Premium usa a taxa e as requisições do Premium; a geografia escolhe zona e região de preço', () => {
+      const prem = cdn({ tier: 'premium', tTier: 'standard', requestsM: 10 });
+      expect(prem.lines.find((l) => l.component.startsWith('Taxa base'))!.source.monthly).toBe(330);
+      expect(prem.lines.find((l) => l.component.startsWith('Requisições'))!.source.monthly).toBeCloseTo(15, 2);
+
+      const sa = cdn({ geo: 'sa', gb: 1000, requestsM: 10, originGb: 100 });
+      const line = (c: string) => sa.lines.find((l) => l.component.startsWith(c))!;
+      expect(line('Dados entregues').source.desc).toMatch(/América do Sul/);
+      expect(line('Dados entregues').source.monthly).toBeCloseTo(110, 2);
+      expect(line('Dados entregues').target.monthly).toBeCloseTo(110, 2);
+      expect(line('Requisições').target.monthly).toBeCloseTo(22, 2);
+      expect(line('Borda → origem').target.monthly).toBeCloseTo(12.5, 2);
+    });
+
+    it('a geografia é a mesma nos dois lados ao inverter a direção', () => {
+      const r = calc.defaultResource('azure', 'network') as UsageResource;
+      const item = { ...calc.defaultUsageItem('network', 'cdn', 'azure') };
+      item.values = { ...item.values, geo: 'japan', tier: 'premium', tTier: 'standard' };
+      const swapped = calc.swapDirection({ ...r, items: [item] }) as UsageResource;
+      expect(swapped.items[0].values).toMatchObject({ geo: 'japan', tier: 'standard', tTier: 'premium' });
+    });
+  });
 });

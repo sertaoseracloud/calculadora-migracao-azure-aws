@@ -114,10 +114,10 @@ Cobrança por volume (mensagens, eventos, chamadas). Exige que o usuário inform
 ## Fase 5 — Rede, segurança e operação 🟡 em grande parte entregue
 
 **Entregues:** NAT, VPN site-to-site, firewall gerenciado, DNS, segredos e logs, no serviço "Rede, segurança e
-operação". O preço do NAT Gateway da Azure apareceu na Retail Prices API (região "Global").
+operação". O preço do NAT Gateway da Azure apareceu na Retail Prices API (região "Global"). **CDN** (Front Door
+Standard/Premium ⇄ CloudFront) no serviço "Rede", com o preço pela geografia de entrega escolhida no item (zona do
+Front Door / região de preço do CloudFront).
 **Pendentes:**
-- **CDN** (Front Door ⇄ CloudFront): o preço é por zona de borda/continente de entrega, não pela região do recurso;
-  precisa de um campo de distribuição do tráfego por continente.
 - **Link dedicado** (ExpressRoute ⇄ Direct Connect): o preço depende do local de peering e da velocidade do
   circuito/porta, que não seguem os pares de região da calculadora.
 - **Backup** (Azure Backup ⇄ AWS Backup): a Azure cobra por instância protegida em faixas de tamanho, e a AWS por GB
@@ -131,7 +131,7 @@ Custos "escondidos" que costumam surpreender depois da migração.
 | VPN site-to-site ✅ | VPN Gateway | Site-to-Site VPN (`AmazonVPC`) | Gateway-hora por SKU + conexão-hora | P |
 | Link dedicado | ExpressRoute | Direct Connect (`AWSDirectConnect`) | Porta-hora + GB (depende do plano) | M |
 | Firewall gerenciado ✅ | Azure Firewall | Network Firewall (`AWSNetworkFirewall`) | Hora + GB processado | P |
-| CDN | Front Door (`Azure Front Door Service`) | CloudFront (`AmazonCloudFront`) | GB entregue + requisições, por região de borda | M |
+| CDN ✅ | Front Door Standard/Premium (`Azure Front Door`) | CloudFront (`AmazonCloudFront`) | Taxa base (Azure) + GB entregue + requisições + borda→origem, por geografia de entrega | M |
 | DNS ✅ | Azure DNS (`Azure DNS`) | Route 53 (`AmazonRoute53`) | Zona-mês + milhões de consultas | P |
 | Segredos e chaves ✅ | Key Vault | KMS (`awskms`) / Secrets Manager (`AWSSecretsManager`) | Chave/segredo-mês + operações | P |
 | Logs e métricas ✅ | Azure Monitor / Log Analytics | CloudWatch (`AmazonCloudWatch`) | GB ingerido + retenção | M |

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import { ACR_INCLUDED_GB, APP_RUNNER_CONFIGS, AZURE_SQL_SKUS, CATALOG, FLEX_MEMORY_MB, NOSQL_UNITS, REDSHIFT_CONFIGS, VPN_INCLUDED_S2S } from '../catalog/catalog.data.js';
+import { ACR_INCLUDED_GB, APP_RUNNER_CONFIGS, AZURE_SQL_SKUS, CATALOG, CDN_GEOS, FLEX_MEMORY_MB, NOSQL_UNITS, REDSHIFT_CONFIGS, VPN_INCLUDED_S2S } from '../catalog/catalog.data.js';
 import {
   otherProvider,
   targetKey,
@@ -577,6 +577,38 @@ export class CalculatorService {
           const gb = num('gb');
           const out = (p: Provider, region: string) => side(p, region, 'egress', gb, product(p), `${fmt(gb)} GB`, '/GB');
           lines.push({ component: `Saída de dados — ${label}`, source: out(from, sReg), target: out(to, tReg) });
+          break;
+        }
+        case 'cdn': {
+          const geo = CDN_GEOS.find((g) => g.id === v.geo) ?? CDN_GEOS[0];
+          const gb = num('gb');
+          const reqM = num('requestsM');
+          const originGb = num('originGb');
+          const profiles = num('profiles');
+          const reg = (p: Provider) => (p === from ? sReg : tReg);
+          const tier = (p: Provider) => String(v[p === from ? 'tier' : 'tTier']);
+          const zone = (p: Provider) => (p === 'azure' ? geo.azure : geo.aws);
+          const where = `entrega: ${geo.name}`;
+          const base = (p: Provider): LineSide =>
+            p === 'azure'
+              ? side(p, reg(p), `cdn.base.${tier(p)}`, profiles, opt('tier', p)?.name ?? product(p), `${fmt(profiles)} perfil(is)`, '/mês por perfil')
+              : { desc: `${product(p)} — sem taxa base`, qty: '—', unit: 0, unitLabel: '', monthly: 0 };
+          lines.push({ component: `Taxa base — ${label}`, source: base(from), target: base(to) });
+          const delivery = (p: Provider) => side(p, reg(p), `cdn.egress.${zone(p)}`, gb, `${product(p)} · ${where}`, `${fmt(gb)} GB`, '/GB');
+          lines.push({ component: `Dados entregues — ${label}`, source: delivery(from), target: delivery(to) });
+          const requests = (p: Provider) =>
+            side(
+              p,
+              reg(p),
+              p === 'azure' ? `cdn.requests.${tier(p)}.${zone(p)}` : `cdn.requests.${zone(p)}`,
+              reqM,
+              `${product(p)} · HTTPS`,
+              `${fmt(reqM)} milhão(ões)`,
+              '/milhão',
+            );
+          lines.push({ component: `Requisições — ${label}`, source: requests(from), target: requests(to) });
+          const origin = (p: Provider) => side(p, reg(p), `cdn.origin.${zone(p)}`, originGb, `${product(p)} · borda → origem`, `${fmt(originGb)} GB`, '/GB');
+          lines.push({ component: `Borda → origem — ${label}`, source: origin(from), target: origin(to) });
           break;
         }
         case 'postgresql':

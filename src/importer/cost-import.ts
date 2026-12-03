@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { CATALOG } from '../catalog/catalog.data.js';
+import { CATALOG, CDN_GEOS } from '../catalog/catalog.data.js';
 import { targetKey, type OperatingSystem, type Provider, type UsageServiceId } from '../catalog/catalog.types.js';
 import type { CalculatorService } from '../calculator/calculator.service.js';
 import type { K8sResource, NodePool, Resource, UsageItem, UsageResource, VmGroup, VmResource } from '../calculator/resource.schema.js';
@@ -96,6 +96,11 @@ interface Classified {
   mapped: boolean;
 }
 
+/** Zona do Front Door → geografia de entrega do catálogo (a zona 1 junta América do Norte, Europa e Oriente Médio). */
+const AZURE_ZONE_GEO: Record<string, string> = { '1': 'na', '2': 'asia', '3': 'sa', '4': 'oceania', '5': 'india' };
+/** Prefixo do tipo de uso do CloudFront → geografia de entrega. */
+const AWS_CDN_GEO: Record<string, string> = { US: 'na', CA: 'na', EU: 'eu', SA: 'sa', JP: 'japan', AP: 'asia', AU: 'oceania', IN: 'india', ME: 'mea' };
+
 /** Meses do calendário cobertos pelo intervalo [início, fim), com frações proporcionais aos dias de cada mês. */
 export function calendarMonths(start: number, end: number): number {
   let total = 0;
@@ -128,6 +133,8 @@ export class CostImporter {
   private readonly regions = new Map<string, RegionAcc>();
   private readonly unmapped = new Map<string, number>();
   private readonly notes = new Set<string>();
+  /** CDN (Front Door / CloudFront): preço por geografia de entrega, sem região */
+  private readonly cdn = new Map<string, { gb: number; requests: number; originGb: number; profileMonths: number; premium: boolean }>();
   private total = 0;
   private mappedCost = 0;
   private rows = 0;
@@ -159,11 +166,22 @@ export class CostImporter {
       this.total += c.cost;
       if (c.mapped) {
         this.mappedCost += c.cost;
-        this.acc(c.region).cost += c.cost;
+        if (c.region || !this.isGlobal(c)) this.acc(c.region).cost += c.cost;
       } else this.unmapped.set(c.category, (this.unmapped.get(c.category) ?? 0) + c.cost);
     }
     if (!started) throw new Error('Arquivo vazio.');
     return this.build();
+  }
+
+  /** Linhas sem região (CDN) não criam uma região no relatório. */
+  private isGlobal(c: Classified) {
+    return c.region === '' && c.category !== '' && this.cdn.size > 0;
+  }
+
+  private cdnAcc(geo: string) {
+    let c = this.cdn.get(geo);
+    if (!c) this.cdn.set(geo, (c = { gb: 0, requests: 0, originGb: 0, profileMonths: 0, premium: false }));
+    return c;
   }
 
   private acc(region: string) {
@@ -260,6 +278,19 @@ export class CostImporter {
       }
       return out(false);
     }
+    if (/^Azure Front Door/i.test(category) || /Front Door/i.test(pick(rec, 'productname'))) {
+      const zone = pick(rec, 'meterregion').match(/^Zone (\d)$/)?.[1];
+      const sku = meter.match(/^(Standard|Premium) (Base Fees|Data Transfer Out|Data Transfer In|Requests)$/i);
+      if (!sku) return out(false, 'Azure Front Door (outros)');
+      const c = this.cdnAcc(AZURE_ZONE_GEO[zone ?? '1'] ?? 'na');
+      if (/Premium/i.test(sku[1])) c.premium = true;
+      const what = sku[2].toLowerCase();
+      if (what === 'base fees') c.profileMonths += qty;
+      else if (what === 'data transfer out') c.gb += qty;
+      else if (what === 'data transfer in') c.originGb += qty;
+      else c.requests += qty;
+      return { region: '', cost, category, mapped: true };
+    }
     if (/^Bandwidth$/i.test(category) && /Data Transfer Out/i.test(meter) && !/Inter|Intra/i.test(meter)) {
       this.acc(region).egressGb += qty;
       return out(true);
@@ -338,6 +369,15 @@ export class CostImporter {
       const r = this.acc(region);
       r.files.set(tier, (r.files.get(tier) ?? 0) + qty);
       return out(true);
+    }
+    if (product === 'AmazonCloudFront') {
+      const m = usage.match(/^([A-Z]{2})-(DataTransfer-Out-Bytes|DataTransfer-Out-OBytes|Requests-Tier1|Requests-Tier2-HTTPS)$/);
+      if (!m) return out(false);
+      const c = this.cdnAcc(AWS_CDN_GEO[m[1]] ?? 'na');
+      if (m[2] === 'DataTransfer-Out-Bytes') c.gb += qty;
+      else if (m[2] === 'DataTransfer-Out-OBytes') c.originGb += qty;
+      else c.requests += qty;
+      return { region: '', cost, category, mapped: true };
     }
     if (/(^|-)DataTransfer-Out-Bytes$/.test(usage)) {
       this.acc(region).egressGb += qty;
@@ -517,6 +557,25 @@ export class CostImporter {
       if (egress > 0) {
         resources.push(this.usage('network', `Saída de dados importada · ${regionName}`, region, tReg, [this.item('network', 'egress', 'internet', { gb: monthly(egress) })]));
       }
+    }
+    // CDN: entra no recurso de rede da região principal (o preço não depende da região)
+    if (this.cdn.size) {
+      const tReg = this.calc.pairRegion(from, fallback);
+      const cdnItems = [...this.cdn.entries()].map(([geo, c]) => {
+        const name = CDN_GEOS.find((g) => g.id === geo)?.name ?? geo;
+        return this.item('network', 'cdn', `CDN · ${name}`, {
+          ...(from === 'azure' ? { tier: c.premium ? 'premium' : 'standard' } : {}),
+          profiles: from === 'azure' ? Math.max(1, Math.round(c.profileMonths / calMonths)) : 1,
+          geo,
+          gb: monthly(c.gb),
+          requestsM: Math.round((c.requests / months / 1e6) * 1000) / 1000,
+          originGb: monthly(c.originGb),
+        });
+      });
+      const net = resources.find((r) => r.service === 'network' && r.source.region === fallback) as UsageResource | undefined;
+      if (net) net.items.push(...cdnItems);
+      else resources.push(this.usage('network', `CDN importada`, fallback, tReg, cdnItems));
+      if (from === 'aws') this.notes.add('CDN: o CloudFront não tem taxa base; no Front Door de destino entra 1 perfil por geografia (ajuste se usar um só).');
     }
     if (approx) this.notes.add(`${approx} tipo(s) de instância fora do catálogo foram aproximados pela instância do catálogo com vCPU e memória suficientes.`);
     if (resources.some((r) => r.service === 'vm' || r.service === 'kubernetes')) {

@@ -147,4 +147,40 @@ describe('importação do ambiente atual', () => {
     expect(p.resources[0]).toMatchObject({ service: 'vm', source: { region: 'eu-central-1' }, target: { region: 'germanywestcentral' } });
     expect(p.notes.join(' ')).toMatch(/não traz datas/);
   });
+
+  it('Front Door e CloudFront viram itens de CDN pela geografia de entrega', () => {
+    const az = [
+      'date,meterCategory,meterSubCategory,meterName,meterRegion,unitOfMeasure,quantity,costInBillingCurrency,resourceLocation,resourceId',
+      '11/01/2026,Azure Front Door,Azure Front Door,Standard Base Fees,Zone 1,1/Month,1,35,global,/afd',
+      '11/30/2026,Azure Front Door,Azure Front Door,Standard Data Transfer Out,Zone 1,1 GB,2000,165,global,/afd',
+      '11/30/2026,Azure Front Door,Azure Front Door,Standard Requests,Zone 1,10K,5000,45,global,/afd',
+      '11/30/2026,Azure Front Door,Azure Front Door,Standard Data Transfer In,Zone 1,1 GB,100,2,global,/afd',
+      '11/30/2026,Azure Front Door,Azure Front Door,Standard Data Transfer Out,Zone 3,1 GB,500,55,global,/afd',
+      '11/30/2026,Virtual Machines,Dsv5 Series,D4s v5,,1 Hour,720,138,brazilsouth,/vm1',
+    ].join(String.fromCharCode(10));
+    const p = previewCostImport(calc, az);
+    const net = p.resources.find((r) => r.service === 'network') as UsageResource;
+    expect(net.source.region).toBe('brazilsouth');
+    expect(net.items.map((i) => [i.name, i.values.geo, i.values.tier])).toEqual([
+      ['CDN · América do Norte', 'na', 'standard'],
+      ['CDN · América do Sul', 'sa', 'standard'],
+    ]);
+    expect(net.items[0].values).toMatchObject({ profiles: 1, requestsM: expect.closeTo(50 * (730 / 720), 2), gb: expect.closeTo(2000 * (730 / 720), 1) });
+    expect(p.notes.join(' ')).not.toMatch(/sem região|global/);
+    expect(p.monthly.mapped).toBeCloseTo(p.monthly.total, 2);
+    for (const r of p.resources) expect(resourceSchema.safeParse(r).success).toBe(true);
+
+    const cur = [
+      'lineItem/UsageStartDate,lineItem/UsageEndDate,lineItem/LineItemType,lineItem/ProductCode,lineItem/UsageType,lineItem/UsageAmount,lineItem/UnblendedCost',
+      '2026-11-01T00:00:00Z,2026-12-01T00:00:00Z,Usage,AmazonCloudFront,EU-DataTransfer-Out-Bytes,3000,255',
+      '2026-11-01T00:00:00Z,2026-12-01T00:00:00Z,Usage,AmazonCloudFront,EU-Requests-Tier2-HTTPS,20000000,24',
+      '2026-11-01T00:00:00Z,2026-12-01T00:00:00Z,Usage,AmazonCloudFront,EU-DataTransfer-Out-OBytes,80,1.6',
+    ].join(String.fromCharCode(10));
+    const q = previewCostImport(calc, cur);
+    const cdn = (q.resources[0] as UsageResource).items[0];
+    expect(cdn.kind).toBe('cdn');
+    expect(cdn.values).toMatchObject({ geo: 'eu', requestsM: expect.closeTo(20.278, 2), tier: 'standard', tTier: 'standard' });
+    // CloudFront não vira saída de dados da região
+    expect(q.resources.flatMap((r) => (r as UsageResource).items.map((i) => i.kind))).not.toContain('egress');
+  });
 });
