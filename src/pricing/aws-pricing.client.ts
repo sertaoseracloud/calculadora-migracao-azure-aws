@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { createInterface } from 'node:readline';
 import { Readable } from 'node:stream';
 import type { ReadableStream as NodeReadableStream } from 'node:stream/web';
-import { AWS_DB_SKUS, AWS_DOCDB_SKUS, AWS_REDIS_SKUS, AWS_SQL_SKUS, CATALOG, CDN_AWS_GEOS, REDSHIFT_NODES } from '../catalog/catalog.data.js';
+import { LINK_DEDICATED_PORTS, LINK_SPEEDS, AWS_DB_SKUS, AWS_DOCDB_SKUS, AWS_REDIS_SKUS, AWS_SQL_SKUS, CATALOG, CDN_AWS_GEOS, REDSHIFT_NODES } from '../catalog/catalog.data.js';
 import { fetchRetry } from './fetch-retry.js';
 import type { PriceTier, RegionPrices } from './pricing.types.js';
 
@@ -252,6 +252,24 @@ export class AwsPricingClient {
     const vpc = await this.offer('AmazonVPC', region);
     versions.AmazonVPC = vpc.version;
     set('vpn.connection', this.onDemand(vpc, region, (p) => /(^|-)VPN-Usage-Hours:ipsec\.1$/.test(ut(p))));
+    // Direct Connect: preço mais comum entre os locais da região (porta) e saída para os locais da própria região
+    const dx = await this.offer('AWSDirectConnect', region);
+    versions.AWSDirectConnect = dx.version;
+    const mode = (rows: { usd: number; from: number }[]) => {
+      const count = new Map<number, number>();
+      for (const r of rows) count.set(r.usd, (count.get(r.usd) ?? 0) + 1);
+      const best = [...count].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0];
+      return best ? [{ usd: best[0], from: 0 }] : [];
+    };
+    const port = (suffix: string) =>
+      mode(this.onDemand(dx, region, (p) => p.productFamily === 'Direct Connect' && !!p.attributes.directConnectLocation && ut(p).endsWith(`-${suffix}`)));
+    for (const sp of LINK_SPEEDS) set(`link.hosted.${sp.id}`, port(`HCPortUsage:${sp.aws}`));
+    for (const d of LINK_DEDICATED_PORTS) set(`link.dedicated.${d.id}`, port(`PortUsage:${d.aws}`));
+    const out = (type: string) =>
+      this.onDemand(dx, region, (p) => p.productFamily === 'Data Transfer' && p.attributes.transferType === type && /-DataXfer-Out$/.test(ut(p)));
+    const intra = mode(out('IntraRegion Outbound'));
+    const inter = out('InterRegion Outbound').sort((a, b) => a.usd - b.usd).slice(0, 1).map((r) => ({ ...r, from: 0 }));
+    set('link.egress', intra.length ? intra : inter);
     const nfw = await this.offer('AWSNetworkFirewall', region);
     versions.AWSNetworkFirewall = nfw.version;
     set('firewall.hour', this.onDemand(nfw, region, (p) => /^([A-Z0-9]+-)?Endpoint-Hour$/.test(ut(p))));

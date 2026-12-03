@@ -206,6 +206,40 @@ export const VPN_INCLUDED_S2S = 10;
  * 2: Ásia-Pacífico e Japão; 3: América do Sul; 4: Austrália e Nova Zelândia; 5: Índia);
  * CloudFront cobra por região de preço (US, EU, SA, JP, AP, AU, IN, ME).
  */
+// Link dedicado: ExpressRoute (circuito Standard por velocidade, preço pela zona do local de peering) ⇄ Direct Connect
+// (porta hospedada ou dedicada por hora + saída de dados por GB). Supõe o peering na mesma geografia da região.
+export const LINK_SPEEDS: { id: string; name: string; azure: string; aws: string; mbps: number }[] = [
+  { id: '50m', name: '50 Mbps', azure: '50 Mbps', aws: '50M', mbps: 50 },
+  { id: '100m', name: '100 Mbps', azure: '100 Mbps', aws: '100M', mbps: 100 },
+  { id: '200m', name: '200 Mbps', azure: '200 Mbps', aws: '200M', mbps: 200 },
+  { id: '500m', name: '500 Mbps', azure: '500 Mbps', aws: '500M', mbps: 500 },
+  { id: '1g', name: '1 Gbps', azure: '1 Gbps', aws: '1G', mbps: 1000 },
+  { id: '2g', name: '2 Gbps', azure: '2 Gbps', aws: '2G', mbps: 2000 },
+  { id: '5g', name: '5 Gbps', azure: '5 Gbps', aws: '5G', mbps: 5000 },
+  { id: '10g', name: '10 Gbps', azure: '10 Gbps', aws: '10G', mbps: 10000 },
+];
+/** Portas dedicadas do Direct Connect (a menor que comporta a velocidade escolhida). */
+export const LINK_DEDICATED_PORTS: { id: string; aws: string; mbps: number }[] = [
+  { id: '1g', aws: '1G', mbps: 1000 },
+  { id: '10g', aws: '10G', mbps: 10000 },
+];
+/** Zona de preço do ExpressRoute dos locais de peering de cada região (Zona 1: América do Norte e Europa; 2: Ásia-Pacífico; 3: Brasil). */
+export const ER_ZONE: Record<string, number> = {
+  eastus: 1,
+  eastus2: 1,
+  westus2: 1,
+  canadacentral: 1,
+  westeurope: 1,
+  uksouth: 1,
+  germanywestcentral: 1,
+  brazilsouth: 3,
+  centralindia: 2,
+  southeastasia: 2,
+  japaneast: 2,
+  australiaeast: 2,
+};
+export const ER_GATEWAYS = ['ErGw1AZ', 'ErGw2AZ', 'ErGw3AZ'];
+
 export const CDN_GEOS: { id: string; name: string; azure: string; aws: string }[] = [
   { id: 'na', name: 'América do Norte', azure: 'z1', aws: 'us' },
   { id: 'eu', name: 'Europa', azure: 'z1', aws: 'eu' },
@@ -335,7 +369,7 @@ export const CATALOG: Catalog = {
   meta: {
     hoursPerMonth: 730,
     note:
-      'Preços de lista obtidos das APIs oficiais da Azure e da AWS: sob demanda, ou reserva de 1/3 anos para VMs e nós (Azure Reservations; AWS Reserved Instances Standard, sem pagamento antecipado). A saída de dados só entra quando informada no serviço Rede (a franquia de 100 GB/mês da AWS é por conta e não consta da API de preços). Bancos: backup cobrado só além da franquia gratuita (do tamanho do armazenamento provisionado, nos dois provedores); HA/Multi-AZ dobra instância e armazenamento (no SQL Server usa os preços publicados de cada modo). NoSQL: itens de até 1 KB, leitura eventual no DynamoDB. MongoDB: um shard por cluster; na Azure o armazenamento é provisionado por nó (dobra com HA) e na AWS é do cluster, compartilhado pelas réplicas. Containers e serverless: réplicas ativas o tempo todo, sem requisições do Container Apps nem armazenamento temporário. Integração: eventos de até 64 KB (EventBridge) e 25 KB (Kinesis). Logs: retenção de 31 dias incluída no Log Analytics. CDN: preço pela geografia de entrega (zona do Front Door / região de preço do CloudFront), sem a franquia gratuita do CloudFront nem regras extras do Front Door. Data warehouse: par Synapse ⇄ Redshift escolhido pela memória total (não há equivalência oficial). Franquias gratuitas mensais por conta/assinatura não são aplicadas. Não incluem dados processados de load balancer, recuperação de dados de camadas frias, snapshots, impostos nem descontos negociados.',
+      'Preços de lista obtidos das APIs oficiais da Azure e da AWS: sob demanda, ou reserva de 1/3 anos para VMs e nós (Azure Reservations; AWS Reserved Instances Standard, sem pagamento antecipado). A saída de dados só entra quando informada no serviço Rede (a franquia de 100 GB/mês da AWS é por conta e não consta da API de preços). Bancos: backup cobrado só além da franquia gratuita (do tamanho do armazenamento provisionado, nos dois provedores); HA/Multi-AZ dobra instância e armazenamento (no SQL Server usa os preços publicados de cada modo). NoSQL: itens de até 1 KB, leitura eventual no DynamoDB. MongoDB: um shard por cluster; na Azure o armazenamento é provisionado por nó (dobra com HA) e na AWS é do cluster, compartilhado pelas réplicas. Containers e serverless: réplicas ativas o tempo todo, sem requisições do Container Apps nem armazenamento temporário. Integração: eventos de até 64 KB (EventBridge) e 25 KB (Kinesis). Logs: retenção de 31 dias incluída no Log Analytics. Link dedicado: ExpressRoute Standard (sem Premium, Local nem Direct) com o peering na geografia da região; Direct Connect com 2 conexões por circuito e preço mais comum entre os locais da região; sem custos do parceiro de conectividade nem cross-connect. CDN: preço pela geografia de entrega (zona do Front Door / região de preço do CloudFront), sem a franquia gratuita do CloudFront nem regras extras do Front Door. Data warehouse: par Synapse ⇄ Redshift escolhido pela memória total (não há equivalência oficial). Franquias gratuitas mensais por conta/assinatura não são aplicadas. Não incluem dados processados de load balancer, recuperação de dados de camadas frias, snapshots, impostos nem descontos negociados.',
   },
 
   pricingModels: [
@@ -867,7 +901,7 @@ export const CATALOG: Catalog = {
     operations: {
       id: 'operations',
       kind: 'usage',
-      label: 'Rede, segurança e operação (NAT, VPN, firewall, DNS, segredos e logs)',
+      label: 'Rede, segurança e operação (NAT, VPN, link dedicado, firewall, DNS, segredos e logs)',
       azure: { name: 'Azure Networking / Security / Monitor' },
       aws: { name: 'AWS Networking / Security / CloudWatch' },
       items: [
@@ -902,6 +936,62 @@ export const CATALOG: Catalog = {
               map: { VpnGw1: 'ipsec', VpnGw2: 'ipsec', VpnGw3: 'ipsec', ipsec: 'VpnGw1' },
             },
             { key: 'connections', label: 'Conexões site-to-site', type: 'number', sides: 'shared', default: 2, max: 100 },
+          ],
+        },
+        {
+          id: 'link',
+          label: 'Link dedicado',
+          product: { azure: 'Azure ExpressRoute', aws: 'AWS Direct Connect' },
+          fields: [
+            {
+              key: 'plan',
+              label: 'Plano / conexão',
+              type: 'option',
+              sides: 'both',
+              default: { azure: 'metered', aws: 'hosted' },
+              options: {
+                azure: [
+                  { id: 'metered', name: 'Standard — dados medidos (saída por GB)' },
+                  { id: 'unlimited', name: 'Standard — dados ilimitados' },
+                ],
+                aws: [
+                  { id: 'hosted', name: 'Conexão hospedada (via parceiro)' },
+                  { id: 'dedicated', name: 'Conexão dedicada (porta de 1 ou 10 Gbps)' },
+                ],
+              },
+              map: { metered: 'hosted', unlimited: 'hosted', hosted: 'metered', dedicated: 'metered' },
+            },
+            {
+              key: 'speed',
+              label: 'Velocidade',
+              type: 'option',
+              sides: 'shared',
+              default: { azure: '1g', aws: '1g' },
+              options: {
+                azure: LINK_SPEEDS.map(({ id, name }) => ({ id, name })),
+                aws: LINK_SPEEDS.map(({ id, name }) => ({ id, name })),
+              },
+            },
+            // o circuito do ExpressRoute já tem 2 conexões redundantes; no Direct Connect são 2 conexões por circuito
+            { key: 'circuits', label: 'Circuitos (redundantes)', type: 'number', sides: 'shared', default: 1, max: 20 },
+            {
+              key: 'gateway',
+              label: 'Gateway na rede virtual',
+              type: 'option',
+              sides: 'both',
+              default: { azure: 'ErGw1AZ', aws: 'dxgw' },
+              options: {
+                azure: [
+                  { id: 'ErGw1AZ', name: 'ErGw1AZ (1 Gbps)' },
+                  { id: 'ErGw2AZ', name: 'ErGw2AZ (2 Gbps)' },
+                  { id: 'ErGw3AZ', name: 'ErGw3AZ (10 Gbps)' },
+                ],
+                aws: [{ id: 'dxgw', name: 'Direct Connect Gateway / VGW (sem custo)' }],
+              },
+              map: { ErGw1AZ: 'dxgw', ErGw2AZ: 'dxgw', ErGw3AZ: 'dxgw', dxgw: 'ErGw1AZ' },
+            },
+            { key: 'gateways', label: 'Gateways', type: 'number', sides: 'shared', default: 1, max: 100 },
+            { key: 'gb', label: 'Saída de dados pelo link', unit: 'GB/mês', type: 'number', sides: 'shared', default: 5000 },
           ],
         },
         {

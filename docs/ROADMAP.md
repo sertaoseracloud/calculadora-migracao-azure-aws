@@ -37,6 +37,7 @@ com várias dimensões de cobrança (2+ semanas).
 | API gateway | API Management | API Gateway |
 | NAT | NAT Gateway | NAT Gateway |
 | VPN site-to-site ✅ | VPN Gateway | Site-to-Site VPN |
+| Link dedicado | ExpressRoute (Standard) | Direct Connect |
 | Firewall gerenciado | Azure Firewall Standard | Network Firewall |
 | DNS público | Azure DNS | Route 53 |
 | CDN | Azure Front Door (Standard/Premium) | CloudFront |
@@ -115,13 +116,18 @@ Cobrança por volume (mensagens, eventos, chamadas). Exige que o usuário inform
 
 ## Fase 5 — Rede, segurança e operação 🟡 em grande parte entregue
 
-**Entregues:** NAT, VPN site-to-site, firewall gerenciado, DNS, segredos e logs, no serviço "Rede, segurança e
-operação". O preço do NAT Gateway da Azure apareceu na Retail Prices API (região "Global"). **CDN** (Front Door
-Standard/Premium ⇄ CloudFront) no serviço "Rede", com o preço pela geografia de entrega escolhida no item (zona do
-Front Door / região de preço do CloudFront).
+**Entregues:** NAT, VPN site-to-site, link dedicado, firewall gerenciado, DNS, segredos e logs, no serviço "Rede,
+segurança e operação". O preço do NAT Gateway da Azure apareceu na Retail Prices API (região "Global"). **CDN** (Front
+Door Standard/Premium ⇄ CloudFront) no serviço "Rede", com o preço pela geografia de entrega escolhida no item (zona
+do Front Door / região de preço do CloudFront).
+
+> **Link dedicado:** o local de peering não segue os pares de região, então a calculadora supõe o peering na mesma
+> geografia da região: a zona do ExpressRoute vem da tabela de locais da Microsoft (Zona 1: América do Norte e
+> Europa; 2: Ásia-Pacífico; 3: Brasil), e no Direct Connect vale o preço mais comum entre os locais da região
+> (porta) e a saída para os locais da própria região. Ficam de fora ExpressRoute Premium, Local e Direct, Global
+> Reach, e os custos do parceiro de conectividade.
+
 **Pendentes:**
-- **Link dedicado** (ExpressRoute ⇄ Direct Connect): o preço depende do local de peering e da velocidade do
-  circuito/porta, que não seguem os pares de região da calculadora.
 - **Backup** (Azure Backup ⇄ AWS Backup): a Azure cobra por instância protegida em faixas de tamanho, e a AWS por GB
   de cada tipo de recurso; precisa de um modelo próprio.
 
@@ -131,7 +137,7 @@ Custos "escondidos" que costumam surpreender depois da migração.
 |---|---|---|---|---|
 | NAT ✅ | NAT Gateway (`NAT Gateway`, região Global) | NAT Gateway (`AmazonEC2`) | Hora + GB processado | M |
 | VPN site-to-site ✅ | VPN Gateway | Site-to-Site VPN (`AmazonVPC`) | Gateway-hora por SKU + conexão-hora | P |
-| Link dedicado | ExpressRoute | Direct Connect (`AWSDirectConnect`) | Porta-hora + GB (depende do plano) | M |
+| Link dedicado ✅ | ExpressRoute | Direct Connect (`AWSDirectConnect`) | Porta-hora + GB (depende do plano) | M |
 | Firewall gerenciado ✅ | Azure Firewall | Network Firewall (`AWSNetworkFirewall`) | Hora + GB processado | P |
 | CDN ✅ | Front Door Standard/Premium (`Azure Front Door`) | CloudFront (`AmazonCloudFront`) | Taxa base (Azure) + GB entregue + requisições + borda→origem, por geografia de entrega | M |
 | DNS ✅ | Azure DNS (`Azure DNS`) | Route 53 (`AmazonRoute53`) | Zona-mês + milhões de consultas | P |
