@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T10:11:40.129Z",
+  "generatedAt": "2026-12-05T10:10:19.713Z",
   "currency": "USD",
   "sources": {
     "azure": {
@@ -31,10 +31,10 @@
           "AmazonMQ": "20260911124456",
           "AmazonMSK": "20261126175202",
           "AmazonApiGateway": "20261123174559",
-          "AmazonVPC": "20261130182728",
+          "AmazonVPC": "20261204192521",
           "AWSDirectConnect": "20261119204549",
           "AWSNetworkFirewall": "20261123152858",
-          "AmazonRoute53": "20261118191548",
+          "AmazonRoute53": "20261204183658",
           "AmazonCloudFront": "20261019150500",
           "AWSSecretsManager": "20261125150145",
           "AmazonCloudWatch": "20261125150240",
@@ -42,7 +42,7 @@
           "AWSGlue": "20261201094712",
           "AmazonElastiCache": "20261125150226",
           "AmazonEC2": "20261203190139",
-          "AWSComputeSavingsPlan": "20261201191703"
+          "AWSComputeSavingsPlan": "20261204233339"
         },
         "us-east-2": {
           "AmazonEKS": "20261111153557",
@@ -65,10 +65,10 @@
           "AmazonMQ": "20260911124456",
           "AmazonMSK": "20261126175202",
           "AmazonApiGateway": "20261123174559",
-          "AmazonVPC": "20261130182728",
+          "AmazonVPC": "20261204192521",
           "AWSDirectConnect": "20261119204549",
           "AWSNetworkFirewall": "20261123152858",
-          "AmazonRoute53": "20261118191548",
+          "AmazonRoute53": "20261204183658",
           "AmazonCloudFront": "20261019150500",
           "AWSSecretsManager": "20261125150145",
           "AmazonCloudWatch": "20261125150240",
@@ -76,7 +76,7 @@
           "AWSGlue": "20261201094712",
           "AmazonElastiCache": "20261125150226",
           "AmazonEC2": "20261203190139",
-          "AWSComputeSavingsPlan": "20261201191703"
+          "AWSComputeSavingsPlan": "20261204233339"
         },
         "sa-east-1": {
           "AmazonEKS": "20261111153557",
@@ -98,10 +98,10 @@
           "AmazonMQ": "20260911124456",
           "AmazonMSK": "20261126175202",
           "AmazonApiGateway": "20261123174559",
-          "AmazonVPC": "20261130182728",
+          "AmazonVPC": "20261204192521",
           "AWSDirectConnect": "20261119204549",
           "AWSNetworkFirewall": "20261123152858",
-          "AmazonRoute53": "20261118191548",
+          "AmazonRoute53": "20261204183658",
           "AmazonCloudFront": "20261019150500",
           "AWSSecretsManager": "20261125150145",
           "AmazonCloudWatch": "20261125150240",
@@ -109,7 +109,7 @@
           "AWSGlue": "20261201094712",
           "AmazonElastiCache": "20261125150226",
           "AmazonEC2": "20261203190139",
-          "AWSComputeSavingsPlan": "20261201191703"
+          "AWSComputeSavingsPlan": "20261204233339"
         },
         "eu-west-1": {
           "AmazonEKS": "20261111153557",
@@ -132,10 +132,10 @@
           "AmazonMQ": "20260911124456",
           "AmazonMSK": "20261126175202",
           "AmazonApiGateway": "20261123174559",
-          "AmazonVPC": "20261130182728",
+          "AmazonVPC": "20261204192521",
           "AWSDirectConnect": "20261119204549",
           "AWSNetworkFirewall": "20261123152858",
-          "AmazonRoute53": "20261118191548",
+          "AmazonRoute53": "20261204183658",
           "AmazonCloudFront": "20261019150500",
           "AWSSecretsManager": "20261125150145",
           "AmazonCloudWatch": "20261125150240",
@@ -143,7 +143,7 @@
           "AWSGlue": "20261201094712",
           "AmazonElastiCache": "20261125150226",
           "AmazonEC2": "20261203190139",
-          "AWSComputeSavingsPlan": "20261201191703"
+          "AWSComputeSavingsPlan": "20261204233339"
         },
         "us-west-2": {
           "AmazonEKS": "20261111153557",
@@ -166,10 +166,10 @@
           "AmazonMQ": "20260911124456",
           "AmazonMSK": "20261126175202",
           "AmazonApiGateway": "20261123174559",
-          "AmazonVPC": "20261130182728",
+          "AmazonVPC": "20261204192521",
           "AWSDirectConnect": "20261119204549",
           "AWSNetworkFirewall": "20261123152858",
-          "AmazonRoute53": "20261118191548",
+          "AmazonRoute53": "20261204183658",
           "AmazonCloudFront": "20261019150500",
           "AWSSecretsManager": "20261125150145",
           "AmazonCloudWatch": "20261125150240",
@@ -177,7 +177,7 @@
           "AWSGlue": "20261201094712",
           "AmazonElastiCache": "20261125150226",
           "AmazonEC2": "20261203190139",
-          "AWSComputeSavingsPlan": "20261201191703"
+          "AWSComputeSavingsPlan": "20261204233339"
         },
         "ca-central-1": {
           "AmazonEKS": "20261111153557",
@@ -199,10 +199,10 @@
           "AmazonMQ": "20260911124456",
           "AmazonMSK": "20261126175202",
           "AmazonApiGateway": "20261123174559",
-          "AmazonVPC": "20261130182728",
+          "AmazonVPC": "20261204192521",
           "AWSDirectConnect": "20261119204549",
           "AWSNetworkFirewall": "20261123152858",
-          "AmazonRoute53": "20261118191548",
+          "AmazonRoute53": "20261204183658",
           "AmazonCloudFront": "20261019150500",
           "AWSSecretsManager": "20261125150145",
           "AmazonCloudWatch": "20261125150240",
@@ -210,7 +210,7 @@
           "AWSGlue": "20261201094712",
           "AmazonElastiCache": "20261125150226",
           "AmazonEC2": "20261203190139",
-          "AWSComputeSavingsPlan": "20261201191703"
+          "AWSComputeSavingsPlan": "20261204233339"
         },
         "eu-west-2": {
           "AmazonEKS": "20261111153557",
@@ -233,10 +233,10 @@
           "AmazonMQ": "20260911124456",
           "AmazonMSK": "20261126175202",
           "AmazonApiGateway": "20261123174559",
-          "AmazonVPC": "20261130182728",
+          "AmazonVPC": "20261204192521",
           "AWSDirectConnect": "20261119204549",
           "AWSNetworkFirewall": "20261123152858",
-          "AmazonRoute53": "20261118191548",
+          "AmazonRoute53": "20261204183658",
           "AmazonCloudFront": "20261019150500",
           "AWSSecretsManager": "20261125150145",
           "AmazonCloudWatch": "20261125150240",
@@ -244,7 +244,7 @@
           "AWSGlue": "20261201094712",
           "AmazonElastiCache": "20261125150226",
           "AmazonEC2": "20261203190139",
-          "AWSComputeSavingsPlan": "20261201191703"
+          "AWSComputeSavingsPlan": "20261204233339"
         },
         "eu-central-1": {
           "AmazonEKS": "20261111153557",
@@ -267,10 +267,10 @@
           "AmazonMQ": "20260911124456",
           "AmazonMSK": "20261126175202",
           "AmazonApiGateway": "20261123174559",
-          "AmazonVPC": "20261130182728",
+          "AmazonVPC": "20261204192521",
           "AWSDirectConnect": "20261119204549",
           "AWSNetworkFirewall": "20261123152858",
-          "AmazonRoute53": "20261118191548",
+          "AmazonRoute53": "20261204183658",
           "AmazonCloudFront": "20261019150500",
           "AWSSecretsManager": "20261125150145",
           "AmazonCloudWatch": "20261125150240",
@@ -278,7 +278,7 @@
           "AWSGlue": "20261201094712",
           "AmazonElastiCache": "20261125150226",
           "AmazonEC2": "20261203190139",
-          "AWSComputeSavingsPlan": "20261201191703"
+          "AWSComputeSavingsPlan": "20261204233339"
         },
         "ap-south-1": {
           "AmazonEKS": "20261111153557",
@@ -301,10 +301,10 @@
           "AmazonMQ": "20260911124456",
           "AmazonMSK": "20261126175202",
           "AmazonApiGateway": "20261123174559",
-          "AmazonVPC": "20261130182728",
+          "AmazonVPC": "20261204192521",
           "AWSDirectConnect": "20261119204549",
           "AWSNetworkFirewall": "20261123152858",
-          "AmazonRoute53": "20261118191548",
+          "AmazonRoute53": "20261204183658",
           "AmazonCloudFront": "20261019150500",
           "AWSSecretsManager": "20261125150145",
           "AmazonCloudWatch": "20261125150240",
@@ -312,7 +312,7 @@
           "AWSGlue": "20261201094712",
           "AmazonElastiCache": "20261125150226",
           "AmazonEC2": "20261203190139",
-          "AWSComputeSavingsPlan": "20261201191703"
+          "AWSComputeSavingsPlan": "20261204233339"
         },
         "ap-southeast-1": {
           "AmazonEKS": "20261111153557",
@@ -335,10 +335,10 @@
           "AmazonMQ": "20260911124456",
           "AmazonMSK": "20261126175202",
           "AmazonApiGateway": "20261123174559",
-          "AmazonVPC": "20261130182728",
+          "AmazonVPC": "20261204192521",
           "AWSDirectConnect": "20261119204549",
           "AWSNetworkFirewall": "20261123152858",
-          "AmazonRoute53": "20261118191548",
+          "AmazonRoute53": "20261204183658",
           "AmazonCloudFront": "20261019150500",
           "AWSSecretsManager": "20261125150145",
           "AmazonCloudWatch": "20261125150240",
@@ -346,7 +346,7 @@
           "AWSGlue": "20261201094712",
           "AmazonElastiCache": "20261125150226",
           "AmazonEC2": "20261203190139",
-          "AWSComputeSavingsPlan": "20261201191703"
+          "AWSComputeSavingsPlan": "20261204233339"
         },
         "ap-northeast-1": {
           "AmazonEKS": "20261111153557",
@@ -369,10 +369,10 @@
           "AmazonMQ": "20260911124456",
           "AmazonMSK": "20261126175202",
           "AmazonApiGateway": "20261123174559",
-          "AmazonVPC": "20261130182728",
+          "AmazonVPC": "20261204192521",
           "AWSDirectConnect": "20261119204549",
           "AWSNetworkFirewall": "20261123152858",
-          "AmazonRoute53": "20261118191548",
+          "AmazonRoute53": "20261204183658",
           "AmazonCloudFront": "20261019150500",
           "AWSSecretsManager": "20261125150145",
           "AmazonCloudWatch": "20261125150240",
@@ -380,7 +380,7 @@
           "AWSGlue": "20261201094712",
           "AmazonElastiCache": "20261125150226",
           "AmazonEC2": "20261203190139",
-          "AWSComputeSavingsPlan": "20261201191703"
+          "AWSComputeSavingsPlan": "20261204233339"
         },
         "ap-southeast-2": {
           "AmazonEKS": "20261111153557",
@@ -403,10 +403,10 @@
           "AmazonMQ": "20260911124456",
           "AmazonMSK": "20261126175202",
           "AmazonApiGateway": "20261123174559",
-          "AmazonVPC": "20261130182728",
+          "AmazonVPC": "20261204192521",
           "AWSDirectConnect": "20261119204549",
           "AWSNetworkFirewall": "20261123152858",
-          "AmazonRoute53": "20261118191548",
+          "AmazonRoute53": "20261204183658",
           "AmazonCloudFront": "20261019150500",
           "AWSSecretsManager": "20261125150145",
           "AmazonCloudWatch": "20261125150240",
@@ -414,7 +414,7 @@
           "AWSGlue": "20261201094712",
           "AmazonElastiCache": "20261125150226",
           "AmazonEC2": "20261203190139",
-          "AWSComputeSavingsPlan": "20261201191703"
+          "AWSComputeSavingsPlan": "20261204233339"
         }
       }
     }
