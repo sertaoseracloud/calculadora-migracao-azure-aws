@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T10:09:29.937Z",
+  "generatedAt": "2026-12-19T10:08:31.485Z",
   "currency": "USD",
   "sources": {
     "azure": {
@@ -17,9 +17,9 @@
           "AmazonS3GlacierDeepArchive": "20261210175534",
           "AmazonEFS": "20261210175503",
           "AWSDataTransfer": "20261216201215",
-          "AmazonRDS": "20261217230913",
+          "AmazonRDS": "20261218175724",
           "AmazonDynamoDB": "20261210175451",
-          "AmazonDocDB": "20261208190754",
+          "AmazonDocDB": "20261218162150",
           "AmazonECS": "20261210175500",
           "AmazonECR": "20261210175457",
           "AWSLambda": "20261210235912",
@@ -35,14 +35,14 @@
           "AWSDirectConnect": "20261210223805",
           "AWSNetworkFirewall": "20261123152858",
           "AmazonRoute53": "20261210175529",
-          "AmazonCloudFront": "20261019150500",
+          "AmazonCloudFront": "20261218175304",
           "AWSSecretsManager": "20261210175428",
           "AmazonCloudWatch": "20261217171758",
           "AmazonRedshift": "20261211183604",
           "AWSGlue": "20261215191914",
           "AmazonElastiCache": "20261210175511",
-          "AmazonEC2": "20261217231544",
-          "AWSComputeSavingsPlan": "20261217231500"
+          "AmazonEC2": "20261219005551",
+          "AWSComputeSavingsPlan": "20261218201744"
         },
         "us-east-2": {
           "AmazonEKS": "20261215231041",
@@ -51,9 +51,9 @@
           "AmazonS3GlacierDeepArchive": "20261210175534",
           "AmazonEFS": "20261210175503",
           "AWSDataTransfer": "20261216201215",
-          "AmazonRDS": "20261217230913",
+          "AmazonRDS": "20261218175724",
           "AmazonDynamoDB": "20261210175451",
-          "AmazonDocDB": "20261208190754",
+          "AmazonDocDB": "20261218162150",
           "AmazonECS": "20261210175500",
           "AmazonECR": "20261210175457",
           "AWSLambda": "20261210235912",
@@ -69,14 +69,14 @@
           "AWSDirectConnect": "20261210223805",
           "AWSNetworkFirewall": "20261123152858",
           "AmazonRoute53": "20261210175529",
-          "AmazonCloudFront": "20261019150500",
+          "AmazonCloudFront": "20261218175304",
           "AWSSecretsManager": "20261210175428",
           "AmazonCloudWatch": "20261217171758",
           "AmazonRedshift": "20261211183604",
           "AWSGlue": "20261215191914",
           "AmazonElastiCache": "20261210175511",
-          "AmazonEC2": "20261217231544",
-          "AWSComputeSavingsPlan": "20261217231500"
+          "AmazonEC2": "20261219005551",
+          "AWSComputeSavingsPlan": "20261218201744"
         },
         "sa-east-1": {
           "AmazonEKS": "20261215231041",
@@ -85,9 +85,9 @@
           "AmazonS3GlacierDeepArchive": "20261210175534",
           "AmazonEFS": "20261210175503",
           "AWSDataTransfer": "20261216201215",
-          "AmazonRDS": "20261217230913",
+          "AmazonRDS": "20261218175724",
           "AmazonDynamoDB": "20261210175451",
-          "AmazonDocDB": "20261208190754",
+          "AmazonDocDB": "20261218162150",
           "AmazonECS": "20261210175500",
           "AmazonECR": "20261210175457",
           "AWSLambda": "20261210235912",
@@ -102,14 +102,14 @@
           "AWSDirectConnect": "20261210223805",
           "AWSNetworkFirewall": "20261123152858",
           "AmazonRoute53": "20261210175529",
-          "AmazonCloudFront": "20261019150500",
+          "AmazonCloudFront": "20261218175304",
           "AWSSecretsManager": "20261210175428",
           "AmazonCloudWatch": "20261217171758",
           "AmazonRedshift": "20261211183604",
           "AWSGlue": "20261215191914",
           "AmazonElastiCache": "20261210175511",
-          "AmazonEC2": "20261217231544",
-          "AWSComputeSavingsPlan": "20261217231500"
+          "AmazonEC2": "20261219005551",
+          "AWSComputeSavingsPlan": "20261218201744"
         },
         "eu-west-1": {
           "AmazonEKS": "20261215231041",
@@ -118,9 +118,9 @@
           "AmazonS3GlacierDeepArchive": "20261210175534",
           "AmazonEFS": "20261210175503",
           "AWSDataTransfer": "20261216201215",
-          "AmazonRDS": "20261217230913",
+          "AmazonRDS": "20261218175724",
           "AmazonDynamoDB": "20261210175451",
-          "AmazonDocDB": "20261208190754",
+          "AmazonDocDB": "20261218162150",
           "AmazonECS": "20261210175500",
           "AmazonECR": "20261210175457",
           "AWSLambda": "20261210235912",
@@ -136,14 +136,14 @@
           "AWSDirectConnect": "20261210223805",
           "AWSNetworkFirewall": "20261123152858",
           "AmazonRoute53": "20261210175529",
-          "AmazonCloudFront": "20261019150500",
+          "AmazonCloudFront": "20261218175304",
           "AWSSecretsManager": "20261210175428",
           "AmazonCloudWatch": "20261217171758",
           "AmazonRedshift": "20261211183604",
           "AWSGlue": "20261215191914",
           "AmazonElastiCache": "20261210175511",
-          "AmazonEC2": "20261217231544",
-          "AWSComputeSavingsPlan": "20261217231500"
+          "AmazonEC2": "20261219005551",
+          "AWSComputeSavingsPlan": "20261218201744"
         },
         "us-west-2": {
           "AmazonEKS": "20261215231041",
@@ -152,9 +152,9 @@
           "AmazonS3GlacierDeepArchive": "20261210175534",
           "AmazonEFS": "20261210175503",
           "AWSDataTransfer": "20261216201215",
-          "AmazonRDS": "20261217230913",
+          "AmazonRDS": "20261218175724",
           "AmazonDynamoDB": "20261210175451",
-          "AmazonDocDB": "20261208190754",
+          "AmazonDocDB": "20261218162150",
           "AmazonECS": "20261210175500",
           "AmazonECR": "20261210175457",
           "AWSLambda": "20261210235912",
@@ -170,14 +170,14 @@
           "AWSDirectConnect": "20261210223805",
           "AWSNetworkFirewall": "20261123152858",
           "AmazonRoute53": "20261210175529",
-          "AmazonCloudFront": "20261019150500",
+          "AmazonCloudFront": "20261218175304",
           "AWSSecretsManager": "20261210175428",
           "AmazonCloudWatch": "20261217171758",
           "AmazonRedshift": "20261211183604",
           "AWSGlue": "20261215191914",
           "AmazonElastiCache": "20261210175511",
-          "AmazonEC2": "20261217231544",
-          "AWSComputeSavingsPlan": "20261217231500"
+          "AmazonEC2": "20261219005551",
+          "AWSComputeSavingsPlan": "20261218201744"
         },
         "ca-central-1": {
           "AmazonEKS": "20261215231041",
@@ -186,9 +186,9 @@
           "AmazonS3GlacierDeepArchive": "20261210175534",
           "AmazonEFS": "20261210175503",
           "AWSDataTransfer": "20261216201215",
-          "AmazonRDS": "20261217230913",
+          "AmazonRDS": "20261218175724",
           "AmazonDynamoDB": "20261210175451",
-          "AmazonDocDB": "20261208190754",
+          "AmazonDocDB": "20261218162150",
           "AmazonECS": "20261210175500",
           "AmazonECR": "20261210175457",
           "AWSLambda": "20261210235912",
@@ -203,14 +203,14 @@
           "AWSDirectConnect": "20261210223805",
           "AWSNetworkFirewall": "20261123152858",
           "AmazonRoute53": "20261210175529",
-          "AmazonCloudFront": "20261019150500",
+          "AmazonCloudFront": "20261218175304",
           "AWSSecretsManager": "20261210175428",
           "AmazonCloudWatch": "20261217171758",
           "AmazonRedshift": "20261211183604",
           "AWSGlue": "20261215191914",
           "AmazonElastiCache": "20261210175511",
-          "AmazonEC2": "20261217231544",
-          "AWSComputeSavingsPlan": "20261217231500"
+          "AmazonEC2": "20261219005551",
+          "AWSComputeSavingsPlan": "20261218201744"
         },
         "eu-west-2": {
           "AmazonEKS": "20261215231041",
@@ -219,9 +219,9 @@
           "AmazonS3GlacierDeepArchive": "20261210175534",
           "AmazonEFS": "20261210175503",
           "AWSDataTransfer": "20261216201215",
-          "AmazonRDS": "20261217230913",
+          "AmazonRDS": "20261218175724",
           "AmazonDynamoDB": "20261210175451",
-          "AmazonDocDB": "20261208190754",
+          "AmazonDocDB": "20261218162150",
           "AmazonECS": "20261210175500",
           "AmazonECR": "20261210175457",
           "AWSLambda": "20261210235912",
@@ -237,14 +237,14 @@
           "AWSDirectConnect": "20261210223805",
           "AWSNetworkFirewall": "20261123152858",
           "AmazonRoute53": "20261210175529",
-          "AmazonCloudFront": "20261019150500",
+          "AmazonCloudFront": "20261218175304",
           "AWSSecretsManager": "20261210175428",
           "AmazonCloudWatch": "20261217171758",
           "AmazonRedshift": "20261211183604",
           "AWSGlue": "20261215191914",
           "AmazonElastiCache": "20261210175511",
-          "AmazonEC2": "20261217231544",
-          "AWSComputeSavingsPlan": "20261217231500"
+          "AmazonEC2": "20261219005551",
+          "AWSComputeSavingsPlan": "20261218201744"
         },
         "eu-central-1": {
           "AmazonEKS": "20261215231041",
@@ -253,9 +253,9 @@
           "AmazonS3GlacierDeepArchive": "20261210175534",
           "AmazonEFS": "20261210175503",
           "AWSDataTransfer": "20261216201215",
-          "AmazonRDS": "20261217230913",
+          "AmazonRDS": "20261218175724",
           "AmazonDynamoDB": "20261210175451",
-          "AmazonDocDB": "20261208190754",
+          "AmazonDocDB": "20261218162150",
           "AmazonECS": "20261210175500",
           "AmazonECR": "20261210175457",
           "AWSLambda": "20261210235912",
@@ -271,14 +271,14 @@
           "AWSDirectConnect": "20261210223805",
           "AWSNetworkFirewall": "20261123152858",
           "AmazonRoute53": "20261210175529",
-          "AmazonCloudFront": "20261019150500",
+          "AmazonCloudFront": "20261218175304",
           "AWSSecretsManager": "20261210175428",
           "AmazonCloudWatch": "20261217171758",
           "AmazonRedshift": "20261211183604",
           "AWSGlue": "20261215191914",
           "AmazonElastiCache": "20261210175511",
-          "AmazonEC2": "20261217231544",
-          "AWSComputeSavingsPlan": "20261217231500"
+          "AmazonEC2": "20261219005551",
+          "AWSComputeSavingsPlan": "20261218201744"
         },
         "ap-south-1": {
           "AmazonEKS": "20261215231041",
@@ -287,9 +287,9 @@
           "AmazonS3GlacierDeepArchive": "20261210175534",
           "AmazonEFS": "20261210175503",
           "AWSDataTransfer": "20261216201215",
-          "AmazonRDS": "20261217230913",
+          "AmazonRDS": "20261218175724",
           "AmazonDynamoDB": "20261210175451",
-          "AmazonDocDB": "20261208190754",
+          "AmazonDocDB": "20261218162150",
           "AmazonECS": "20261210175500",
           "AmazonECR": "20261210175457",
           "AWSLambda": "20261210235912",
@@ -305,14 +305,14 @@
           "AWSDirectConnect": "20261210223805",
           "AWSNetworkFirewall": "20261123152858",
           "AmazonRoute53": "20261210175529",
-          "AmazonCloudFront": "20261019150500",
+          "AmazonCloudFront": "20261218175304",
           "AWSSecretsManager": "20261210175428",
           "AmazonCloudWatch": "20261217171758",
           "AmazonRedshift": "20261211183604",
           "AWSGlue": "20261215191914",
           "AmazonElastiCache": "20261210175511",
-          "AmazonEC2": "20261217231544",
-          "AWSComputeSavingsPlan": "20261217231500"
+          "AmazonEC2": "20261219005551",
+          "AWSComputeSavingsPlan": "20261218201744"
         },
         "ap-southeast-1": {
           "AmazonEKS": "20261215231041",
@@ -321,9 +321,9 @@
           "AmazonS3GlacierDeepArchive": "20261210175534",
           "AmazonEFS": "20261210175503",
           "AWSDataTransfer": "20261216201215",
-          "AmazonRDS": "20261217230913",
+          "AmazonRDS": "20261218175724",
           "AmazonDynamoDB": "20261210175451",
-          "AmazonDocDB": "20261208190754",
+          "AmazonDocDB": "20261218162150",
           "AmazonECS": "20261210175500",
           "AmazonECR": "20261210175457",
           "AWSLambda": "20261210235912",
@@ -339,14 +339,14 @@
           "AWSDirectConnect": "20261210223805",
           "AWSNetworkFirewall": "20261123152858",
           "AmazonRoute53": "20261210175529",
-          "AmazonCloudFront": "20261019150500",
+          "AmazonCloudFront": "20261218175304",
           "AWSSecretsManager": "20261210175428",
           "AmazonCloudWatch": "20261217171758",
           "AmazonRedshift": "20261211183604",
           "AWSGlue": "20261215191914",
           "AmazonElastiCache": "20261210175511",
-          "AmazonEC2": "20261217231544",
-          "AWSComputeSavingsPlan": "20261217231500"
+          "AmazonEC2": "20261219005551",
+          "AWSComputeSavingsPlan": "20261218201744"
         },
         "ap-northeast-1": {
           "AmazonEKS": "20261215231041",
@@ -355,9 +355,9 @@
           "AmazonS3GlacierDeepArchive": "20261210175534",
           "AmazonEFS": "20261210175503",
           "AWSDataTransfer": "20261216201215",
-          "AmazonRDS": "20261217230913",
+          "AmazonRDS": "20261218175724",
           "AmazonDynamoDB": "20261210175451",
-          "AmazonDocDB": "20261208190754",
+          "AmazonDocDB": "20261218162150",
           "AmazonECS": "20261210175500",
           "AmazonECR": "20261210175457",
           "AWSLambda": "20261210235912",
@@ -373,14 +373,14 @@
           "AWSDirectConnect": "20261210223805",
           "AWSNetworkFirewall": "20261123152858",
           "AmazonRoute53": "20261210175529",
-          "AmazonCloudFront": "20261019150500",
+          "AmazonCloudFront": "20261218175304",
           "AWSSecretsManager": "20261210175428",
           "AmazonCloudWatch": "20261217171758",
           "AmazonRedshift": "20261211183604",
           "AWSGlue": "20261215191914",
           "AmazonElastiCache": "20261210175511",
-          "AmazonEC2": "20261217231544",
-          "AWSComputeSavingsPlan": "20261217231500"
+          "AmazonEC2": "20261219005551",
+          "AWSComputeSavingsPlan": "20261218201744"
         },
         "ap-southeast-2": {
           "AmazonEKS": "20261215231041",
@@ -389,9 +389,9 @@
           "AmazonS3GlacierDeepArchive": "20261210175534",
           "AmazonEFS": "20261210175503",
           "AWSDataTransfer": "20261216201215",
-          "AmazonRDS": "20261217230913",
+          "AmazonRDS": "20261218175724",
           "AmazonDynamoDB": "20261210175451",
-          "AmazonDocDB": "20261208190754",
+          "AmazonDocDB": "20261218162150",
           "AmazonECS": "20261210175500",
           "AmazonECR": "20261210175457",
           "AWSLambda": "20261210235912",
@@ -407,19 +407,20 @@
           "AWSDirectConnect": "20261210223805",
           "AWSNetworkFirewall": "20261123152858",
           "AmazonRoute53": "20261210175529",
-          "AmazonCloudFront": "20261019150500",
+          "AmazonCloudFront": "20261218175304",
           "AWSSecretsManager": "20261210175428",
           "AmazonCloudWatch": "20261217171758",
           "AmazonRedshift": "20261211183604",
           "AWSGlue": "20261215191914",
           "AmazonElastiCache": "20261210175511",
-          "AmazonEC2": "20261217231544",
-          "AWSComputeSavingsPlan": "20261217231500"
+          "AmazonEC2": "20261219005551",
+          "AWSComputeSavingsPlan": "20261218201744"
         }
       }
     }
   },
   "warnings": [
+    "Azure centralindia: falha (fetch failed) — mantido valor anterior",
     "Azure brazilsouth: sem preço para Standard_D4ps_v5, Standard_D8ps_v5"
   ],
   "azure": {
@@ -17385,7 +17386,8 @@
             "Standard_E4s_v5": 0.286702
           }
         }
-      }
+      },
+      "stale": true
     },
     "southeastasia": {
       "tiers": {
