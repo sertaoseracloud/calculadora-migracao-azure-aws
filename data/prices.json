@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T10:08:31.485Z",
+  "generatedAt": "2026-12-20T10:08:38.914Z",
   "currency": "USD",
   "sources": {
     "azure": {
@@ -420,7 +420,6 @@
     }
   },
   "warnings": [
-    "Azure centralindia: falha (fetch failed) — mantido valor anterior",
     "Azure brazilsouth: sem preço para Standard_D4ps_v5, Standard_D8ps_v5"
   ],
   "azure": {
@@ -17386,8 +17385,7 @@
             "Standard_E4s_v5": 0.286702
           }
         }
-      },
-      "stale": true
+      }
     },
     "southeastasia": {
       "tiers": {
