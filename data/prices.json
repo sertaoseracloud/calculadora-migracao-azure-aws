@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T10:10:43.395Z",
+  "generatedAt": "2026-12-22T10:10:12.845Z",
   "currency": "USD",
   "sources": {
     "azure": {
@@ -19,7 +19,7 @@
           "AWSDataTransfer": "20261216201215",
           "AmazonRDS": "20261218175724",
           "AmazonDynamoDB": "20261210175451",
-          "AmazonDocDB": "20261218162150",
+          "AmazonDocDB": "20261221164713",
           "AmazonECS": "20261210175500",
           "AmazonECR": "20261210175457",
           "AWSLambda": "20261210235912",
@@ -41,7 +41,7 @@
           "AmazonRedshift": "20261211183604",
           "AWSGlue": "20261215191914",
           "AmazonElastiCache": "20261210175511",
-          "AmazonEC2": "20261219005551",
+          "AmazonEC2": "20261222000154",
           "AWSComputeSavingsPlan": "20261218201744"
         },
         "us-east-2": {
@@ -53,7 +53,7 @@
           "AWSDataTransfer": "20261216201215",
           "AmazonRDS": "20261218175724",
           "AmazonDynamoDB": "20261210175451",
-          "AmazonDocDB": "20261218162150",
+          "AmazonDocDB": "20261221164713",
           "AmazonECS": "20261210175500",
           "AmazonECR": "20261210175457",
           "AWSLambda": "20261210235912",
@@ -75,7 +75,7 @@
           "AmazonRedshift": "20261211183604",
           "AWSGlue": "20261215191914",
           "AmazonElastiCache": "20261210175511",
-          "AmazonEC2": "20261219005551",
+          "AmazonEC2": "20261222000154",
           "AWSComputeSavingsPlan": "20261218201744"
         },
         "sa-east-1": {
@@ -87,7 +87,7 @@
           "AWSDataTransfer": "20261216201215",
           "AmazonRDS": "20261218175724",
           "AmazonDynamoDB": "20261210175451",
-          "AmazonDocDB": "20261218162150",
+          "AmazonDocDB": "20261221164713",
           "AmazonECS": "20261210175500",
           "AmazonECR": "20261210175457",
           "AWSLambda": "20261210235912",
@@ -108,7 +108,7 @@
           "AmazonRedshift": "20261211183604",
           "AWSGlue": "20261215191914",
           "AmazonElastiCache": "20261210175511",
-          "AmazonEC2": "20261219005551",
+          "AmazonEC2": "20261222000154",
           "AWSComputeSavingsPlan": "20261218201744"
         },
         "eu-west-1": {
@@ -120,7 +120,7 @@
           "AWSDataTransfer": "20261216201215",
           "AmazonRDS": "20261218175724",
           "AmazonDynamoDB": "20261210175451",
-          "AmazonDocDB": "20261218162150",
+          "AmazonDocDB": "20261221164713",
           "AmazonECS": "20261210175500",
           "AmazonECR": "20261210175457",
           "AWSLambda": "20261210235912",
@@ -142,7 +142,7 @@
           "AmazonRedshift": "20261211183604",
           "AWSGlue": "20261215191914",
           "AmazonElastiCache": "20261210175511",
-          "AmazonEC2": "20261219005551",
+          "AmazonEC2": "20261222000154",
           "AWSComputeSavingsPlan": "20261218201744"
         },
         "us-west-2": {
@@ -154,7 +154,7 @@
           "AWSDataTransfer": "20261216201215",
           "AmazonRDS": "20261218175724",
           "AmazonDynamoDB": "20261210175451",
-          "AmazonDocDB": "20261218162150",
+          "AmazonDocDB": "20261221164713",
           "AmazonECS": "20261210175500",
           "AmazonECR": "20261210175457",
           "AWSLambda": "20261210235912",
@@ -176,7 +176,7 @@
           "AmazonRedshift": "20261211183604",
           "AWSGlue": "20261215191914",
           "AmazonElastiCache": "20261210175511",
-          "AmazonEC2": "20261219005551",
+          "AmazonEC2": "20261222000154",
           "AWSComputeSavingsPlan": "20261218201744"
         },
         "ca-central-1": {
@@ -188,7 +188,7 @@
           "AWSDataTransfer": "20261216201215",
           "AmazonRDS": "20261218175724",
           "AmazonDynamoDB": "20261210175451",
-          "AmazonDocDB": "20261218162150",
+          "AmazonDocDB": "20261221164713",
           "AmazonECS": "20261210175500",
           "AmazonECR": "20261210175457",
           "AWSLambda": "20261210235912",
@@ -209,7 +209,7 @@
           "AmazonRedshift": "20261211183604",
           "AWSGlue": "20261215191914",
           "AmazonElastiCache": "20261210175511",
-          "AmazonEC2": "20261219005551",
+          "AmazonEC2": "20261222000154",
           "AWSComputeSavingsPlan": "20261218201744"
         },
         "eu-west-2": {
@@ -221,7 +221,7 @@
           "AWSDataTransfer": "20261216201215",
           "AmazonRDS": "20261218175724",
           "AmazonDynamoDB": "20261210175451",
-          "AmazonDocDB": "20261218162150",
+          "AmazonDocDB": "20261221164713",
           "AmazonECS": "20261210175500",
           "AmazonECR": "20261210175457",
           "AWSLambda": "20261210235912",
@@ -243,7 +243,7 @@
           "AmazonRedshift": "20261211183604",
           "AWSGlue": "20261215191914",
           "AmazonElastiCache": "20261210175511",
-          "AmazonEC2": "20261219005551",
+          "AmazonEC2": "20261222000154",
           "AWSComputeSavingsPlan": "20261218201744"
         },
         "eu-central-1": {
@@ -255,7 +255,7 @@
           "AWSDataTransfer": "20261216201215",
           "AmazonRDS": "20261218175724",
           "AmazonDynamoDB": "20261210175451",
-          "AmazonDocDB": "20261218162150",
+          "AmazonDocDB": "20261221164713",
           "AmazonECS": "20261210175500",
           "AmazonECR": "20261210175457",
           "AWSLambda": "20261210235912",
@@ -277,7 +277,7 @@
           "AmazonRedshift": "20261211183604",
           "AWSGlue": "20261215191914",
           "AmazonElastiCache": "20261210175511",
-          "AmazonEC2": "20261219005551",
+          "AmazonEC2": "20261222000154",
           "AWSComputeSavingsPlan": "20261218201744"
         },
         "ap-south-1": {
@@ -289,7 +289,7 @@
           "AWSDataTransfer": "20261216201215",
           "AmazonRDS": "20261218175724",
           "AmazonDynamoDB": "20261210175451",
-          "AmazonDocDB": "20261218162150",
+          "AmazonDocDB": "20261221164713",
           "AmazonECS": "20261210175500",
           "AmazonECR": "20261210175457",
           "AWSLambda": "20261210235912",
@@ -311,7 +311,7 @@
           "AmazonRedshift": "20261211183604",
           "AWSGlue": "20261215191914",
           "AmazonElastiCache": "20261210175511",
-          "AmazonEC2": "20261219005551",
+          "AmazonEC2": "20261222000154",
           "AWSComputeSavingsPlan": "20261218201744"
         },
         "ap-southeast-1": {
@@ -323,7 +323,7 @@
           "AWSDataTransfer": "20261216201215",
           "AmazonRDS": "20261218175724",
           "AmazonDynamoDB": "20261210175451",
-          "AmazonDocDB": "20261218162150",
+          "AmazonDocDB": "20261221164713",
           "AmazonECS": "20261210175500",
           "AmazonECR": "20261210175457",
           "AWSLambda": "20261210235912",
@@ -345,7 +345,7 @@
           "AmazonRedshift": "20261211183604",
           "AWSGlue": "20261215191914",
           "AmazonElastiCache": "20261210175511",
-          "AmazonEC2": "20261219005551",
+          "AmazonEC2": "20261222000154",
           "AWSComputeSavingsPlan": "20261218201744"
         },
         "ap-northeast-1": {
@@ -357,7 +357,7 @@
           "AWSDataTransfer": "20261216201215",
           "AmazonRDS": "20261218175724",
           "AmazonDynamoDB": "20261210175451",
-          "AmazonDocDB": "20261218162150",
+          "AmazonDocDB": "20261221164713",
           "AmazonECS": "20261210175500",
           "AmazonECR": "20261210175457",
           "AWSLambda": "20261210235912",
@@ -379,7 +379,7 @@
           "AmazonRedshift": "20261211183604",
           "AWSGlue": "20261215191914",
           "AmazonElastiCache": "20261210175511",
-          "AmazonEC2": "20261219005551",
+          "AmazonEC2": "20261222000154",
           "AWSComputeSavingsPlan": "20261218201744"
         },
         "ap-southeast-2": {
@@ -391,7 +391,7 @@
           "AWSDataTransfer": "20261216201215",
           "AmazonRDS": "20261218175724",
           "AmazonDynamoDB": "20261210175451",
-          "AmazonDocDB": "20261218162150",
+          "AmazonDocDB": "20261221164713",
           "AmazonECS": "20261210175500",
           "AmazonECR": "20261210175457",
           "AWSLambda": "20261210235912",
@@ -413,7 +413,7 @@
           "AmazonRedshift": "20261211183604",
           "AWSGlue": "20261215191914",
           "AmazonElastiCache": "20261210175511",
-          "AmazonEC2": "20261219005551",
+          "AmazonEC2": "20261222000154",
           "AWSComputeSavingsPlan": "20261218201744"
         }
       }
