@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22T10:10:12.845Z",
+  "generatedAt": "2026-12-23T10:10:17.328Z",
   "currency": "USD",
   "sources": {
     "azure": {
@@ -41,8 +41,8 @@
           "AmazonRedshift": "20261211183604",
           "AWSGlue": "20261215191914",
           "AmazonElastiCache": "20261210175511",
-          "AmazonEC2": "20261222000154",
-          "AWSComputeSavingsPlan": "20261218201744"
+          "AmazonEC2": "20261222214950",
+          "AWSComputeSavingsPlan": "20261222214944"
         },
         "us-east-2": {
           "AmazonEKS": "20261215231041",
@@ -75,8 +75,8 @@
           "AmazonRedshift": "20261211183604",
           "AWSGlue": "20261215191914",
           "AmazonElastiCache": "20261210175511",
-          "AmazonEC2": "20261222000154",
-          "AWSComputeSavingsPlan": "20261218201744"
+          "AmazonEC2": "20261222214950",
+          "AWSComputeSavingsPlan": "20261222214944"
         },
         "sa-east-1": {
           "AmazonEKS": "20261215231041",
@@ -108,8 +108,8 @@
           "AmazonRedshift": "20261211183604",
           "AWSGlue": "20261215191914",
           "AmazonElastiCache": "20261210175511",
-          "AmazonEC2": "20261222000154",
-          "AWSComputeSavingsPlan": "20261218201744"
+          "AmazonEC2": "20261222214950",
+          "AWSComputeSavingsPlan": "20261222214944"
         },
         "eu-west-1": {
           "AmazonEKS": "20261215231041",
@@ -142,8 +142,8 @@
           "AmazonRedshift": "20261211183604",
           "AWSGlue": "20261215191914",
           "AmazonElastiCache": "20261210175511",
-          "AmazonEC2": "20261222000154",
-          "AWSComputeSavingsPlan": "20261218201744"
+          "AmazonEC2": "20261222214950",
+          "AWSComputeSavingsPlan": "20261222214944"
         },
         "us-west-2": {
           "AmazonEKS": "20261215231041",
@@ -176,8 +176,8 @@
           "AmazonRedshift": "20261211183604",
           "AWSGlue": "20261215191914",
           "AmazonElastiCache": "20261210175511",
-          "AmazonEC2": "20261222000154",
-          "AWSComputeSavingsPlan": "20261218201744"
+          "AmazonEC2": "20261222214950",
+          "AWSComputeSavingsPlan": "20261222214944"
         },
         "ca-central-1": {
           "AmazonEKS": "20261215231041",
@@ -209,8 +209,8 @@
           "AmazonRedshift": "20261211183604",
           "AWSGlue": "20261215191914",
           "AmazonElastiCache": "20261210175511",
-          "AmazonEC2": "20261222000154",
-          "AWSComputeSavingsPlan": "20261218201744"
+          "AmazonEC2": "20261222214950",
+          "AWSComputeSavingsPlan": "20261222214944"
         },
         "eu-west-2": {
           "AmazonEKS": "20261215231041",
@@ -243,8 +243,8 @@
           "AmazonRedshift": "20261211183604",
           "AWSGlue": "20261215191914",
           "AmazonElastiCache": "20261210175511",
-          "AmazonEC2": "20261222000154",
-          "AWSComputeSavingsPlan": "20261218201744"
+          "AmazonEC2": "20261222214950",
+          "AWSComputeSavingsPlan": "20261222214944"
         },
         "eu-central-1": {
           "AmazonEKS": "20261215231041",
@@ -277,8 +277,8 @@
           "AmazonRedshift": "20261211183604",
           "AWSGlue": "20261215191914",
           "AmazonElastiCache": "20261210175511",
-          "AmazonEC2": "20261222000154",
-          "AWSComputeSavingsPlan": "20261218201744"
+          "AmazonEC2": "20261222214950",
+          "AWSComputeSavingsPlan": "20261222214944"
         },
         "ap-south-1": {
           "AmazonEKS": "20261215231041",
@@ -311,8 +311,8 @@
           "AmazonRedshift": "20261211183604",
           "AWSGlue": "20261215191914",
           "AmazonElastiCache": "20261210175511",
-          "AmazonEC2": "20261222000154",
-          "AWSComputeSavingsPlan": "20261218201744"
+          "AmazonEC2": "20261222214950",
+          "AWSComputeSavingsPlan": "20261222214944"
         },
         "ap-southeast-1": {
           "AmazonEKS": "20261215231041",
@@ -345,8 +345,8 @@
           "AmazonRedshift": "20261211183604",
           "AWSGlue": "20261215191914",
           "AmazonElastiCache": "20261210175511",
-          "AmazonEC2": "20261222000154",
-          "AWSComputeSavingsPlan": "20261218201744"
+          "AmazonEC2": "20261222214950",
+          "AWSComputeSavingsPlan": "20261222214944"
         },
         "ap-northeast-1": {
           "AmazonEKS": "20261215231041",
@@ -379,8 +379,8 @@
           "AmazonRedshift": "20261211183604",
           "AWSGlue": "20261215191914",
           "AmazonElastiCache": "20261210175511",
-          "AmazonEC2": "20261222000154",
-          "AWSComputeSavingsPlan": "20261218201744"
+          "AmazonEC2": "20261222214950",
+          "AWSComputeSavingsPlan": "20261222214944"
         },
         "ap-southeast-2": {
           "AmazonEKS": "20261215231041",
@@ -413,8 +413,8 @@
           "AmazonRedshift": "20261211183604",
           "AWSGlue": "20261215191914",
           "AmazonElastiCache": "20261210175511",
-          "AmazonEC2": "20261222000154",
-          "AWSComputeSavingsPlan": "20261218201744"
+          "AmazonEC2": "20261222214950",
+          "AWSComputeSavingsPlan": "20261222214944"
         }
       }
     }
