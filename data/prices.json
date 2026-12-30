@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29T10:10:04.187Z",
+  "generatedAt": "2026-12-30T10:10:31.027Z",
   "currency": "USD",
   "sources": {
     "azure": {
@@ -29,7 +29,7 @@
           "AmazonKinesis": "20261210175517",
           "AmazonSNS": "20261215164132",
           "AmazonMQ": "20260911124456",
-          "AmazonMSK": "20261207033816",
+          "AmazonMSK": "20261229183004",
           "AmazonApiGateway": "20261210175445",
           "AmazonVPC": "20261214171413",
           "AWSDirectConnect": "20261210223805",
@@ -39,9 +39,9 @@
           "AWSSecretsManager": "20261210175428",
           "AmazonCloudWatch": "20261217171758",
           "AmazonRedshift": "20261211183604",
-          "AWSGlue": "20261215191914",
+          "AWSGlue": "20261229214604",
           "AmazonElastiCache": "20261224221232",
-          "AmazonEC2": "20261228235659",
+          "AmazonEC2": "20261229175456",
           "AWSComputeSavingsPlan": "20261228193900"
         },
         "us-east-2": {
@@ -63,7 +63,7 @@
           "AmazonKinesis": "20261210175517",
           "AmazonSNS": "20261215164132",
           "AmazonMQ": "20260911124456",
-          "AmazonMSK": "20261207033816",
+          "AmazonMSK": "20261229183004",
           "AmazonApiGateway": "20261210175445",
           "AmazonVPC": "20261214171413",
           "AWSDirectConnect": "20261210223805",
@@ -73,9 +73,9 @@
           "AWSSecretsManager": "20261210175428",
           "AmazonCloudWatch": "20261217171758",
           "AmazonRedshift": "20261211183604",
-          "AWSGlue": "20261215191914",
+          "AWSGlue": "20261229214604",
           "AmazonElastiCache": "20261224221232",
-          "AmazonEC2": "20261228235659",
+          "AmazonEC2": "20261229175456",
           "AWSComputeSavingsPlan": "20261228193900"
         },
         "sa-east-1": {
@@ -96,7 +96,7 @@
           "AmazonKinesis": "20261210175517",
           "AmazonSNS": "20261215164132",
           "AmazonMQ": "20260911124456",
-          "AmazonMSK": "20261207033816",
+          "AmazonMSK": "20261229183004",
           "AmazonApiGateway": "20261210175445",
           "AmazonVPC": "20261214171413",
           "AWSDirectConnect": "20261210223805",
@@ -106,9 +106,9 @@
           "AWSSecretsManager": "20261210175428",
           "AmazonCloudWatch": "20261217171758",
           "AmazonRedshift": "20261211183604",
-          "AWSGlue": "20261215191914",
+          "AWSGlue": "20261229214604",
           "AmazonElastiCache": "20261224221232",
-          "AmazonEC2": "20261228235659",
+          "AmazonEC2": "20261229175456",
           "AWSComputeSavingsPlan": "20261228193900"
         },
         "eu-west-1": {
@@ -130,7 +130,7 @@
           "AmazonKinesis": "20261210175517",
           "AmazonSNS": "20261215164132",
           "AmazonMQ": "20260911124456",
-          "AmazonMSK": "20261207033816",
+          "AmazonMSK": "20261229183004",
           "AmazonApiGateway": "20261210175445",
           "AmazonVPC": "20261214171413",
           "AWSDirectConnect": "20261210223805",
@@ -140,9 +140,9 @@
           "AWSSecretsManager": "20261210175428",
           "AmazonCloudWatch": "20261217171758",
           "AmazonRedshift": "20261211183604",
-          "AWSGlue": "20261215191914",
+          "AWSGlue": "20261229214604",
           "AmazonElastiCache": "20261224221232",
-          "AmazonEC2": "20261228235659",
+          "AmazonEC2": "20261229175456",
           "AWSComputeSavingsPlan": "20261228193900"
         },
         "us-west-2": {
@@ -164,7 +164,7 @@
           "AmazonKinesis": "20261210175517",
           "AmazonSNS": "20261215164132",
           "AmazonMQ": "20260911124456",
-          "AmazonMSK": "20261207033816",
+          "AmazonMSK": "20261229183004",
           "AmazonApiGateway": "20261210175445",
           "AmazonVPC": "20261214171413",
           "AWSDirectConnect": "20261210223805",
@@ -174,9 +174,9 @@
           "AWSSecretsManager": "20261210175428",
           "AmazonCloudWatch": "20261217171758",
           "AmazonRedshift": "20261211183604",
-          "AWSGlue": "20261215191914",
+          "AWSGlue": "20261229214604",
           "AmazonElastiCache": "20261224221232",
-          "AmazonEC2": "20261228235659",
+          "AmazonEC2": "20261229175456",
           "AWSComputeSavingsPlan": "20261228193900"
         },
         "ca-central-1": {
@@ -197,7 +197,7 @@
           "AmazonKinesis": "20261210175517",
           "AmazonSNS": "20261215164132",
           "AmazonMQ": "20260911124456",
-          "AmazonMSK": "20261207033816",
+          "AmazonMSK": "20261229183004",
           "AmazonApiGateway": "20261210175445",
           "AmazonVPC": "20261214171413",
           "AWSDirectConnect": "20261210223805",
@@ -207,9 +207,9 @@
           "AWSSecretsManager": "20261210175428",
           "AmazonCloudWatch": "20261217171758",
           "AmazonRedshift": "20261211183604",
-          "AWSGlue": "20261215191914",
+          "AWSGlue": "20261229214604",
           "AmazonElastiCache": "20261224221232",
-          "AmazonEC2": "20261228235659",
+          "AmazonEC2": "20261229175456",
           "AWSComputeSavingsPlan": "20261228193900"
         },
         "eu-west-2": {
@@ -231,7 +231,7 @@
           "AmazonKinesis": "20261210175517",
           "AmazonSNS": "20261215164132",
           "AmazonMQ": "20260911124456",
-          "AmazonMSK": "20261207033816",
+          "AmazonMSK": "20261229183004",
           "AmazonApiGateway": "20261210175445",
           "AmazonVPC": "20261214171413",
           "AWSDirectConnect": "20261210223805",
@@ -241,9 +241,9 @@
           "AWSSecretsManager": "20261210175428",
           "AmazonCloudWatch": "20261217171758",
           "AmazonRedshift": "20261211183604",
-          "AWSGlue": "20261215191914",
+          "AWSGlue": "20261229214604",
           "AmazonElastiCache": "20261224221232",
-          "AmazonEC2": "20261228235659",
+          "AmazonEC2": "20261229175456",
           "AWSComputeSavingsPlan": "20261228193900"
         },
         "eu-central-1": {
@@ -265,7 +265,7 @@
           "AmazonKinesis": "20261210175517",
           "AmazonSNS": "20261215164132",
           "AmazonMQ": "20260911124456",
-          "AmazonMSK": "20261207033816",
+          "AmazonMSK": "20261229183004",
           "AmazonApiGateway": "20261210175445",
           "AmazonVPC": "20261214171413",
           "AWSDirectConnect": "20261210223805",
@@ -275,9 +275,9 @@
           "AWSSecretsManager": "20261210175428",
           "AmazonCloudWatch": "20261217171758",
           "AmazonRedshift": "20261211183604",
-          "AWSGlue": "20261215191914",
+          "AWSGlue": "20261229214604",
           "AmazonElastiCache": "20261224221232",
-          "AmazonEC2": "20261228235659",
+          "AmazonEC2": "20261229175456",
           "AWSComputeSavingsPlan": "20261228193900"
         },
         "ap-south-1": {
@@ -299,7 +299,7 @@
           "AmazonKinesis": "20261210175517",
           "AmazonSNS": "20261215164132",
           "AmazonMQ": "20260911124456",
-          "AmazonMSK": "20261207033816",
+          "AmazonMSK": "20261229183004",
           "AmazonApiGateway": "20261210175445",
           "AmazonVPC": "20261214171413",
           "AWSDirectConnect": "20261210223805",
@@ -309,9 +309,9 @@
           "AWSSecretsManager": "20261210175428",
           "AmazonCloudWatch": "20261217171758",
           "AmazonRedshift": "20261211183604",
-          "AWSGlue": "20261215191914",
+          "AWSGlue": "20261229214604",
           "AmazonElastiCache": "20261224221232",
-          "AmazonEC2": "20261228235659",
+          "AmazonEC2": "20261229175456",
           "AWSComputeSavingsPlan": "20261228193900"
         },
         "ap-southeast-1": {
@@ -333,7 +333,7 @@
           "AmazonKinesis": "20261210175517",
           "AmazonSNS": "20261215164132",
           "AmazonMQ": "20260911124456",
-          "AmazonMSK": "20261207033816",
+          "AmazonMSK": "20261229183004",
           "AmazonApiGateway": "20261210175445",
           "AmazonVPC": "20261214171413",
           "AWSDirectConnect": "20261210223805",
@@ -343,9 +343,9 @@
           "AWSSecretsManager": "20261210175428",
           "AmazonCloudWatch": "20261217171758",
           "AmazonRedshift": "20261211183604",
-          "AWSGlue": "20261215191914",
+          "AWSGlue": "20261229214604",
           "AmazonElastiCache": "20261224221232",
-          "AmazonEC2": "20261228235659",
+          "AmazonEC2": "20261229175456",
           "AWSComputeSavingsPlan": "20261228193900"
         },
         "ap-northeast-1": {
@@ -367,7 +367,7 @@
           "AmazonKinesis": "20261210175517",
           "AmazonSNS": "20261215164132",
           "AmazonMQ": "20260911124456",
-          "AmazonMSK": "20261207033816",
+          "AmazonMSK": "20261229183004",
           "AmazonApiGateway": "20261210175445",
           "AmazonVPC": "20261214171413",
           "AWSDirectConnect": "20261210223805",
@@ -377,9 +377,9 @@
           "AWSSecretsManager": "20261210175428",
           "AmazonCloudWatch": "20261217171758",
           "AmazonRedshift": "20261211183604",
-          "AWSGlue": "20261215191914",
+          "AWSGlue": "20261229214604",
           "AmazonElastiCache": "20261224221232",
-          "AmazonEC2": "20261228235659",
+          "AmazonEC2": "20261229175456",
           "AWSComputeSavingsPlan": "20261228193900"
         },
         "ap-southeast-2": {
@@ -401,7 +401,7 @@
           "AmazonKinesis": "20261210175517",
           "AmazonSNS": "20261215164132",
           "AmazonMQ": "20260911124456",
-          "AmazonMSK": "20261207033816",
+          "AmazonMSK": "20261229183004",
           "AmazonApiGateway": "20261210175445",
           "AmazonVPC": "20261214171413",
           "AWSDirectConnect": "20261210223805",
@@ -411,9 +411,9 @@
           "AWSSecretsManager": "20261210175428",
           "AmazonCloudWatch": "20261217171758",
           "AmazonRedshift": "20261211183604",
-          "AWSGlue": "20261215191914",
+          "AWSGlue": "20261229214604",
           "AmazonElastiCache": "20261224221232",
-          "AmazonEC2": "20261228235659",
+          "AmazonEC2": "20261229175456",
           "AWSComputeSavingsPlan": "20261228193900"
         }
       }
